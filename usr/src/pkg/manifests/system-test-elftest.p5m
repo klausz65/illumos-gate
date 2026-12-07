@@ -122,6 +122,10 @@ dir  path=opt/elf-tests/tests/sections/gcc-except-table
 file path=opt/elf-tests/tests/sections/gcc-except-table/gcct1.s mode=0444
 file path=opt/elf-tests/tests/sections/gcc-except-table/gcct2.s mode=0444
 file path=opt/elf-tests/tests/sections/gcc-except-table/simple mode=0555
+dir  path=opt/elf-tests/tests/sections/nobits-segment
+file path=opt/elf-tests/tests/sections/nobits-segment/mapfile.nobits mode=0444
+file path=opt/elf-tests/tests/sections/nobits-segment/nobits-segment mode=0555
+file path=opt/elf-tests/tests/sections/nobits-segment/nobits.c mode=0444
 dir  path=opt/elf-tests/tests/sections/shf-exclude
 file path=opt/elf-tests/tests/sections/shf-exclude/Makefile.test mode=0444
 file path=opt/elf-tests/tests/sections/shf-exclude/exclude-exec mode=0555
