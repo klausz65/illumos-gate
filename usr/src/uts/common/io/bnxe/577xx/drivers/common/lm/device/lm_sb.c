@@ -1707,7 +1707,7 @@ lm_status_t lm_pf_init_vf_non_def_sb(struct _lm_device_t *pdev, lm_vf_info_t *vf
 void lm_clear_non_def_status_block(struct _lm_device_t *pdev, u8_t  fw_sb_id)
 {
     u32_t   index    = 0;
-    u8_t    func     = 0;
+    u8_t    func __unused     = 0;
 
     DbgBreakIf(!pdev);
     DbgMessage(pdev, INFORMi, "clear_status_block: fw_sb_id:%d\n",fw_sb_id);

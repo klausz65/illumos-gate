@@ -43,7 +43,7 @@
 
 static void lm_niv_set_loopback_mode_imp(struct _lm_device_t *pdev, IN const u8_t b_enable )
 {
-   lm_status_t                                             lm_status     = LM_STATUS_SUCCESS;
+   lm_status_t                                             lm_status __unused     = LM_STATUS_SUCCESS;
    struct function_update_data*            data              = LM_SLOWPATH(pdev, niv_function_update_data);
    const lm_address_t                              data_phys     = LM_SLOWPATH_PHYS(pdev, niv_function_update_data);
    const niv_ramrod_state_t                        initial_state = b_enable ? NIV_RAMROD_SET_LOOPBACK_POSTED :NIV_RAMROD_CLEAR_LOOPBACK_POSTED ;
@@ -386,7 +386,7 @@ static void lm_niv_stats_get(lm_device_t *pdev)
  */
 static void lm_niv_vif_list_set(lm_device_t *pdev)
 {
-   lm_status_t lm_status           = LM_STATUS_FAILURE;
+   lm_status_t lm_status __unused           = LM_STATUS_FAILURE;
    u32_t           list_idx                = 0;
    u32_t           list_bitmap     = 0;
    u32_t           mcp_resp                = 0;
@@ -420,7 +420,7 @@ static void lm_niv_vif_list_set(lm_device_t *pdev)
  */
 static void lm_niv_vif_list_get(lm_device_t *pdev)
 {
-   lm_status_t lm_status           = LM_STATUS_FAILURE;
+   lm_status_t lm_status __unused           = LM_STATUS_FAILURE;
    u32_t           list_idx                = 0;
    u32_t           mcp_resp                = 0;
    const u32_t func_mailbox_id = FUNC_MAILBOX_ID(pdev);

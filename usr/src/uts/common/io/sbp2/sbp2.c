@@ -92,8 +92,6 @@ static void	sbp2_status_fifo_wb_cb(sbp2_bus_buf_t *, void *, mblk_t **);
 /* other */
 static void	sbp2_mgt_agent_acquire(sbp2_tgt_t *);
 static void	sbp2_mgt_agent_release(sbp2_tgt_t *);
-static void	sbp2_fetch_agent_acquire(sbp2_ses_t *);
-static void	sbp2_fetch_agent_release(sbp2_ses_t *);
 
 extern struct mod_ops mod_miscops;
 
@@ -1486,7 +1484,7 @@ sbp2_agent_keepalive(sbp2_agent_t *ap, int *berr)
 }
 
 #ifndef __lock_lint
-static int
+static int __unused
 sbp2_agent_doorbell(sbp2_agent_t *ap, int *berr)
 {
 	return (SBP2_WQ(ap->a_tgt, ap->a_cmd, ap->a_reg_doorbell, 0, berr));

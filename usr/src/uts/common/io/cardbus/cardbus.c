@@ -84,8 +84,6 @@ int number_of_cardbus_cards = 0;
 
 static int cardbus_bus_map(dev_info_t *dip, dev_info_t *rdip,
 		ddi_map_req_t *mp, off_t offset, off_t len, caddr_t *vaddrp);
-static void pcirp2rp(const pci_regspec_t *pci_rp, struct regspec *rp);
-
 static int cardbus_ctlops(dev_info_t *, dev_info_t *,
 			ddi_ctl_enum_t, void *arg, void *);
 static void cardbus_init_child_regs(dev_info_t *child);
@@ -1886,22 +1884,6 @@ cardbus_bus_map(dev_info_t *dip, dev_info_t *rdip, ddi_map_req_t *mp,
 	}
 }
 
-static void
-pcirp2rp(const pci_regspec_t *pci_rp, struct regspec *rp)
-{
-	/* bus = PCI_REG_BUS_G(pci_rp->pci_phys_hi); */
-	if (PCI_REG_ADDR_G(pci_rp->pci_phys_hi) ==
-	    PCI_REG_ADDR_G(PCI_ADDR_IO)) {
-		/* I/O */
-		rp->regspec_bustype = 1;
-	} else {
-		/* memory */
-		rp->regspec_bustype = 0;
-	}
-	rp->regspec_addr = pci_rp->pci_phys_low;
-	rp->regspec_size = pci_rp->pci_size_low;
-}
-
 static int
 cardbus_dma_allochdl(dev_info_t *dip, dev_info_t *rdip, ddi_dma_attr_t *attr,
     int (*waitfp)(caddr_t), caddr_t arg,
@@ -2196,10 +2178,6 @@ cardbus_post_event(dev_info_t *dip, dev_info_t *rdip,
 	return (DDI_FAILURE);
 }
 
-static int cardbus_remove_intr_impl(dev_info_t *dip, dev_info_t *rdip,
-		ddi_intr_handle_impl_t *hdlp);
-static int cardbus_add_intr_impl(dev_info_t *dip, dev_info_t *rdip,
-		ddi_intr_handle_impl_t *hdlp);
 static int cardbus_enable_intr_impl(dev_info_t *dip, dev_info_t *rdip,
 		ddi_intr_handle_impl_t *hdlp);
 static int cardbus_disable_intr_impl(dev_info_t *dip, dev_info_t *rdip,

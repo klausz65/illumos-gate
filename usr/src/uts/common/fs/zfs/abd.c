@@ -254,7 +254,11 @@ abd_scatter_chunkcnt(abd_t *abd)
 	    abd->abd_u.abd_scatter.abd_offset + abd->abd_size));
 }
 
+#ifdef DEBUG
+static void
+#else
 static inline void
+#endif
 abd_verify(abd_t *abd)
 {
 	ASSERT3U(abd->abd_size, >, 0);
@@ -455,7 +459,11 @@ abd_alloc_for_io(size_t size, boolean_t is_metadata)
  * any derived ABDs exist.
  */
 /* ARGSUSED */
+#ifdef DEBUG
+static abd_t *
+#else
 static inline abd_t *
+#endif
 abd_get_offset_impl(abd_t *sabd, size_t off, size_t size)
 {
 	abd_t *abd;

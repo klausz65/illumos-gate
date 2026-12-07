@@ -255,7 +255,7 @@ static int	nfs4_map(vnode_t *, offset_t, struct as *, caddr_t *, size_t,
 			uchar_t, uchar_t, uint_t, cred_t *, caller_context_t *);
 static int	nfs4_addmap(vnode_t *, offset_t, struct as *, caddr_t, size_t,
 			uchar_t, uchar_t, uint_t, cred_t *, caller_context_t *);
-static int	nfs4_cmp(vnode_t *, vnode_t *, caller_context_t *);
+static __unused int	nfs4_cmp(vnode_t *, vnode_t *, caller_context_t *);
 static int	nfs4_frlock(vnode_t *, int, struct flock64 *, int, offset_t,
 			struct flk_callback *, cred_t *, caller_context_t *);
 static int	nfs4_space(vnode_t *, int, struct flock64 *, int, offset_t,
@@ -384,7 +384,7 @@ static int nfs4_nra = 4;
 
 static int nfs4_do_symlink_cache = 1;
 
-static int nfs4_pathconf_disable_cache = 0;
+static int nfs4_pathconf_disable_cache __unused = 0;
 
 /*
  * These are the vnode ops routines which implement the vnode interface to
@@ -1290,7 +1290,9 @@ recov_retry:
 		/* make sure attrset returned is what we asked for */
 		/* XXX Ignore this 'error' for now */
 		if (attr->attrmask != op_res->attrset)
-			/* EMPTY */;
+			{
+				/* EMPTY */;
+			}
 	}
 #endif
 
@@ -10826,7 +10828,7 @@ out:
 }
 
 /* ARGSUSED */
-static int
+static __unused int
 nfs4_cmp(vnode_t *vp1, vnode_t *vp2, caller_context_t *ct)
 {
 

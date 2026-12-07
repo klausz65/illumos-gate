@@ -426,15 +426,6 @@ data_size(struct module *mp)
 	return (data_offset(NULL, mp));
 }
 
-/*
- * Returns the size needed for all the headers in the file.
- */
-static size_t
-header_size(void)
-{
-	return (data_offset(&data_sections[0], NULL));
-}
-
 /* ARGSUSED */
 vnode_t *
 objfs_create_data(vnode_t *pvp)

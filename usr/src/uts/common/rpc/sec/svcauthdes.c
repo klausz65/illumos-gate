@@ -146,7 +146,7 @@ _svcauth_des(struct svc_req *rqst, struct rpc_msg *msg)
 	uint32_t window, winverf, namelen;
 	bool_t nick;
 	struct timeval timestamp, current_time;
-	struct authdes_cache_entry *nick_entry;
+	struct authdes_cache_entry *nick_entry = NULL;
 	struct area {
 		struct authdes_cred area_cred;
 		char area_netname[MAXNETNAMELEN+1];

@@ -1645,7 +1645,7 @@ lm_status_t lm_set_vlan_only(struct _lm_device_t *pdev,
     struct ecore_vlan_mac_ramrod_params ramrod_param       = { 0 };
     lm_status_t                         lm_status          = LM_STATUS_FAILURE;
     ecore_status_t                      ecore_status       = ECORE_SUCCESS;
-    lm_cli_idx_t                        lm_cli_idx         = LM_CLI_IDX_MAX;
+    lm_cli_idx_t                        lm_cli_idx __unused         = LM_CLI_IDX_MAX;
     u8_t                                cid                = chain_idx; // FIXME!!!
     u8_t                                b_set_rx_mask      = FALSE;
 
@@ -4051,7 +4051,7 @@ void lm_eth_init_command_comp(struct _lm_device_t *pdev, struct common_ramrod_et
     u32_t          cid                 = SW_CID(conn_and_cmd_data);
     enum           eth_spqe_cmd_id  command   = conn_and_cmd_data >> COMMON_RAMROD_ETH_RX_CQE_CMD_ID_SHIFT;
     u8_t           ramrod_type         = cqe->ramrod_type;
-    u32_t          empty_data          = 0;
+    u32_t          empty_data __unused          = 0;
     u32_t          connection_info_idx = 0;
 #ifdef VF_INVOLVED
     u32_t          max_eth_cid;

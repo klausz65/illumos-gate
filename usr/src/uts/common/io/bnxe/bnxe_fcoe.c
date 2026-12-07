@@ -778,7 +778,7 @@ static void BnxeFcoeDestroyWqeWork(um_device_t * pUM,
 {
     union fcoe_kwqe * kwqe = (union fcoe_kwqe *)pData;
     struct fcoe_kcqe  kcqe = {0};
-    BnxeFcoeState *   pFcoeState;
+    BnxeFcoeState *   pFcoeState __unused;
 
     if (dataLen != sizeof(*kwqe))
     {
@@ -1010,7 +1010,7 @@ boolean_t BnxeFcoePrvCtl(dev_info_t * pDev,
 {
     um_device_t *  pUM = (um_device_t *)ddi_get_driver_private(pDev);
     BnxeFcoeInfo * pFcoeInfo;
-    int rc, i;
+    int rc, i __unused;
 
     /* sanity check */
     if (pUM == NULL || pUM->pDev != pDev)
@@ -1595,7 +1595,7 @@ boolean_t BnxeFcoePrvUnmapMailboxq(dev_info_t *     pDev,
 int BnxeFcoeInit(um_device_t * pUM)
 {
     char * pCompat[2] = { BNXEF_NAME, NULL };
-    char   name[256];
+    char   name[256] __unused;
     int    rc;
 
     BnxeLogInfo(pUM, "Starting FCoE");
@@ -1684,7 +1684,7 @@ int BnxeFcoeInit(um_device_t * pUM)
 int BnxeFcoeFini(um_device_t * pUM)
 {
     int rc = 0;
-    int nullDev = B_FALSE; /* false = wait for bnxef UNBIND */
+    int nullDev __unused = B_FALSE; /* false = wait for bnxef UNBIND */
 
     BnxeLogInfo(pUM, "Stopping FCoE");
 
@@ -1762,7 +1762,7 @@ int BnxeFcoeFini(um_device_t * pUM)
 
 void BnxeFcoeStartStop(um_device_t * pUM)
 {
-    int rc;
+    int rc __unused;
 
     if (!BNXE_FCOE(pUM))
     {

@@ -283,7 +283,7 @@ bnxe_transceiver_read(void *arg, uint_t id, uint_t page, void *bp,
 boolean_t
 bnxe_fill_transceiver(um_device_t *um, void *arg)
 {
-	uint_t ntran = 1;
+	uint_t ntran __unused = 1;
 	mac_capab_transceiver_t *mct = arg;
 
 	mct->mct_flags = 0;

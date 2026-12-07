@@ -234,10 +234,12 @@ __hal_fifo_open(xge_hal_channel_h channelh, xge_hal_channel_attr_t *attr)
 	txdl_size = ((fifo->txdl_size + __xge_os_cacheline_size - 1) /
 			__xge_os_cacheline_size) * __xge_os_cacheline_size;
 
-	if (fifo->txdl_size != txdl_size)
-	        xge_debug_fifo(XGE_ERR, "cacheline > 128 ( ?? ): %d, %d, %d, %d",
+	if (fifo->txdl_size != txdl_size) {
+	        xge_debug_fifo(XGE_ERR,
+		"cacheline > 128 ( ?? ): %d, %d, %d, %d",
 		fifo->config->max_frags, fifo->txdl_size, txdl_size,
 		__xge_os_cacheline_size);
+	}
 
 	fifo->txdl_size = txdl_size;
 

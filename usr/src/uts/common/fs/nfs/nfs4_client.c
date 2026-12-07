@@ -193,7 +193,7 @@ nfs4_validate_caches(vnode_t *vp, cred_t *cr)
  * If valid, then return 0 to indicate that no error occurred,
  * otherwise return 1 to indicate that an error occurred.
  */
-static int
+static __unused int
 nfs4_getattr_cache(vnode_t *vp, struct vattr *vap)
 {
 	rnode4_t *rp;

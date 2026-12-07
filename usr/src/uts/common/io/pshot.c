@@ -270,7 +270,7 @@ struct register_events pshot_register_events[] = {
 
 #ifdef DEBUG
 
-static struct register_events pshot_register_test[] = {
+static struct register_events pshot_register_test[] __unused = {
 { "test event 0", 0, pshot_event_cb_test, 0},
 { "test event 1", 0, pshot_event_cb_test, 0},
 { "test event 2", 0, pshot_event_cb_test, 0},
@@ -282,7 +282,7 @@ static struct register_events pshot_register_test[] = {
 };
 
 
-static struct register_events pshot_register_high_test[] = {
+static struct register_events pshot_register_high_test[] __unused = {
 	{"test event high 0", 0, pshot_event_cb_test, 0}
 };
 

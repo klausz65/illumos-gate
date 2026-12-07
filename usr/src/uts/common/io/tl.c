@@ -959,7 +959,6 @@ static uint_t tl_hash_by_addr(void *, mod_hash_key_t);
 static void tl_close_ser(mblk_t *, tl_endpt_t *);
 static void tl_close_finish_ser(mblk_t *, tl_endpt_t *);
 static void tl_wput_data_ser(mblk_t *, tl_endpt_t *);
-static void tl_proto_ser(mblk_t *, tl_endpt_t *);
 static void tl_putq_ser(mblk_t *, tl_endpt_t *);
 static void tl_wput_common_ser(mblk_t *, tl_endpt_t *);
 static void tl_wput_ser(mblk_t *, tl_endpt_t *);

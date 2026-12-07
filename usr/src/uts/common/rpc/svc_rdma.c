@@ -130,9 +130,6 @@ static int	svc_process_long_reply(SVCXPRT *, xdrproc_t,
 static int	svc_compose_rpcmsg(SVCXPRT *, CONN *, xdrproc_t,
 			caddr_t, rdma_buf_t *, XDR **, struct rpc_msg *,
 			bool_t, uint_t *);
-static bool_t rpcmsg_length(xdrproc_t,
-		caddr_t,
-		struct rpc_msg *, bool_t, int);
 
 /*
  * Server transport operations vector.

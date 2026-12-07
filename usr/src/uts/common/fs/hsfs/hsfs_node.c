@@ -118,7 +118,6 @@ static int uppercase_cp(char *from, char *to, int size);
 static void hs_log_bogus_joliet_warning(void);
 static int hs_iso_copy(char *from, char *to, int size);
 static int32_t hs_ucs2_2_utf8(uint16_t c_16, uint8_t *s_8);
-static int hs_utf8_trunc(uint8_t *str, int len);
 
 /*
  * hs_access

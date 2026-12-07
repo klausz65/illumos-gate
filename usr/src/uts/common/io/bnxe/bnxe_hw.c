@@ -717,7 +717,7 @@ int BnxeMacAddress(um_device_t *   pUM,
                    boolean_t       flag,
                    const uint8_t * pMacAddr)
 {
-    int i, rc;
+    int i __unused, rc;
 
     if ((cliIdx != LM_CLI_IDX_NDIS) && (cliIdx != LM_CLI_IDX_FCOE))
     {
@@ -815,7 +815,7 @@ int BnxeMulticast(um_device_t *   pUM,
 {
     struct ecore_mcast_list_elem * pTmp;
     d_list_t * mcastList;
-    int i, rc;
+    int i __unused, rc;
 
     if ((cliIdx != LM_CLI_IDX_NDIS) && (cliIdx != LM_CLI_IDX_FCOE))
     {
@@ -1098,7 +1098,7 @@ boolean_t BnxeEstablishHwConn(um_device_t * pUM,
 int BnxeHwStartFCOE(um_device_t * pUM)
 {
     lm_device_t * pLM = &pUM->lm_dev;
-    int rc;
+    int rc __unused;
 
     if (!BNXE_FCOE(pUM))
     {
@@ -1229,7 +1229,7 @@ BnxeHwStartFCOE_error:
 int BnxeHwStartL2(um_device_t * pUM)
 {
     lm_device_t * pLM = &pUM->lm_dev;
-    int idx, rc;
+    int idx, rc __unused;
 
     BNXE_LOCK_ENTER_HWINIT(pUM);
 
@@ -1873,7 +1873,7 @@ void BnxeHwStopCore(um_device_t * pUM)
 int BnxeHwResume(um_device_t * pUM)
 {
     lm_device_t * pLM = &pUM->lm_dev;
-    int rc;
+    int rc __unused;
 
     BnxeLogDbg(pUM, "Setting Power State");
     lm_set_power_state(pLM, LM_POWER_STATE_D0, LM_WAKE_UP_MODE_NONE, FALSE);

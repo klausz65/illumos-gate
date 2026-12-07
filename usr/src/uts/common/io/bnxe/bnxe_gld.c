@@ -1246,7 +1246,7 @@ static void BnxeMacIoctl(void *    pArg,
 {
     um_device_t * pUM = (um_device_t *)pArg;
     struct iocblk * pIoctl;
-    int rc;
+    int rc __unused;
 
     if ((pQ == NULL) || (pMblk == NULL))
     {
@@ -1556,7 +1556,7 @@ static int BnxeRingStat(mac_ring_driver_t ringHandle,
                         uint64_t *        val)
 {
     RxQueue *     pRxQ = (RxQueue *)ringHandle;
-    um_device_t * pUM  = (um_device_t *)pRxQ->pUM;
+    um_device_t * pUM __unused  = (um_device_t *)pRxQ->pUM;
 
     switch (stat)
     {
@@ -2768,7 +2768,7 @@ static void BnxeMacPrivatePropertyInfo(um_device_t *          pUM,
                                        mac_prop_info_handle_t prh)
 {
     char valstr[64];
-    BnxeLinkCfg * default_cfg = &bnxeLinkCfg;
+    BnxeLinkCfg * default_cfg __unused = &bnxeLinkCfg;
     int default_val;
 
     bzero(valstr, sizeof (valstr));
@@ -3049,7 +3049,7 @@ boolean_t BnxeGldInit(um_device_t * pUM)
 
 boolean_t BnxeGldFini(um_device_t * pUM)
 {
-    int cnt;
+    int cnt __unused;
 
     if (pUM->plumbed)
     {

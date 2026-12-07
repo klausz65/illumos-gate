@@ -424,7 +424,7 @@ ecp_test()
 
 	int ectestTime = 0;
 	int ectestPrint = 0;
-	int i;
+	int i __unused;
 	ECGroup *group = NULL;
 	ECCurveParams *params = NULL;
 	mp_err res;

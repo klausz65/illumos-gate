@@ -2816,7 +2816,7 @@ static void
 arc_share_buf(arc_buf_hdr_t *hdr, arc_buf_t *buf)
 {
 	/* LINTED */
-	arc_state_t *state = hdr->b_l1hdr.b_state;
+	arc_state_t *state __unused = hdr->b_l1hdr.b_state;
 
 	ASSERT(arc_can_share(hdr, buf));
 	ASSERT3P(hdr->b_l1hdr.b_pabd, ==, NULL);
@@ -2850,7 +2850,7 @@ static void
 arc_unshare_buf(arc_buf_hdr_t *hdr, arc_buf_t *buf)
 {
 	/* LINTED */
-	arc_state_t *state = hdr->b_l1hdr.b_state;
+	arc_state_t *state __unused = hdr->b_l1hdr.b_state;
 
 	ASSERT(arc_buf_is_shared(buf));
 	ASSERT3P(hdr->b_l1hdr.b_pabd, !=, NULL);

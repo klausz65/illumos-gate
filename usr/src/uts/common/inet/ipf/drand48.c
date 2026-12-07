@@ -94,7 +94,7 @@ static int	init48done = 0;
 #define	c	_drand48_c
 /* End way ugly */
 static unsigned x[3] = { X0, X1, X2 }, a[3] = { A0, A1, A2 }, c = C;
-static unsigned short lastx[3];
+static unsigned short lastx[3] __attribute__((unused));
 static void next(void);
 
 static long
@@ -111,7 +111,7 @@ init48(void)
 	init48done = 1;
 }
 
-static long
+static long __attribute__((unused))
 ipf_r_mrand48_u(void)
 {
 	next();

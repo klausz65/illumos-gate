@@ -52,7 +52,7 @@ lm_clear_chain_sb_cons_idx(
     IN volatile u16_t ** hw_con_idx_ptr
     )
 {
-    u8_t  port       = 0;
+    u8_t  port __unused       = 0;
     u8_t  func       = 0;
     u16_t rd_val     = 0xFFFF;
     u32_t rd_val_32  = 0xFFFFFFFF;
@@ -743,7 +743,7 @@ lm_setup_rcq( IN struct _lm_device_t *pdev,
 {
     lm_bd_chain_t *                      bd_chain   = NULL;
     lm_rcq_chain_t *                     rcq_chain  = NULL;
-    lm_rx_chain_t *                      rxq_chain  = NULL;
+    lm_rx_chain_t *                      rxq_chain __unused  = NULL;
     volatile struct hc_sp_status_block * sp_sb      = NULL;
     u16_t volatile *                     sb_indexes = NULL;
 
@@ -2191,9 +2191,9 @@ static lm_status_t lm_dmae_alloc_resc(struct _lm_device_t * pdev)
 lm_status_t lm_alloc_resc(struct _lm_device_t *pdev)
 {
     lm_params_t*    params     = NULL ;
-    lm_variables_t* vars       = NULL ;
+    lm_variables_t* vars __unused       = NULL ;
     lm_status_t     lm_status  = LM_STATUS_SUCCESS ;
-    u8_t            mm_cli_idx = 0;
+    u8_t            mm_cli_idx __unused = 0;
     if CHK_NULL( pdev )
     {
         return LM_STATUS_INVALID_PARAMETER ;
@@ -2330,10 +2330,10 @@ lm_status_t lm_alloc_resc(struct _lm_device_t *pdev)
 *    mm_alloc_mem, mm_alloc_phys_mem, and mm_init_packet_desc. */
 lm_status_t lm_setup_resc(struct _lm_device_t *pdev)
 {
-    volatile struct hc_sp_status_block * sp_sb = NULL;
+    volatile struct hc_sp_status_block * sp_sb __unused = NULL;
     lm_params_t *    params     = NULL ;
     lm_variables_t*  vars       = NULL ;
-    lm_tx_info_t *   tx_info    = NULL ;
+    lm_tx_info_t *   tx_info __unused    = NULL ;
     lm_rx_info_t *   rx_info    = NULL ;
     u32_t            i          = 0 ;
     u32_t            j          = 0 ;

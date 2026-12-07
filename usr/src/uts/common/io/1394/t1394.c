@@ -42,7 +42,7 @@
 #include <sys/1394/h1394.h>
 #include <sys/1394/ieee1394.h>
 
-static int s1394_allow_detach = 0;
+static int s1394_allow_detach __unused = 0;
 
 /*
  * Function:    t1394_attach()

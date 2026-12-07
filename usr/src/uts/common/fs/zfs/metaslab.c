@@ -1712,7 +1712,7 @@ metaslab_cf_alloc(metaslab_t *msp, uint64_t size)
 	return (offset);
 }
 
-static metaslab_ops_t metaslab_cf_ops = {
+static metaslab_ops_t metaslab_cf_ops __unused = {
 	metaslab_cf_alloc
 };
 
@@ -1772,7 +1772,7 @@ metaslab_ndf_alloc(metaslab_t *msp, uint64_t size)
 	return (-1ULL);
 }
 
-static metaslab_ops_t metaslab_ndf_ops = {
+static metaslab_ops_t metaslab_ndf_ops __unused = {
 	metaslab_ndf_alloc
 };
 

@@ -395,7 +395,7 @@ handle_failed:
 static boolean_t
 xgell_rx_destroy_buffer_pool(xgell_rx_ring_t *ring)
 {
-	xgelldev_t *lldev = ring->lldev;
+	xgelldev_t *lldev __unused = ring->lldev;
 	xgell_rx_buffer_pool_t *bf_pool = &ring->bf_pool;
 	xgell_rx_buffer_t *rx_buffer;
 	ddi_dma_handle_t  dma_handle;

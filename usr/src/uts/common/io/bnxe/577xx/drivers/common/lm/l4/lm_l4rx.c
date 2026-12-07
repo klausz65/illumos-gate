@@ -82,7 +82,7 @@ static lm_isle_t *  _lm_tcp_isle_find(
 {
     lm_isle_t * isle = NULL;
     lm_tcp_con_rx_gen_info_t * gen_info;
-    u8_t        isle_cnt, isle_idx;
+    u8_t        isle_cnt __unused, isle_idx;
     
     DbgBreakIf(!(tcp && tcp->rx_con));
     gen_info = &tcp->rx_con->u.rx.gen_info;
@@ -113,7 +113,7 @@ static u32_t _lm_tcp_isle_remove(
     lm_isle_t * new_current_isle = NULL;
     lm_isle_t * isle = NULL;
     lm_tcp_con_rx_gen_info_t * gen_info;
-    u8_t        isles_cnt;
+    u8_t        isles_cnt __unused;
     u8_t        new_current_isle_num;
 
     DbgBreakIf(!(tcp && tcp->rx_con));
@@ -1423,7 +1423,7 @@ void lm_tcp_rx_process_cqe(
 u8_t lm_tcp_rx_process_cqes(lm_device_t *pdev, u8_t drv_toe_rss_id, s_list_t * connections)
 {
     lm_tcp_rcq_t *rcq;
-    lm_tcp_grq_t *grq;
+    lm_tcp_grq_t *grq __unused;
     struct toe_rx_cqe *cqe, *hist_cqe;
     lm_tcp_state_t *tcp = NULL;
     u32_t cid;    
@@ -2239,7 +2239,7 @@ lm_status_t lm_tcp_rx_get_buffered_data(
 {
     lm_tcp_con_t             * rx_con = tcp->rx_con;
     lm_tcp_con_rx_gen_info_t * gen_info;
-    lm_status_t                lm_status;
+    lm_status_t                lm_status __unused;
             
     DbgMessage(pdev, VERBOSEl4rx, "###lm_tcp_rx_get_buffered_data cid=%d\n", tcp->cid);
     gen_info = &rx_con->u.rx.gen_info;
@@ -2379,7 +2379,7 @@ void lm_tcp_rx_buffered_data_indicated(
  */
 void lm_tcp_return_gen_bufs(struct _lm_device_t * pdev, lm_tcp_state_t * tcp, lm_tcp_gen_buf_t * gen_buf,u32_t flags, u8_t grq_idx)
 {
-    lm_tcp_gen_buf_t * curr_gen_buf = gen_buf;
+    lm_tcp_gen_buf_t * curr_gen_buf __unused = gen_buf;
 
     #if DBG
     gen_buf->ind_nbufs = 0; /* for debugging purposes will count how many buffers are in our list */
@@ -2402,7 +2402,7 @@ void lm_tcp_return_gen_bufs(struct _lm_device_t * pdev, lm_tcp_state_t * tcp, lm
 void lm_tcp_return_list_of_gen_bufs(struct _lm_device_t * pdev, lm_tcp_state_t * tcp, d_list_t * gen_buf_list,u32_t flags, u8_t grq_idx)
 {
     lm_tcp_gen_buf_t * gen_buf = (lm_tcp_gen_buf_t *)d_list_peek_head(gen_buf_list);
-    lm_tcp_gen_buf_t * curr_gen_buf = gen_buf;
+    lm_tcp_gen_buf_t * curr_gen_buf __unused = gen_buf;
 
     #if DBG
     gen_buf->ind_nbufs = 0; /* for debugging purposes will count how many buffers are in our list */

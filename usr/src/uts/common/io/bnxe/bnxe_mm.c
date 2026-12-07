@@ -60,7 +60,7 @@ static BnxeHwPageConfig bnxeHwPageConfigs[] =
 #if 0
 #define MEM_LOG BnxeLogInfo
 #else
-#define MEM_LOG
+#define MEM_LOG(...) ((void)0)
 #endif
 
 ddi_device_acc_attr_t bnxeAccessAttribBAR =

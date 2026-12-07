@@ -532,7 +532,7 @@ tvhci_uninitchild(dev_info_t *dip, dev_info_t *child)
 }
 
 /* form paddr by cname@<phci_inst>,<guid> */
-static char *
+static __unused char *
 tvh_get_phci_devname(char *cname, char *guid,
     dev_info_t *pdip, char *pname, int len)
 {

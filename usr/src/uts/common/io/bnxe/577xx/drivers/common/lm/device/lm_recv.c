@@ -929,7 +929,7 @@ lm_get_packets_rcvd( struct _lm_device_t  *pdev,
     lm_rcq_chain_t*         rcq_chain    = &LM_RCQ(pdev, chain_idx); //get a hold of the matching RCQ chain according to index
     lm_bd_chain_t*          rx_chain_bd  = &LM_RXQ_CHAIN_BD(pdev, chain_idx);
     lm_bd_chain_t*          rx_chain_sge = LM_RXQ_SGE_PTR_IF_VALID(pdev, chain_idx);
-    lm_tpa_chain_t*         tpa_chain    = &LM_TPA(pdev, chain_idx);
+    lm_tpa_chain_t*         tpa_chain __unused    = &LM_TPA(pdev, chain_idx);
     union eth_rx_cqe*       cqe          = NULL;
     lm_packet_t*            pkt          = NULL;
     u32_t                   pkt_cnt      = 0;

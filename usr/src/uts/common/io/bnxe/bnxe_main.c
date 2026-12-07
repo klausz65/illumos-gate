@@ -212,7 +212,7 @@ static void BnxeBarMemDestroy(um_device_t * pUM)
 
 static void BnxeMutexInit(um_device_t * pUM)
 {
-    lm_device_t * pLM = &pUM->lm_dev;
+    lm_device_t * pLM __unused = &pUM->lm_dev;
     int idx;
 
     for (idx = 0; idx < (MAX_RSS_CHAINS + 1); idx++)
@@ -289,7 +289,7 @@ static void BnxeMutexInit(um_device_t * pUM)
 
 static void BnxeMutexDestroy(um_device_t * pUM)
 {
-    lm_device_t * pLM = &pUM->lm_dev;
+    lm_device_t * pLM __unused = &pUM->lm_dev;
     int idx;
 
     for (idx = 0; idx < (MAX_RSS_CHAINS + 1); idx++)
@@ -372,8 +372,8 @@ static int BnxeFmErrorCb(dev_info_t *     pDev,
 static void BnxeFmInit(um_device_t * pUM)
 {
     ddi_iblock_cookie_t iblk;
-    int fma_acc_flag;
-    int fma_dma_flag;
+    int fma_acc_flag __unused;
+    int fma_dma_flag __unused;
 
     /* Only register with IO Fault Services if we have some capability */
     if (pUM->fmCapabilities & DDI_FM_ACCCHK_CAPABLE)
@@ -981,7 +981,7 @@ void BnxeFcoeUninitChild(dev_info_t * pDev,
 }
 
 
-static int BnxeBusCtl(dev_info_t *   pDev,
+static __unused int BnxeBusCtl(dev_info_t *   pDev,
                       dev_info_t *   pRDev,
                       ddi_ctl_enum_t op,
                       void *         pArg,

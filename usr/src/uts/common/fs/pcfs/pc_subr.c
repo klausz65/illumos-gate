@@ -163,7 +163,7 @@ pc_tvtopct(
 	PC_DPRINTF3(1, "ux2pc time: %dh%dm%ds\n", hour, min, sec);
 	PC_DPRINTF1(1, "ux2pc unixtime: %lld\n", (long long)(unixtime));
 
-	ASSERT(year >= 0 && year < 128);
+	ASSERT(year < 128);
 	ASSERT(month >= 1 && month <= 12);
 	ASSERT(day >= 1 && day <= days_in_month(month, year));
 	ASSERT(hour < 24);

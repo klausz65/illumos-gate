@@ -156,7 +156,7 @@ u8_t
 lm_dcbx_is_dcb_config(IN lm_device_t   *pdev)
 {
     // Valid in SF
-    u8_t const  dcb_config_sf   = pdev->dcbx_info.is_dcbx_neg_received;
+    u8_t const  dcb_config_sf __unused   = pdev->dcbx_info.is_dcbx_neg_received;
     // Always valid.
     u8_t const  dcb_config      = lm_dcbx_check_drv_flags(pdev, DRV_FLAGS_DCB_CONFIGURED);
 
@@ -286,7 +286,7 @@ lm_dcbx_fw_struct(
 static void
 lm_pfc_clear(lm_device_t *pdev)
 {
-    u8_t elink_status = ELINK_STATUS_OK;
+    u8_t elink_status __unused = ELINK_STATUS_OK;
 
     MM_ACQUIRE_PHY_LOCK(pdev);
     RESET_FLAGS(pdev->params.link.feature_config_flags, ELINK_FEATURE_CONFIG_PFC_ENABLED);
@@ -306,7 +306,7 @@ static void lm_pfc_set_clc(lm_device_t *pdev)
     u32_t                                   val         = 0;
     u32_t                                   pri_bit     = 0;
     u8_t                                    i           = 0;
-    u8_t elink_status = ELINK_STATUS_OK;
+    u8_t elink_status __unused = ELINK_STATUS_OK;
     const u32_t                              class_rx_pause    = 0;
     const u32_t                              class_rx_nonpause = 1;
 
@@ -1867,7 +1867,7 @@ lm_dcbx_ie_get_ets_ieee_feature(
     dcb_ets_tsa_param_t         *ieee_ets           = &indicate_event->ets_ieee_params_config;
     // COS should be continues and zero based
     u8_t                        cee_tc_to_continues_cos[DCBX_MAX_NUM_PRI_PG_ENTRIES] = {0};
-    u8_t                        i                   = 0;
+    u8_t                        i __unused                   = 0;
     s16_t                       pri                 = 0;
     u8_t                        strict_pri          = DCBX_S_PRI_COS_HIGHEST;
     u8_t                        tc_entry            = 0;
@@ -3221,7 +3221,7 @@ lm_dcbx_get_bw_percentage_tbl(struct _lm_device_t   * pdev,
 {
 
     u8_t        i       = 0;
-    const u8_t  mcp_pg_bw_tbl_size_in_bytes = (sizeof(*mcp_pg_bw_tbl)*(mcp_pg_bw_tbl_size));
+    const u8_t  mcp_pg_bw_tbl_size_in_bytes __unused = (sizeof(*mcp_pg_bw_tbl)*(mcp_pg_bw_tbl_size));
 
     DbgBreakIf(set_configuration_bw_size != mcp_pg_bw_tbl_size);
 
@@ -3244,7 +3244,7 @@ lm_dcbx_get_ets_pri_pg_tbl(struct _lm_device_t      * pdev,
                            IN const u8_t            mcp_pri_pg_tbl_size)
 {
     u8_t        i       = 0;
-    const u8_t  mcp_pri_pg_tbl_size_in_bytes = (sizeof(*mcp_pri_pg_tbl)*(mcp_pri_pg_tbl_size));
+    const u8_t  mcp_pri_pg_tbl_size_in_bytes __unused = (sizeof(*mcp_pri_pg_tbl)*(mcp_pri_pg_tbl_size));
 
     DbgBreakIf(set_priority_app_size != (mcp_pri_pg_tbl_size));
 
@@ -3672,7 +3672,7 @@ lm_dcbx_read_params(struct _lm_device_t            * pdev,
 void
 lm_dcbx_init_lpme_set_params(struct _lm_device_t *pdev)
 {
-    lm_status_t lm_status = LM_STATUS_SUCCESS;
+    lm_status_t lm_status __unused = LM_STATUS_SUCCESS;
 
     if( TRUE == pdev->dcbx_info.is_dcbx_neg_received)
     {
@@ -5062,7 +5062,7 @@ lm_dcbx_update_lpme_set_params(struct _lm_device_t *pdev)
 {
     u32_t offset        = 0;
     u32_t drv_status    = 0;
-    lm_status_t lm_status = LM_STATUS_SUCCESS;
+    lm_status_t lm_status __unused = LM_STATUS_SUCCESS;
 
     offset = OFFSETOF(shmem_region_t, func_mb[FUNC_MAILBOX_ID(pdev)].drv_status) ;
 
@@ -6801,7 +6801,7 @@ lm_dcbx_ie_deinitialize(
     INOUT       struct _lm_device_t         *pdev,
     IN const    u8_t                        lm_cli_idx)
 {
-    lm_dcbx_indicate_event_t    *indicate_event     = &pdev->dcbx_info.indicate_event;
+    lm_dcbx_indicate_event_t    *indicate_event __unused     = &pdev->dcbx_info.indicate_event;
 
     DbgBreakIf(lm_cli_idx != indicate_event->lm_cli_idx);
 

@@ -5452,7 +5452,6 @@ reset_done:
 	ERI_DEBUG_MSG4(erip, PHY_MSG,
 	    "control %X status %X anar %X", control, stat, anar);
 
-eri_reset_xcvr_exit:
 	return (0);
 
 eri_reset_xcvr_failed:

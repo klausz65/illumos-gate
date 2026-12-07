@@ -70,8 +70,8 @@ void DbgMessageFunc(void * pDev,
 
 void elink_cb_dbg(struct elink_dev * bp, char * fmt)
 {
-    um_device_t * pUM = (um_device_t *)bp;
-    char buf[BNXE_LOG_LEN];
+    um_device_t * pUM __unused = (um_device_t *)bp;
+    char buf[BNXE_LOG_LEN] __unused;
 
 #ifdef DBG
     if ((pUM->devParams.debug_level & LV_MASK) < LV_WARN)
@@ -87,8 +87,8 @@ void elink_cb_dbg(struct elink_dev * bp, char * fmt)
 
 void elink_cb_dbg1(struct elink_dev * bp, char * fmt, u32 arg1)
 {
-    um_device_t * pUM = (um_device_t *)bp;
-    char buf[BNXE_LOG_LEN];
+    um_device_t * pUM __unused = (um_device_t *)bp;
+    char buf[BNXE_LOG_LEN] __unused;
 
 #ifdef DBG
     if ((pUM->devParams.debug_level & LV_MASK) < LV_WARN)
@@ -104,8 +104,8 @@ void elink_cb_dbg1(struct elink_dev * bp, char * fmt, u32 arg1)
 
 void elink_cb_dbg2(struct elink_dev * bp, char * fmt, u32 arg1, u32 arg2)
 {
-    um_device_t * pUM = (um_device_t *)bp;
-    char buf[BNXE_LOG_LEN];
+    um_device_t * pUM __unused = (um_device_t *)bp;
+    char buf[BNXE_LOG_LEN] __unused;
 
 #ifdef DBG
     if ((pUM->devParams.debug_level & LV_MASK) < LV_WARN)
@@ -121,8 +121,8 @@ void elink_cb_dbg2(struct elink_dev * bp, char * fmt, u32 arg1, u32 arg2)
 
 void elink_cb_dbg3(struct elink_dev * bp, char * fmt, u32 arg1, u32 arg2, u32 arg3)
 {
-    um_device_t * pUM = (um_device_t *)bp;
-    char buf[BNXE_LOG_LEN];
+    um_device_t * pUM __unused = (um_device_t *)bp;
+    char buf[BNXE_LOG_LEN] __unused;
 
 #ifdef DBG
     if ((pUM->devParams.debug_level & LV_MASK) < LV_WARN)

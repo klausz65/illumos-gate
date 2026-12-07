@@ -2734,12 +2734,12 @@ static inline krb5_data string2data (char *str)
     return d;
 }
 /*LINTED*/
-static inline int data_eq_string (krb5_data d, char *s)
+static inline __unused int data_eq_string (krb5_data d, char *s)
 {
     return data_eq(d, string2data(s));
 }
 /*LINTED*/
-static inline int authdata_eq (krb5_authdata a1, krb5_authdata a2)
+static inline __unused int authdata_eq (krb5_authdata a1, krb5_authdata a2)
 {
     return (a1.ad_type == a2.ad_type
             && a1.length == a2.length

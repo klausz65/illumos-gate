@@ -534,7 +534,7 @@ __rdsv3_rdma_send_complete(struct rdsv3_sock *rs, struct rdsv3_message *rm,
     int status)
 {
 	struct rdsv3_rdma_op *ro;
-	void *ic;
+	void *ic __unused;
 
 	RDSV3_DPRINTF4("__rdsv3_rdma_send_complete",
 	    "Enter(rs: %p, rm: %p)", rs, rm);
@@ -942,7 +942,7 @@ rdsv3_sendmsg(struct rdsv3_sock *rs, uio_t *uio, struct nmsghdr *msg,
 	int ret = 0;
 	int queued = 0, allocated_mr = 0;
 	int nonblock = msg->msg_flags & MSG_DONTWAIT;
-	long timeo = rdsv3_sndtimeo(sk, nonblock);
+	long timeo __unused = rdsv3_sndtimeo(sk, nonblock);
 
 	RDSV3_DPRINTF4("rdsv3_sendmsg", "Enter(rs: %p)", rs);
 

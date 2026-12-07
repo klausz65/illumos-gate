@@ -2312,7 +2312,6 @@ tmp_freesp(struct vnode *vp, struct flock64 *lp, int flag)
 
 		lp->l_start = save_start;
 	}
-	VFSTOTM(vp->v_vfsp);
 
 	rw_enter(&tp->tn_contents, RW_WRITER);
 	error = tmpnode_trunc((struct tmount *)VFSTOTM(vp->v_vfsp),

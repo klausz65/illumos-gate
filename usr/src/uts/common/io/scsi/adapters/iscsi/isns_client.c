@@ -781,7 +781,6 @@ do_isns_dev_attr_reg(iscsi_addr_t *isns_server_addr,
 	rval = isns_ok;
 	for (;;) {
 		bytes_received = isns_rcv_pdu(so, &in_pdu, &in_pdu_size);
-		ASSERT(bytes_received >= (size_t)0);
 		if (bytes_received == 0) {
 			ASSERT(in_pdu == NULL);
 			ASSERT(in_pdu_size == 0);
@@ -849,7 +848,6 @@ do_isns_dev_attr_reg(iscsi_addr_t *isns_server_addr,
 	rcv_rsp_cnt = 0;
 	for (;;) {
 		bytes_received = isns_rcv_pdu(so, &in_pdu, &in_pdu_size);
-		ASSERT(bytes_received >= (size_t)0);
 		if (bytes_received == 0) {
 			ASSERT(in_pdu == NULL);
 			ASSERT(in_pdu_size == 0);
@@ -933,7 +931,6 @@ do_isns_dev_dereg(iscsi_addr_t *isns_server_addr,
 	rval = isns_ok;
 	for (;;) {
 		bytes_received = isns_rcv_pdu(so, &in_pdu, &in_pdu_size);
-		ASSERT(bytes_received >= (size_t)0);
 		if (bytes_received == 0) {
 			ASSERT(in_pdu == NULL);
 			ASSERT(in_pdu_size == 0);
@@ -997,7 +994,6 @@ do_isns_dev_dereg(iscsi_addr_t *isns_server_addr,
 	rcv_rsp_cnt = 0;
 	for (;;) {
 		bytes_received = isns_rcv_pdu(so, &in_pdu, &in_pdu_size);
-		ASSERT(bytes_received >= (size_t)0);
 		if (bytes_received == 0) {
 			ASSERT(in_pdu == NULL);
 			ASSERT(in_pdu_size == 0);

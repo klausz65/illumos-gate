@@ -2825,7 +2825,7 @@ mac_rx_srs_drain(mac_soft_ring_set_t *mac_srs,
     const mac_soft_ring_set_state_t proc_type)
 {
 	mblk_t			*head;
-	mblk_t			*tail;
+	mblk_t			*tail __unused;
 	timeout_id_t		tid;
 	int			cnt = 0;
 	mac_client_impl_t	*mcip = mac_srs->srs_mcip;
@@ -3058,7 +3058,7 @@ mac_rx_srs_drain_bw(mac_soft_ring_set_t *mac_srs,
 	timeout_id_t		tid;
 	mac_client_impl_t	*mcip = mac_srs->srs_mcip;
 	mac_srs_rx_t		*srs_rx = &mac_srs->srs_rx;
-	clock_t			now;
+	clock_t			now __unused;
 
 	ASSERT(MUTEX_HELD(&mac_srs->srs_lock));
 	ASSERT(mac_srs_is_bw_controlled(mac_srs));

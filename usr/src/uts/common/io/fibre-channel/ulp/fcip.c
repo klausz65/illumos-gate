@@ -7341,8 +7341,6 @@ fcip_port_get_num_pkts(struct fcip *fptr)
 		while (fdestp != NULL) {
 			mutex_enter(&fdestp->fcipd_mutex);
 
-			ASSERT(fdestp->fcipd_ncmds >= 0);
-
 			if (fdestp->fcipd_ncmds > 0) {
 				num_cmds += fdestp->fcipd_ncmds;
 			}

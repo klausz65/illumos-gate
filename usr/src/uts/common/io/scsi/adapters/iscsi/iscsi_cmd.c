@@ -44,7 +44,7 @@ static void iscsi_cmd_state_completed(iscsi_cmd_t *icmdp,
 static char *iscsi_cmd_state_str(iscsi_cmd_state_t state);
 static char *iscsi_cmd_event_str(iscsi_cmd_event_t event);
 /* LINTED E_STATIC_UNUSED */
-static char *iscsi_cmd_type_str(iscsi_cmd_type_t type);
+static __unused char *iscsi_cmd_type_str(iscsi_cmd_type_t type);
 
 #define	ISCSI_INTERNAL_CMD_TIMEOUT	60
 
@@ -1405,7 +1405,7 @@ iscsi_cmd_event_str(iscsi_cmd_event_t event)
  * iscsi_cmd_event_str -
  *
  */
-static char *
+static __unused char *
 iscsi_cmd_type_str(iscsi_cmd_type_t type)
 {
 	switch (type) {

@@ -873,7 +873,7 @@ auto_free_autofs_args(struct mounta *m)
 	kmem_free(aargs, sizeof (*aargs));
 }
 
-static void
+static __unused void
 auto_free_action_list(action_list *alp)
 {
 	struct	mounta	*m;
@@ -1526,7 +1526,7 @@ auto_disconnect(
 int
 auto_enter(fnnode_t *dfnp, char *name, fnnode_t **fnpp, cred_t *cred)
 {
-	struct fnnode *cfnp, **spp;
+	struct fnnode *cfnp, **spp = &dfnp->fn_dirents;
 	vnode_t *dvp = fntovn(dfnp);
 	ushort_t offset = 0;
 	ushort_t diff;
@@ -1540,7 +1540,6 @@ auto_enter(fnnode_t *dfnp, char *name, fnnode_t **fnpp, cred_t *cred)
 		/*
 		 * offset = 0 for '.' and offset = 1 for '..'
 		 */
-		spp = &dfnp->fn_dirents;
 		offset = 2;
 	}
 

@@ -137,7 +137,7 @@ void BnxeLogWarn(void * pDev, char * pFmt, ...);
 #ifdef DBG
 void BnxeLogDbg(void * pDev, char * pFmt, ...);
 #else
-#define BnxeLogDbg
+#define BnxeLogDbg(...) ((void)0)
 #endif
 
 #endif /* __BNXE_DEBUG_H__ */

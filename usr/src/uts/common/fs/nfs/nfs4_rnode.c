@@ -157,7 +157,7 @@ static void	r4_stub_set(rnode4_t *, nfs4_stub_type_t);
 
 #ifdef DEBUG
 static int r4_check_for_dups = 0; /* Flag to enable dup rnode detection. */
-static int nfs4_rnode_debug = 0;
+static int nfs4_rnode_debug __unused = 0;
 /* if nonzero, kmem_cache_free() rnodes rather than place on freelist */
 static int nfs4_rnode_nofreelist = 0;
 /* give messages on colliding shared filehandles */

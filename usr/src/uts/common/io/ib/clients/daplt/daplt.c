@@ -65,7 +65,7 @@ static char daplka_dbgbuf[0x80000];
 #else /* DEBUG */
 static char daplka_dbgbuf[0x4000];
 #endif /* DEBUG */
-static int daplka_dbgsize = sizeof (daplka_dbgbuf);
+static int daplka_dbgsize __unused = sizeof (daplka_dbgbuf);
 static size_t daplka_dbgnext;
 static int daplka_dbginit = 0;
 static kmutex_t daplka_dbglock;
@@ -9925,7 +9925,7 @@ daplka_debug(const char *fmt, ...)
 	daplka_dbglog(buff);
 }
 
-static void
+static void __unused
 daplka_console(const char *fmt, ...)
 {
 	char buff[512];

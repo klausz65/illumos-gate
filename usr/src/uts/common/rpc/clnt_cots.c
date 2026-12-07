@@ -470,7 +470,6 @@ static int clnt_delay(clock_t, bool_t);
 static int waitforack(calllist_t *, t_scalar_t, const struct timeval *, bool_t);
 static bool_t connmgr_tag_swap(cku_private_t *, void *);
 static void connmgr_tag_unbind(cku_private_t *);
-static void connmgr_tag_destroy(cku_private_t *, char *);
 
 /*
  * Operations vector for TCP/IP based RPC
@@ -920,7 +919,7 @@ clnt_cots_kdestroy(CLIENT *h)
 	kmem_free(p, sizeof (*p));
 }
 
-static int clnt_cots_pulls;
+static int clnt_cots_pulls __unused;
 #define	RM_HDR_SIZE	4	/* record mark header size */
 
 /*
@@ -1931,7 +1930,7 @@ connmgr_cwait(struct cm_xprt *cm_entry, const struct timeval *waitp,
 	return (clstat);
 }
 
-static bool_t
+static __unused bool_t
 clnt_connmgr_cmptag(cku_private_t *p, struct cm_xprt *xprt)
 {
 	bool_t same_tag = FALSE;

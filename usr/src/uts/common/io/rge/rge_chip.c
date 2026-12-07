@@ -1658,7 +1658,7 @@ rge_chip_cyclic(void *arg)
 static void
 rge_chip_peek_cfg(rge_t *rgep, rge_peekpoke_t *ppd)
 {
-	uint64_t regval;
+	uint64_t regval = 0;
 	uint64_t regno;
 
 	RGE_TRACE(("rge_chip_peek_cfg($%p, $%p)",
@@ -1721,7 +1721,7 @@ rge_chip_poke_cfg(rge_t *rgep, rge_peekpoke_t *ppd)
 static void
 rge_chip_peek_reg(rge_t *rgep, rge_peekpoke_t *ppd)
 {
-	uint64_t regval;
+	uint64_t regval = 0;
 	void *regaddr;
 
 	RGE_TRACE(("rge_chip_peek_reg($%p, $%p)",
@@ -1802,7 +1802,7 @@ rge_chip_poke_mii(rge_t *rgep, rge_peekpoke_t *ppd)
 static void
 rge_chip_peek_mem(rge_t *rgep, rge_peekpoke_t *ppd)
 {
-	uint64_t regval;
+	uint64_t regval = 0;
 	void *vaddr;
 
 	RGE_TRACE(("rge_chip_peek_rge($%p, $%p)",
@@ -1973,6 +1973,9 @@ rge_pp_ioctl(rge_t *rgep, int cmd, mblk_t *mp, struct iocblk *iocp)
 		case RGE_PP_SPACE_STATISTICS:
 			areap = &rgep->dma_area_stats;
 			break;
+
+		default:
+			return (IOC_INVAL);
 		}
 
 		sizemask = 8|4|2|1;

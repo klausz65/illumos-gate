@@ -4584,7 +4584,7 @@ zfs_prop_activate_feature_sync(void *arg, dmu_tx_t *tx)
  * creates a new sync task which modifies the pool to reflect the feature
  * as being active.
  */
-static int
+static __unused int
 zfs_prop_activate_feature(spa_t *spa, spa_feature_t feature)
 {
 	int err;

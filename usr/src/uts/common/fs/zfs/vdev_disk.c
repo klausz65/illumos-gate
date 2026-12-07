@@ -902,7 +902,7 @@ vdev_disk_io_start(zio_t *zio)
 {
 	vdev_t *vd = zio->io_vd;
 	vdev_disk_t *dvd = vd->vdev_tsd;
-	unsigned long trim_flags = 0;
+	unsigned long trim_flags __unused = 0;
 	vdev_buf_t *vb;
 	struct dk_callback *dkc;
 	buf_t *bp;

@@ -104,7 +104,7 @@ static	int	pcicfg_start_devno = 0;	/* for Debug only */
 static int pcicfg_slot_busnums = 8;
 static int pcicfg_slot_memsize = 32 * PCICFG_MEMGRAN; /* 32MB per slot */
 static int pcicfg_slot_iosize = 16 * PCICFG_IOGRAN; /* 64K per slot */
-static int pcicfg_chassis_per_tree = 1;
+static int pcicfg_chassis_per_tree __unused = 1;
 static int pcicfg_sec_reset_delay = 1000000;
 
 /*
@@ -276,7 +276,7 @@ static int pcicfg_fcode_probe(dev_info_t *, uint_t, uint_t, uint_t,
     uint_t *, pcicfg_flags_t, boolean_t);
 static int pcicfg_probe_bridge(dev_info_t *, ddi_acc_handle_t, uint_t,
     uint_t *, boolean_t);
-static int pcicfg_free_all_resources(dev_info_t *);
+static __unused int pcicfg_free_all_resources(dev_info_t *);
 static int pcicfg_alloc_new_resources(dev_info_t *);
 static int pcicfg_match_dev(dev_info_t *, void *);
 static dev_info_t *pcicfg_devi_find(dev_info_t *, uint_t, uint_t);
@@ -286,7 +286,7 @@ static int pcicfg_destroy_phdl(dev_info_t *);
 static int pcicfg_sum_resources(dev_info_t *, void *);
 static int pcicfg_find_resource_end(dev_info_t *, void *);
 static int pcicfg_allocate_chunk(dev_info_t *);
-static int pcicfg_program_ap(dev_info_t *);
+static __unused int pcicfg_program_ap(dev_info_t *);
 static int pcicfg_device_assign(dev_info_t *);
 static int pcicfg_bridge_assign(dev_info_t *, void *);
 static int pcicfg_device_assign_readonly(dev_info_t *);
@@ -607,7 +607,7 @@ pcicfg_get_nslots(dev_info_t *dip, ddi_acc_handle_t handle)
 }
 
 /*ARGSUSED*/
-static uint8_t
+static __unused uint8_t
 pcicfg_is_chassis(dev_info_t *dip, ddi_acc_handle_t handle)
 {
 	uint16_t cap_ptr;
@@ -4295,10 +4295,11 @@ pcicfg_fcode_probe(dev_info_t *parent, uint_t bus, uint_t device,
 	char			unit_address[64];
 	int			fcode_size = 0;
 	uchar_t			*fcode_addr;
-	uint64_t		mem_answer, mem_alen;
+	uint64_t		mem_answer;
+	uint64_t		mem_alen __unused;
 	pci_regspec_t		p;
 	int32_t			request;
-	ndi_ra_request_t	req;
+	ndi_ra_request_t	req __unused;
 	int16_t			vendor_id, device_id;
 #endif
 

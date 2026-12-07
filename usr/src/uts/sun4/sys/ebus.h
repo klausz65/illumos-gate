@@ -211,9 +211,6 @@ typedef struct {
 	ebus_debug(flag, psp, fmt, (uintptr_t)(a1), (uintptr_t)(a2), \
 	    (uintptr_t)(a3), \
 		(uintptr_t)(a4), (uintptr_t)(a5));
-static void
-ebus_debug(uint_t, ebus_devstate_t *, char *, uintptr_t, uintptr_t, uintptr_t,
-    uintptr_t, uintptr_t);
 #else
 #define	DBG(flag, psp, fmt)
 #define	DBG1(flag, psp, fmt, a1)

@@ -287,7 +287,7 @@ static struct modlinkage modlinkage = {
 };
 
 /* Local function prototypes */
-static dev_t cmlb_make_device(struct cmlb_lun *cl);
+static __unused dev_t cmlb_make_device(struct cmlb_lun *cl);
 static int cmlb_validate_geometry(struct cmlb_lun *cl, boolean_t forcerevalid,
     int flags, void *tg_cookie);
 static void cmlb_resync_geom_caches(struct cmlb_lun *cl, diskaddr_t capacity,

@@ -1038,7 +1038,7 @@ lm_status_t lm_mcp_cmd_send_recieve_non_atomic( struct _lm_device_t *pdev,
                                              OUT u32_t*           p_fw_resp )
 {
     lm_status_t lm_status = LM_STATUS_FAILURE;
-    u32_t       val       = 0;
+    u32_t       val __unused       = 0;
 
     lm_status = lm_mcp_cmd_send( pdev, mcp_mb_type, drv_msg, param) ;
 

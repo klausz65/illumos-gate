@@ -198,7 +198,7 @@ static int
 kidmap_call_door(idmap_zone_specific_t *zs, door_arg_t *arg)
 {
 	door_handle_t	dh;
-	door_info_t	di;
+	door_info_t	di __unused;
 	int		status = 0;
 	int		num_retries = 5;
 	int		door_retried = 0;
@@ -674,7 +674,7 @@ kidmap_getsidbyuid(zone_t *zone, uid_t uid, const char **sid_prefix,
 	idmap_ids_res		results;
 	uint32_t		op = IDMAP_GET_MAPPED_IDS;
 	idmap_stat		status;
-	time_t			entry_ttl;
+	time_t			entry_ttl __unused;
 	idmap_id		*id;
 
 	if (sid_prefix == NULL || rid == NULL)
@@ -1196,7 +1196,7 @@ kidmap_get_mappings(idmap_get_handle_t *get_handle)
 	int			status;
 	int			i;
 	const char		*sid_prefix;
-	int			is_user;
+	int			is_user __unused;
 	idmap_cache_t		*cache;
 	int			direction;
 

@@ -309,7 +309,7 @@ rdsv3_ib_snd_tasklet_fn(void *data)
 {
 	struct rdsv3_ib_connection *ic = (struct rdsv3_ib_connection *)data;
 	struct rdsv3_connection *conn = ic->conn;
-	struct rdsv3_ib_ack_state ack_state = { 0, };
+	struct rdsv3_ib_ack_state ack_state __unused = { 0, };
 	ibt_wc_t wc;
 	uint_t polled;
 
@@ -711,7 +711,7 @@ rdsv3_ib_cm_handle_connect(struct rdma_cm_id *cm_id,
 	struct rdma_conn_param conn_param;
 	uint32_t version;
 	int err, destroy = 1;
-	boolean_t conn_created = B_FALSE;
+	boolean_t conn_created __unused = B_FALSE;
 
 	RDSV3_DPRINTF2("rdsv3_ib_cm_handle_connect",
 	    "Enter cm_id: %p event: %p", cm_id, event);

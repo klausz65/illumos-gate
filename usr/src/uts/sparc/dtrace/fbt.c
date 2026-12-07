@@ -338,7 +338,7 @@ fbt_trampoline_map(uintptr_t tramp, size_t size)
 
 	ASSERT(fbt_trampoline_window == NULL);
 	ASSERT(fbt_trampoline_size == 0);
-	ASSERT(fbt_trampoline == NULL);
+	ASSERT(fbt_trampoline == 0);
 
 	size += tramp & PAGEOFFSET;
 	fbt_trampoline = tramp & PAGEMASK;
@@ -367,7 +367,7 @@ fbt_trampoline_unmap()
 {
 	ASSERT(fbt_trampoline_window != NULL);
 	ASSERT(fbt_trampoline_size != 0);
-	ASSERT(fbt_trampoline != NULL);
+	ASSERT(fbt_trampoline != 0);
 
 	membar_enter();
 	sync_icache((caddr_t)fbt_trampoline, fbt_trampoline_size);
@@ -1455,7 +1455,6 @@ again:
 		fbt_trampoline_unmap();
 	}
 
-error:
 	if (fp != NULL)
 		ctf_close(fp);
 }

@@ -211,7 +211,7 @@ static stmf_lu_t	*dlun0;
 
 static uint8_t stmf_first_zero[] =
 	{ 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0, 0xff };
-static uint8_t stmf_first_one[] =
+static uint8_t stmf_first_one[] __unused =
 	{ 0xff, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0 };
 
 static kmutex_t	trace_buf_lock;
@@ -228,11 +228,11 @@ static kmutex_t	stmf_worker_sel_mx;
 volatile uint32_t stmf_nworkers_cur = 0; /* # of workers currently running */
 static int stmf_worker_sel_counter = 0;
 static uint32_t stmf_cur_ntasks = 0;
-static clock_t stmf_wm_next = 0;
+static clock_t stmf_wm_next __unused = 0;
 static int stmf_nworkers_accepting_cmds;
 static stmf_worker_t *stmf_workers = NULL;
-static clock_t stmf_worker_scale_down_timer = 0;
-static int stmf_worker_scale_down_qd = 0;
+static clock_t stmf_worker_scale_down_timer __unused = 0;
+static int stmf_worker_scale_down_qd __unused = 0;
 
 static struct cb_ops stmf_cb_ops = {
 	stmf_open,			/* open */

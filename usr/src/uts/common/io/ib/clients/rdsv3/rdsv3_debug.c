@@ -56,7 +56,7 @@
 static int rdsv3_suppress_dprintf;	/* Suppress debug printing */
 static int rdsv3_buffer_dprintf = 1;	/* Use debug buffer (0 == console) */
 static int rdsv3_debug_buf_size = RDSV3_DEBUG_BUF_SIZE; /* Sz of Debug buf */
-static int rdsv3_allow_intr_msgs = 0;	/* log "intr" messages */
+static int rdsv3_allow_intr_msgs __unused = 0;	/* log "intr" messages */
 char *rdsv3_debug_buf = NULL;	/* The Debug Buf */
 char *rdsv3_buf_sptr, *rdsv3_buf_eptr;	/* debug buffer temp pointer */
 int rdsv3_clear_debug_buf_flag = 0;	/* Clear debug buffer */

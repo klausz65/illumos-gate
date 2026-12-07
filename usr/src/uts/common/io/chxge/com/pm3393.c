@@ -373,7 +373,7 @@ static int pm3393_enable(struct cmac *cmac, int which)
 }
 
 /* ARGSUSED */
-static int pm3393_enable_port(struct cmac *cmac, int which)
+static int __unused pm3393_enable_port(struct cmac *cmac, int which)
 {
 	/* Clear port statistics */
 	(void) pmwrite(cmac, SUNI1x10GEXP_REG_MSTAT_CONTROL,
