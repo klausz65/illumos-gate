@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright 2026 Toomas Soome <tsoome@me.com>
  */
 
 
@@ -46,6 +47,7 @@
 #include <sys/aio_req.h>
 #include <sys/note.h>
 #include <sys/cmlb.h>
+#include <sys/disp.h>
 
 /*
  * Global Error Levels for Error Reporting
@@ -57,10 +59,6 @@ int dcd_error_level	= DCD_ERR_RETRYABLE;
 
 static int dcd_io_time		= DCD_IO_TIME;
 static int dcd_retry_count	= DCD_RETRY_COUNT;
-#ifndef lint
-static int dcd_report_pfa = 1;
-#endif
-static int dcd_rot_delay = 4;
 static int dcd_poll_busycnt = DCD_POLL_TIMEOUT;
 
 /*
@@ -120,6 +118,21 @@ static int dcd_ready_and_valid(dev_t dev, struct dcd_disk *un);
 static void dcd_reset_disk(struct dcd_disk *un, struct dcd_pkt *pkt);
 static void dcd_translate(struct dadkio_status32 *statp, struct udcd_cmd *cmdp);
 static int dcdflushdone(struct buf *bp);
+static void dcd_split_buf(struct dcd_disk *un, struct buf *bp,
+    diskaddr_t avail);
+static int dcd_split_iodone(struct buf *bp);
+
+/*
+ * State shared by the pieces of a request that was too large for a single
+ * ATA command and had to be split by dcd_split_buf().
+ */
+typedef struct dcd_split {
+	kmutex_t	ds_lock;
+	struct buf	*ds_parent;	/* the original request */
+	uint_t		ds_pending;	/* pieces still outstanding */
+	int		ds_error;	/* first error seen */
+	size_t		ds_resid;	/* accumulated residual */
+} dcd_split_t;
 
 /* Function prototypes for cmlb */
 
@@ -141,8 +154,6 @@ static cmlb_tg_ops_t dcd_lb_ops = {
  * Error and Logging Functions
  */
 #ifndef lint
-static void clean_print(dev_info_t *dev, char *label, uint_t level,
-    char *title, char *data, int len);
 static void dcdrestart(void *arg);
 #endif /* lint */
 
@@ -273,10 +284,9 @@ _NOTE(SCHEME_PROTECTS_DATA("Unique per pkt", dcd_pkt_private buf))
 
 #define	GET_SOFT_STATE(dev)						\
 	struct dcd_disk *un;					\
-	int instance, part;					\
+	int instance;					\
 	minor_t minor = getminor(dev);				\
 									\
-	part = minor & DCDPART_MASK;					\
 	instance = minor >> DCDUNIT_SHIFT;				\
 	if ((un = ddi_get_soft_state(dcd_state, instance)) == NULL)	\
 		return (ENXIO);
@@ -1262,6 +1272,7 @@ dcdopen(dev_t *dev_p, int flag, int otyp, cred_t *cred_p)
 	char *partname;
 
 	GET_SOFT_STATE(dev);
+	int part = minor & DCDPART_MASK;
 
 	DAD_DEBUG2(DCD_DEVINFO, dcd_label, DCD_DEBUG,
 	    "Inside Open flag %x, otyp %x\n", flag, otyp);
@@ -1516,6 +1527,7 @@ dcdclose(dev_t dev, int flag, int otyp, cred_t *cred_p)
 	int i;
 
 	GET_SOFT_STATE(dev);
+	int part = minor & DCDPART_MASK;
 
 
 	if (otyp >= OTYPCNT)
@@ -1678,9 +1690,6 @@ dcdread(dev_t dev, struct uio *uio, cred_t *cred_p)
 {
 	int secmask;
 	GET_SOFT_STATE(dev);
-#ifdef lint
-	part = part;
-#endif /* lint */
 	secmask = un->un_secsize - 1;
 
 	if (uio->uio_loffset & ((offset_t)(secmask))) {
@@ -1703,9 +1712,6 @@ dcdaread(dev_t dev, struct aio_req *aio, cred_t *cred_p)
 	int secmask;
 	struct uio *uio = aio->aio_uio;
 	GET_SOFT_STATE(dev);
-#ifdef lint
-	part = part;
-#endif /* lint */
 	secmask = un->un_secsize - 1;
 
 	if (uio->uio_loffset & ((offset_t)(secmask))) {
@@ -1727,9 +1733,6 @@ dcdwrite(dev_t dev, struct uio *uio, cred_t *cred_p)
 {
 	int secmask;
 	GET_SOFT_STATE(dev);
-#ifdef lint
-	part = part;
-#endif /* lint */
 	secmask = un->un_secsize - 1;
 
 	if (uio->uio_loffset & ((offset_t)(secmask))) {
@@ -1753,9 +1756,6 @@ dcdawrite(dev_t dev, struct aio_req *aio, cred_t *cred_p)
 	int secmask;
 	struct uio *uio = aio->aio_uio;
 	GET_SOFT_STATE(dev);
-#ifdef lint
-	part = part;
-#endif /* lint */
 	secmask = un->un_secsize - 1;
 
 	if (uio->uio_loffset & ((offset_t)(secmask))) {
@@ -1797,20 +1797,12 @@ error:
 	}
 
 	/*
-	 * If the request size (buf->b_bcount)is greater than the size
-	 * (un->un_max_xfer_size) supported by the target driver fail
-	 * the request with EINVAL error code.
-	 *
-	 * We are not supposed to receive requests exceeding
-	 * un->un_max_xfer_size size because the caller is expected to
-	 * check what is the maximum size that is supported by this
-	 * driver either through ioctl or dcdmin routine(which is private
-	 * to this driver).
-	 * But we have seen cases (like meta driver(md))where dcdstrategy
-	 * called with more than supported size and cause data corruption.
+	 * Regular requests larger than un->un_max_xfer_size are split into
+	 * smaller pieces below, once the request has been validated against
+	 * the partition. Commands on the special buffer can not be split,
+	 * so fail them with EINVAL.
 	 */
-
-	if (bp->b_bcount > un->un_max_xfer_size) {
+	if (bp == un->un_sbufp && bp->b_bcount > un->un_max_xfer_size) {
 		SET_BP_ERROR(bp, EINVAL);
 		goto error;
 	}
@@ -1901,6 +1893,15 @@ validated:	if (cmlb_partinfo(un->un_dklbhandle,
 				if (!bp->b_bcount) {
 					printf("Waring : Zero read or Write\n");
 					goto error;
+				}
+				/*
+				 * Too large for one command: issue it in
+				 * pieces, each of which comes back through
+				 * here.
+				 */
+				if (bp->b_bcount > un->un_max_xfer_size) {
+					dcd_split_buf(un, bp, lblocks - bn);
+					goto done;
 				}
 				/*
 				 * sort by absolute block number.
@@ -2034,6 +2035,125 @@ done:
 	return (0);
 }
 
+/*
+ * Issue a request larger than un->un_max_xfer_size as a series of cloned
+ * bufs of at most un->un_max_xfer_size bytes each, and complete the original
+ * buf once all of them are done. Callers such as ZFS do not limit their
+ * requests to the maximum transfer size, and the HBA can not do partial
+ * DMA, so this is the only way to serve them.
+ *
+ * avail is the number of blocks from the start of the request to the end
+ * of the partition; the part of the request beyond it is not issued and is
+ * reported as residual, as make_dcd_cmd() does for a single command.
+ */
+static void
+dcd_split_buf(struct dcd_disk *un, struct buf *bp, diskaddr_t avail)
+{
+	dcd_split_t *ds;
+	struct buf *cbp, *head = NULL, **tailp = &head;
+	size_t len, chunk, extra, off;
+	uint_t n = 0;
+	int kmflag;
+
+	ASSERT(bp != un->un_sbufp);
+	ASSERT(!mutex_owned(DCD_MUTEX));
+
+	kmflag = servicing_interrupt() ? KM_NOSLEEP : KM_SLEEP;
+
+	len = bp->b_bcount;
+	if (avail < (len >> un->un_secdiv))
+		len = avail << un->un_secdiv;
+	extra = bp->b_bcount - len;
+
+	if ((ds = kmem_zalloc(sizeof (*ds), kmflag)) == NULL)
+		goto nomem;
+	mutex_init(&ds->ds_lock, NULL, MUTEX_DRIVER, NULL);
+	ds->ds_parent = bp;
+	ds->ds_resid = extra;
+
+	/*
+	 * Allocate all the pieces before issuing any of them, so that an
+	 * allocation failure can still fail the request cleanly.
+	 */
+	for (off = 0; off < len; off += chunk) {
+		chunk = MIN(len - off, un->un_max_xfer_size);
+		cbp = bioclone(bp, (off_t)off, chunk, bp->b_edev,
+		    bp->b_blkno + lbtodb(off), dcd_split_iodone, NULL, kmflag);
+		if (cbp == NULL)
+			goto nomem;
+		cbp->b_dev = bp->b_dev;
+		cbp->b_private = ds;
+		cbp->av_forw = NULL;
+		*tailp = cbp;
+		tailp = &cbp->av_forw;
+		n++;
+	}
+
+	/*
+	 * Account for every piece before issuing the first one, so the
+	 * parent can not be completed early.
+	 */
+	ds->ds_pending = n;
+	while ((cbp = head) != NULL) {
+		head = cbp->av_forw;
+		cbp->av_forw = NULL;
+		(void) dcdstrategy(cbp);
+	}
+	return;
+
+nomem:
+	while ((cbp = head) != NULL) {
+		head = cbp->av_forw;
+		biofini(cbp);
+		kmem_free(cbp, sizeof (struct buf));
+	}
+	if (ds != NULL) {
+		mutex_destroy(&ds->ds_lock);
+		kmem_free(ds, sizeof (*ds));
+	}
+	SET_BP_ERROR(bp, ENOMEM);
+	bp->b_resid = bp->b_bcount;
+	biodone(bp);
+}
+
+/*
+ * Completion of one piece of a split request.
+ */
+static int
+dcd_split_iodone(struct buf *cbp)
+{
+	dcd_split_t *ds = cbp->b_private;
+	struct buf *bp = ds->ds_parent;
+	uint_t pending;
+
+	if (cbp->b_flags & B_REMAPPED)
+		bp_mapout(cbp);
+
+	mutex_enter(&ds->ds_lock);
+	if ((cbp->b_flags & B_ERROR) && ds->ds_error == 0)
+		ds->ds_error = (cbp->b_error != 0) ? cbp->b_error : EIO;
+	ds->ds_resid += cbp->b_resid;
+	pending = --ds->ds_pending;
+	mutex_exit(&ds->ds_lock);
+
+	biofini(cbp);
+	kmem_free(cbp, sizeof (struct buf));
+
+	if (pending != 0)
+		return (0);
+
+	if (ds->ds_error != 0) {
+		SET_BP_ERROR(bp, ds->ds_error);
+		bp->b_resid = bp->b_bcount;
+	} else {
+		bp->b_resid = ds->ds_resid;
+	}
+	mutex_destroy(&ds->ds_lock);
+	kmem_free(ds, sizeof (*ds));
+	biodone(bp);
+	return (0);
+}
+
 
 /*
  * Unit start and Completion
@@ -2045,7 +2165,7 @@ done:
 static void
 dcdstart(struct dcd_disk *un)
 {
-	int status, sort_key;
+	int status;
 	struct buf *bp;
 	struct diskhd *dp;
 	uchar_t state = un->un_last_state;
@@ -2134,9 +2254,10 @@ retry:
 
 	/*
 	 * Restore resid from the packet, b_resid had been the
-	 * disksort key.
+	 * disksort key. The key is not needed anymore: a command
+	 * that gets TRAN_BUSY below is parked in b_forw or at the
+	 * head of the queue and is never sorted again.
 	 */
-	sort_key = bp->b_resid;
 	bp->b_resid = BP_PKT(bp)->pkt_resid;
 	BP_PKT(bp)->pkt_resid = 0;
 
@@ -2159,9 +2280,6 @@ retry:
 			DCD_DO_ERRSTATS(un, dcd_transerrs);
 			DCD_DO_KSTATS(un, kstat_runq_back_to_waitq, bp);
 			dcd_handle_tran_busy(bp, dp, un);
-			if (un->un_ncmds > 0) {
-				bp->b_resid = sort_key;
-			}
 		} else {
 			DCD_DO_KSTATS(un, kstat_runq_exit, bp);
 			mutex_exit(DCD_MUTEX);
@@ -2507,7 +2625,6 @@ dcdintr(struct dcd_pkt *pkt)
 
 	switch (action) {
 	case COMMAND_DONE_ERROR:
-error:
 		if (bp->b_resid == 0) {
 			bp->b_resid = bp->b_bcount;
 		}
@@ -2781,7 +2898,6 @@ dcd_handle_incomplete(struct dcd_disk *un, struct buf *bp)
 			}
 		}
 	}
-error:
 	return (rval);
 }
 
@@ -2891,9 +3007,6 @@ dcddump(dev_t dev, caddr_t addr, daddr_t blkno, int nblk)
 	diskaddr_t lblocks;
 
 	GET_SOFT_STATE(dev);
-#ifdef lint
-	part = part;
-#endif /* lint */
 
 	_NOTE(NOW_INVISIBLE_TO_OTHER_THREADS(*un))
 
@@ -3049,7 +3162,6 @@ dcdioctl(dev_t dev, int cmd, intptr_t arg, int flag,
 	struct udcd_cmd *scmd;
 	int i, err;
 	enum uio_seg uioseg = 0;
-	enum dkio_state state = 0;
 #ifdef _MULTI_DATAMODEL
 	struct dadkio_rwcmd rwcmd;
 #endif
@@ -3058,8 +3170,6 @@ dcdioctl(dev_t dev, int cmd, intptr_t arg, int flag,
 
 	GET_SOFT_STATE(dev);
 #ifdef lint
-	part = part;
-	state = state;
 	uioseg = uioseg;
 #endif  /* lint */
 
@@ -3583,10 +3693,6 @@ dcdrunout(caddr_t arg)
 static int
 dcd_unit_ready(dev_t dev)
 {
-#ifndef lint
-	auto struct udcd_cmd dcmd, *com = &dcmd;
-	auto struct dcd_cmd cmdblk;
-#endif
 	int error;
 #ifndef lint
 	GET_SOFT_STATE(dev);
@@ -3617,9 +3723,6 @@ dcdioctl_cmd(dev_t devp, struct udcd_cmd *in, enum uio_seg cdbspace,
 
 	GET_SOFT_STATE(devp);
 
-#ifdef lint
-	part = part;
-#endif
 
 	/*
 	 * Is this a request to reset the bus?
@@ -3723,7 +3826,6 @@ dcdioctl_cmd(dev_t devp, struct udcd_cmd *in, enum uio_seg cdbspace,
 		err = biowait(bp);
 	}
 
-done:
 	if ((pkt = BP_PKT(bp)) != NULL) {
 		bp->av_back = NO_PKT_ALLOCATED;
 		/* we need to update the completion status of udcd command */
@@ -4174,23 +4276,6 @@ dcd_validate_model_serial(char *str, int *retlen, int totallen)
 	}
 }
 
-#ifndef lint
-void
-clean_print(dev_info_t *dev, char *label, uint_t level,
-    char *title, char *data, int len)
-{
-	int	i;
-	char	buf[256];
-
-	(void) sprintf(buf, "%s:", title);
-	for (i = 0; i < len; i++) {
-		(void) sprintf(&buf[strlen(buf)], "0x%x ", (data[i] & 0xff));
-	}
-	(void) sprintf(&buf[strlen(buf)], "\n");
-
-	dcd_log(dev, label, level, "%s", buf);
-}
-#endif /* Not lint */
 
 #ifndef lint
 /*
