@@ -49,7 +49,11 @@
 
 #include "assym.h"
 
-	.seg	".text"
+	/* GNU assembler */
+	.register	%g2, #scratch
+	.register	%g3, #scratch
+
+	.section	".text"
 	.align	4
 
 /*
@@ -131,14 +135,14 @@
 	 * Note, for the machine specific priorities there are
 	 * examples listed for devices that use a particular priority.
 	 * It should not be construed that all devices of that
-	 * type should be at that priority.  It is currently were
+	 * type should be at that priority. It is currently were
 	 * the current devices fit into the priority scheme based
 	 * upon time criticalness.
 	 *
 	 * The underlying assumption of these assignments is that
 	 * SPARC9 IPL 10 is the highest level from which a device
-	 * routine can call wakeup.  Devices that interrupt from higher
-	 * levels are restricted in what they can do.  If they need
+	 * routine can call wakeup. Devices that interrupt from higher
+	 * levels are restricted in what they can do. If they need
 	 * kernels services they should schedule a routine at a lower
 	 * level (via software interrupt) to do the required
 	 * processing.
@@ -259,7 +263,7 @@ catch_fault:
 	SET_SIZE(no_fault)
 
 /*
- * Default trampoline code for on_trap() (see <sys/ontrap.h>).  On sparcv9,
+ * Default trampoline code for on_trap() (see <sys/ontrap.h>). On sparcv9,
  * the trap code will complete trap processing but reset the return %pc to
  * ot_trampoline, which will by default be set to the address of this code.
  * We longjmp(&curthread->t_ontrap->ot_jmpbuf) to return back to on_trap().
@@ -272,12 +276,12 @@ catch_fault:
 	SET_SIZE(on_trap_trampoline)
 
 /*
- * Push a new element on to the t_ontrap stack.  Refer to <sys/ontrap.h> for
- * more information about the on_trap() mechanism.  If the on_trap_data is the
+ * Push a new element on to the t_ontrap stack. Refer to <sys/ontrap.h> for
+ * more information about the on_trap() mechanism. If the on_trap_data is the
  * same as the topmost stack element, we just modify that element.
  * On UltraSPARC, we need to issue a membar #Sync before modifying t_ontrap.
  * The issue barrier is defined to force all deferred errors to complete before
- * we go any further.  We want these errors to be processed before we modify
+ * we go any further. We want these errors to be processed before we modify
  * our current error protection.
  */
 
@@ -316,16 +320,16 @@ catch_fault:
 
 	ENTRY(longjmp)
 	!
-        ! The following save is required so that an extra register
-        ! window is flushed.  Flushw flushes nwindows-2
-        ! register windows.  If setjmp and longjmp are called from
-        ! within the same window, that window will not get pushed
-        ! out onto the stack without the extra save below.  Tail call
-        ! optimization can lead to callers of longjmp executing
-        ! from a window that could be the same as the setjmp,
-        ! thus the need for the following save.
-        !
-	save    %sp, -SA(MINFRAME), %sp
+	! The following save is required so that an extra register
+	! window is flushed. Flushw flushes nwindows-2
+	! register windows. If setjmp and longjmp are called from
+	! within the same window, that window will not get pushed
+	! out onto the stack without the extra save below.  Tail call
+	! optimization can lead to callers of longjmp executing
+	! from a window that could be the same as the setjmp,
+	! thus the need for the following save.
+	!
+	save	%sp, -SA(MINFRAME), %sp
 	flushw				! flush all but this window
 	ldn	[%i0 + L_PC], %i7	! restore return addr
 	ldn	[%i0 + L_SP], %fp	! restore sp for dest on foreign stack
@@ -340,27 +344,27 @@ catch_fault:
  */
 
 	ENTRY(movtuc)
-	tst     %o0
+	tst	%o0
 	ble,pn	%ncc, 2f		! check length
-	clr     %o4
+	clr	%o4
 
-	ldub    [%o1 + %o4], %g1        ! get next byte in string
+	ldub	[%o1 + %o4], %g1	! get next byte in string
 0:
-	ldub    [%o3 + %g1], %g1        ! get corresponding table entry
-	tst     %g1                     ! escape char?
-	bnz     1f
-	stb     %g1, [%o2 + %o4]        ! delay slot, store it
+	ldub	[%o3 + %g1], %g1	! get corresponding table entry
+	tst	%g1			! escape char?
+	bnz	1f
+	stb	%g1, [%o2 + %o4]	! delay slot, store it
 
-	retl                            ! return (bytes moved)
-	mov     %o4, %o0
+	retl				! return (bytes moved)
+	mov	%o4, %o0
 1:
-	inc     %o4                     ! increment index
-	cmp     %o4, %o0                ! index < length ?
+	inc	%o4			! increment index
+	cmp	%o4, %o0		! index < length ?
 	bl,a,pt	%ncc, 0b
-	ldub    [%o1 + %o4], %g1        ! delay slot, get next byte in string
+	ldub	[%o1 + %o4], %g1	! delay slot, get next byte in string
 2:
-	retl                            ! return (bytes moved)
-	mov     %o4, %o0
+	retl				! return (bytes moved)
+	mov	%o4, %o0
 	SET_SIZE(movtuc)
 
 /*
@@ -421,7 +425,7 @@ catch_fault:
 
 	ENTRY(gettbr)
 	retl
-	mov     %tbr, %o0
+	mov	%tbr, %o0
 	SET_SIZE(gettbr)
 
 /*
@@ -433,14 +437,14 @@ catch_fault:
 
 	ENTRY(getpsr)
 	rd	%ccr, %o1			! get ccr
-        sll	%o1, PSR_ICC_SHIFT, %o0		! move icc to V8 psr.icc
+	sll	%o1, PSR_ICC_SHIFT, %o0		! move icc to V8 psr.icc
 	rd	%fprs, %o1			! get fprs
 	and	%o1, FPRS_FEF, %o1		! mask out dirty upper/lower
 	sllx	%o1, PSR_FPRS_FEF_SHIFT, %o1	! shift fef to V8 psr.ef
-        or	%o0, %o1, %o0			! or into psr.ef
-        set	V9_PSR_IMPLVER, %o1		! SI assigned impl/ver: 0xef
-        retl
-        or	%o0, %o1, %o0			! or into psr.impl/ver
+	or	%o0, %o1, %o0			! or into psr.ef
+	set	V9_PSR_IMPLVER, %o1		! SI assigned impl/ver: 0xef
+	retl
+	or	%o0, %o1, %o0			! or into psr.impl/ver
 	SET_SIZE(getpsr)
 
 /*
@@ -568,7 +572,7 @@ $done:
 $done1:
 	retl
 	inc	%o0
-1:	andcc 	%o2, %o5, %g0		! check if third byte was zero
+1:	andcc	%o2, %o5, %g0		! check if third byte was zero
 	bnz	1f
 	andcc	%o2, 0xff, %g0		! check if last byte is zero
 $done2:
@@ -816,7 +820,7 @@ $done3:
 	ENTRY(rdtick)
 	retl
 	rd	%tick, %o0
-        SET_SIZE(rdtick)
+	SET_SIZE(rdtick)
 
 #endif /* !sun4v */
 
@@ -971,10 +975,10 @@ $done3:
  * int panic_trigger(int *tp)
  *
  * A panic trigger is a word which is updated atomically and can only be set
- * once.  We atomically store 0xFF into the high byte and load the old value.
+ * once. We atomically store 0xFF into the high byte and load the old value.
  * If the byte was 0xFF, the trigger has already been activated and we fail.
- * If the previous value was 0 or not 0xFF, we succeed.  This allows a
- * partially corrupt trigger to still trigger correctly.  DTrace has its own
+ * If the previous value was 0 or not 0xFF, we succeed. This allows a
+ * partially corrupt trigger to still trigger correctly. DTrace has its own
  * version of this function to allow it to panic correctly from probe context.
  */
 
@@ -1002,15 +1006,15 @@ $done3:
  * void vpanic(const char *format, va_list alist)
  *
  * The panic() and cmn_err() functions invoke vpanic() as a common entry point
- * into the panic code implemented in panicsys().  vpanic() is responsible
+ * into the panic code implemented in panicsys(). vpanic() is responsible
  * for passing through the format string and arguments, and constructing a
  * regs structure on the stack into which it saves the current register
- * values.  If we are not dying due to a fatal trap, these registers will
- * then be preserved in panicbuf as the current processor state.  Before
+ * values. If we are not dying due to a fatal trap, these registers will
+ * then be preserved in panicbuf as the current processor state. Before
  * invoking panicsys(), vpanic() activates the first panic trigger (see
- * common/os/panic.c) and switches to the panic_stack if successful.  Note that
+ * common/os/panic.c) and switches to the panic_stack if successful. Note that
  * DTrace takes a slightly different panic path if it must panic from probe
- * context.  Instead of calling panic, it calls into dtrace_vpanic(), which
+ * context. Instead of calling panic, it calls into dtrace_vpanic(), which
  * sets up the initial stack as vpanic does, calls dtrace_panic_trigger(), and
  * branches back into vpanic().
  */
@@ -1022,7 +1026,7 @@ $done3:
 	!
 	! The v9 struct regs has a 64-bit r_tstate field, which we use here
 	! to store the %ccr, %asi, %pstate, and %cwp as they would appear
-	! in %tstate if a trap occurred.  We leave it up to the debugger to
+	! in %tstate if a trap occurred. We leave it up to the debugger to
 	! realize what happened and extract the register values.
 	!
 	rd	%ccr, %l0				! %l0 = %ccr
@@ -1143,7 +1147,7 @@ vpanic_common:
 	SET_SIZE(dtrace_vpanic)
 
 	ENTRY(get_subcc_ccr)
-	wr	%g0, %ccr	! clear condition codes
+	wr	%g0, %g0, %ccr	! clear condition codes
 	subcc	%o0, %o1, %g0
 	retl
 	rd	%ccr, %o0	! return condition codes

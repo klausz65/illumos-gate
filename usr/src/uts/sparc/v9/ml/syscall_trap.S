@@ -45,6 +45,10 @@
 #error	"SYSENT_SHIFT does not correspond to size of sysent structure"
 #endif
 
+	/* GNU assembler */
+	.register	%g2, #scratch
+	.register	%g3, #scratch
+
 /*
  * Native System call trap handler.
  *
@@ -141,8 +145,8 @@
 	ldx	[%l1 + O0_OFF], %o0		! restore %o0
 	ldx	[%l1 + O1_OFF], %o1		! restore %o1
 	ldx	[%l1 + O2_OFF], %o2
-	ldx     [%l1 + O3_OFF], %o3
-	ldx     [%l1 + O4_OFF], %o4
+	ldx	[%l1 + O3_OFF], %o3
+	ldx	[%l1 + O4_OFF], %o4
 	ldx	[%l1 + O5_OFF], %o5
 
 	! lwp_arg now set up
@@ -155,12 +159,12 @@
 	cmp	%g1, NSYSCALL			! check range
 	sth	%g1, [THREAD_REG + T_SYSNUM]	! save syscall code
 	bgeu,pn	%ncc, _syscall_ill
-	  sll	%g1, SYSENT_SHIFT, %g4			! delay - get index
+	sll	%g1, SYSENT_SHIFT, %g4			! delay - get index
 	add	%g3, %g4, %l4
 	ldn	[%l4 + SY_CALLC], %g3		! load system call handler
 
 	call	%g3				! call system call handler
-	  nop
+	nop
 	!
 	! If handler returns two ints, then we need to split the 64-bit
 	! return value in %o0 into %o0 and %o1
@@ -168,7 +172,7 @@
 	lduh	[%l4 + SY_FLAGS], %l4		! load sy_flags
 	andcc	%l4, SE_32RVAL2, %g0		! check for 2 x 32-bit
 	bz,pt	%xcc, 5f
-	  nop
+	nop
 	srl	%o0, 0, %o1			! lower 32-bits into %o1
 	srlx	%o0, 32, %o0			! upper 32-bits into %o0
 5:
@@ -236,7 +240,7 @@
 	call	syscall_mstate
 	mov	LMS_USER, %o1
 	jmp	%l0 + 8
-	 nop
+	nop
 
 _syscall_pre:
 	ldx	[%l1 + G1_OFF], %g1
@@ -260,7 +264,7 @@ _syscall_pre:
 	!
 _syscall_fp:
 	andn	%l3, FP_TRAPPED, %l3
-	st	%l3, [%sp + STACK_BIAS + MPCB_FLAGS] 	! clear FP_TRAPPED
+	st	%l3, [%sp + STACK_BIAS + MPCB_FLAGS]	! clear FP_TRAPPED
 	jmp	%l0 + 8				! return to user_rtt
 	clrh	[THREAD_REG + T_SYSNUM]		! clear syscall code
 
@@ -304,7 +308,7 @@ _syscall_post:
 	ldx	[%o0 + TSTATE_OFF], %l1		! saved %tstate.am is that
 	andcc	%l1, TSTATE_AM, %l1		!   of the trapping proc
 	be,pn	%xcc, _syscall_ill32		!
-	  mov	%o0, %l1			! save reg pointer
+	mov	%o0, %l1			! save reg pointer
 	srl	%i0, 0, %o0			! copy 1st arg, clear high bits
 	srl	%i1, 0, %o1			! copy 2nd arg, clear high bits
 	ldx	[%g1 + CPU_STATS_SYS_SYSCALL], %g2
@@ -365,14 +369,14 @@ _syscall_post:
 	tst	%g3				! is pre_syscall flag set?
 #endif /* SYSCALLTRACE */
 	bnz,pn	%icc, _syscall_pre32		! yes - pre_syscall needed
-	  nop
+	nop
 
 	! Fast path invocation of new_mstate
 	mov	LMS_USER, %o0
-	call 	syscall_mstate
+	call	syscall_mstate
 	mov	LMS_SYSTEM, %o1
 
- 	lduw	[%l1 + O0_OFF + 4], %o0		! reload 32-bit args
+	lduw	[%l1 + O0_OFF + 4], %o0		! reload 32-bit args
 	lduw	[%l1 + O1_OFF + 4], %o1
 	lduw	[%l1 + O2_OFF + 4], %o2
 	lduw	[%l1 + O3_OFF + 4], %o3
@@ -389,7 +393,7 @@ _syscall_post:
 	cmp	%g1, NSYSCALL			! check range
 	sth	%g1, [THREAD_REG + T_SYSNUM]	! save syscall code
 	bgeu,pn	%ncc, _syscall_ill32
-	  sll	%g1, SYSENT_SHIFT, %g4		! delay - get index
+	sll	%g1, SYSENT_SHIFT, %g4		! delay - get index
 	add	%g3, %g4, %g5			! g5 = addr of sysentry
 	ldx	[%g5 + SY_CALLC], %g3		! load system call handler
 
@@ -404,7 +408,7 @@ _syscall_post:
 	set	sysent32, %l4			! load address of vector table
 	cmp	%o0, NSYSCALL			! check range
 	bgeu,pn	%ncc, 4f			! out of range, let C handle it
-	  sll	%o0, SYSENT_SHIFT, %g4		! delay - get index
+	sll	%o0, SYSENT_SHIFT, %g4		! delay - get index
 	add	%g4, %l4, %l4			! compute & save addr of sysent
 4:
 	call	%g3				! call system call handler
@@ -414,10 +418,10 @@ _syscall_post:
 	! If handler returns long long then we need to split the 64 bit
 	! return value in %o0 into %o0 and %o1 for ILP32 clients.
 	!
-	lduh    [%l4 + SY_FLAGS], %g4           ! load sy_flags
+	lduh	[%l4 + SY_FLAGS], %g4		! load sy_flags
 	andcc	%g4, SE_64RVAL | SE_32RVAL2, %g0 ! check for 64-bit return
 	bz,a,pt	%xcc, 5f
-	  srl	%o0, 0, %o0			! 32-bit only
+	srl	%o0, 0, %o0			! 32-bit only
 	srl	%o0, 0, %o1			! lower 32 bits into %o1
 	srlx	%o0, 32, %o0			! upper 32 bits into %o0
 5:
@@ -481,11 +485,11 @@ _syscall_post:
 
 	! fast path outbound microstate accounting call
 	mov	LMS_SYSTEM, %o0
-	call 	syscall_mstate
+	call	syscall_mstate
 	mov	LMS_USER, %o1
 
 	jmp	%l0 + 8
-	 nop
+	nop
 
 
 _syscall_pre32:
@@ -495,7 +499,7 @@ _syscall_pre32:
 
 	brnz,pn	%o0, _syscall_post32		! did it abort?
 	nop
- 	lduw	[%l1 + O0_OFF + 4], %o0		! reload 32-bit args
+	lduw	[%l1 + O0_OFF + 4], %o0		! reload 32-bit args
 	lduw	[%l1 + O1_OFF + 4], %o1
 	lduw	[%l1 + O2_OFF + 4], %o2
 	lduw	[%l1 + O3_OFF + 4], %o3
@@ -510,7 +514,7 @@ _syscall_pre32:
 	!
 _syscall_fp32:
 	andn	%l3, FP_TRAPPED, %l3
-	st	%l3, [%sp + STACK_BIAS + MPCB_FLAGS] 	! clear FP_TRAPPED
+	st	%l3, [%sp + STACK_BIAS + MPCB_FLAGS]	! clear FP_TRAPPED
 	jmp	%l0 + 8				! return to user_rtt
 	clrh	[THREAD_REG + T_SYSNUM]		! clear syscall code
 

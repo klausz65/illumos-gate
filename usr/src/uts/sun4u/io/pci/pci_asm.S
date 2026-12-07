@@ -37,7 +37,7 @@
 
 ! pci_do_phys_peek: Do physical address read.
 !
-! %o0 is size in bytes - Must be 8, 4, 2 or 1.  Invalid sizes default to 1.
+! %o0 is size in bytes - Must be 8, 4, 2 or 1. Invalid sizes default to 1.
 ! %o1 is address to read
 ! %o2 is address to save value into
 ! %o3 is 0 for little endian, non-zero for big endian
@@ -48,6 +48,9 @@
 ! data access exception being delivered while the trap level > 0.
 !
 ! Assumes alignment is correct.
+
+	/* GNU assembler */
+	.register	%g2, #scratch
 
 	ENTRY(pci_do_phys_peek)
 
@@ -61,7 +64,7 @@
 	tst	%o3			! Set up %asi with modifier for
 	movz	%xcc, ASI_IOL, %g1	! Big/little endian physical space
 	movnz	%xcc, ASI_IO, %g1
-	mov	%g1, %asi
+	wr	%g0, %g1, %asi
 
 	cmp	%o0, 8			! 64-bit?
 	bne	.peek_int
@@ -95,7 +98,7 @@
 	rdpr	%pstate, %o4
 	wrpr	%o4, PSTATE_IE, %pstate
 .peek_ints_done:
-	mov     %g0, %o0
+	mov	%g0, %o0
 	retl
 	nop
 	SET_SIZE(pci_do_phys_peek)
@@ -103,7 +106,7 @@
 
 ! pci_do_phys_poke: Do physical address write.
 !
-! %o0 is size in bytes - Must be 8, 4, 2 or 1.  Invalid sizes default to 1.
+! %o0 is size in bytes - Must be 8, 4, 2 or 1. Invalid sizes default to 1.
 ! %o1 is address to write to
 ! %o2 is address to read from
 ! %o3 is 0 for little endian, non-zero for big endian
@@ -116,8 +119,8 @@
 
 	tst	%o3
 	bz	.poke_asi_set
-	mov	ASI_IOL, %asi
-	mov	ASI_IO, %asi
+	wr	%g0, ASI_IOL, %asi
+	wr	%g0, ASI_IO, %asi
 .poke_asi_set:
 
 	cmp	%o0, 8			! 64 bit?

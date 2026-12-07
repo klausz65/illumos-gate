@@ -32,6 +32,10 @@
 
 #include "assym.h"
 
+	/* GNU assembler */
+	.register	%g2, #scratch 
+	.register	%g3, #scratch 
+
 /*
  * Floating point trap handling.
  *
@@ -77,7 +81,7 @@
  *		that appear to be a kaos bug, so don't use them!
  */
 
-	.section ".data"
+	.section	".data"
 	.align	8
 fsrholder:
 	.word	0			! dummy place to write fsr
@@ -200,7 +204,7 @@ fsrholder:
 	jmp	%g1 + %o1		! Jump into table
 	nop				! Can't follow CTI by CTI.
 
-#define STOREFP(n) jmp %o7+8 ; st %f##n, [%o0]
+#define	STOREFP(n) jmp %o7+8 ; st %f##n, [%o0]
 
 .stable:
 	STOREFP(0)
@@ -236,7 +240,7 @@ fsrholder:
 	STOREFP(30)
 	STOREFP(31)
 
-#define LOADFP(n) jmp %o7+8 ; ld [%o0],%f##n
+#define	LOADFP(n) jmp %o7+8 ; ld [%o0],%f##n
 
 .ltable:
 	LOADFP(0)
@@ -305,7 +309,7 @@ fsrholder:
 	jmp	%g1 + %o1		! Jump into table
 	nop				! Can't follow CTI by CTI.
 
-#define STOREDP(n) jmp %o7+8 ; std %d##n, [%o0]
+#define	STOREDP(n) jmp %o7+8 ; std %d##n, [%o0]
 
 .dstable:
 	STOREDP(0)
@@ -341,7 +345,7 @@ fsrholder:
 	STOREDP(60)
 	STOREDP(62)
 
-#define LOADDP(n) jmp %o7+8 ; ldd [%o0],%d##n
+#define	LOADDP(n) jmp %o7+8 ; ldd [%o0],%d##n
 
 .dltable:
 	LOADDP(0)
@@ -427,21 +431,21 @@ fsrholder:
 	ENTRY_NP(_fp_exception)
 	mov	%o7, %l0		! saved return address
 	mov	%o0, %l1		! saved *rp
-	set     FSR_FTT, %o4		! put FSR_FTT in %o4
+	set	FSR_FTT, %o4		! put FSR_FTT in %o4
 	xor	%o4, 0xffffffffffffffff, %o3 ! xor FSR_FTT to get
-	and     %o1, %o3, %o2		! an fsr with a zero'd ftt
+	and	%o1, %o3, %o2		! an fsr with a zero'd ftt
 	ldn	[THREAD_REG + T_LWP], %o3 ! get lwp
 	ldn	[%o3 + LWP_FPU], %l3	! get lwp_fpu
 	stx	%o2, [%l3 + FPU_FSR]	! save floating point status
 	and	%o1, %o4, %g2		! get the ftt trap type
-#ifdef  DEBUG
+#ifdef DEBUG
 	brnz,a,pt %g2, fttok
-	  nop
+	nop
 	set	.badfpfttmsg, %o0	! panic message
 	call	panic			! %o1 has the fsr w/ftt value
 	nop
 fttok:
-#endif  /* DEBUG */
+#endif /* DEBUG */
 	srl	%g2, FSR_FTT_SHIFT, %o4	! check ftt
 	cmp	%o4, FTT_SEQ		! sanity check for bogus exceptions
 	!
@@ -506,9 +510,9 @@ fp_ret:
 	stx	%o2, [%l3 + FPU_FSR]	! save floating point status
 	stub	%g0, [%l3 + FPU_QCNT]	! clear fpu_qcnt
 	and	%o1, %o4, %g2		! mask out trap type
-#ifdef  DEBUG
+#ifdef DEBUG
 	brnz,a,pt %g2, fttgd
-	  nop
+	nop
 	set	.badfpfttmsg, %o0	! panic message
 	call	panic			! %o1 has the fsr w/ftt value
 	nop
@@ -569,7 +573,7 @@ cexec_err:
 fpok:
 	mov	%l1, %o0		! saved *rp
 	call	fpu_trap		! fpu_trap(&regs, addr, type, code)
-	ldn	[%o0 + PC_OFF], %o1 	! address of trapping instruction
+	ldn	[%o0 + PC_OFF], %o1	! address of trapping instruction
 
 	rd	%fprs, %g1		! read fprs, save value in %g1
 	st	%g1, [%l3 + FPU_FPRS]	! save fprs

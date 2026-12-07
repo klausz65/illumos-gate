@@ -26,7 +26,7 @@
 
 /*
  * This file is through cpp before being used as
- * an inline.  It contains support routines used
+ * an inline. It contains support routines used
  * only by DR for the copy-rename sequence.
  */
 
@@ -50,36 +50,40 @@
 #include <sys/cheetahregs.h>
 #include <sys/cheetahasm.h>
 
+	/* GNU assembler */
+	.register	%g2, #scratch
+	.register	%g3, #scratch
+
 /*
  * Invalidating the E$ tags is only needed on Cheetah following
- * the manual displacement flush.  The internal flush ASI used by
+ * the manual displacement flush. The internal flush ASI used by
  * Cheetahplus, Jaguar, and Panther will invalidate the cache lines.
  *
  * arg1 = ecache_size
  * arg2 = ecache_linesize
  */
-#define ECACHE_FLUSHTAGS(arg1, arg2, tmp1)			\
-	GET_CPU_IMPL(tmp1)					;\
-	srlx	arg1, 1, arg1					;\
-	cmp	tmp1, CHEETAH_IMPL				;\
-        bne	1f						;\
-	nop							;\
-	sub	arg1, arg2, tmp1				;\
-0:								;\
-        stxa    %g0, [tmp1]ASI_EC_DIAG				;\
-        membar  #Sync						;\
-        cmp     %g0, tmp1					;\
-        bne,pt  %icc, 0b					;\
-        sub     tmp1, arg2, tmp1				;\
+#define	ECACHE_FLUSHTAGS(arg1, arg2, tmp1)		\
+	GET_CPU_IMPL(tmp1)				;\
+	srlx	arg1, 1, arg1				;\
+	cmp	tmp1, CHEETAH_IMPL			;\
+	bne	1f					;\
+	nop						;\
+	sub	arg1, arg2, tmp1			;\
+0:							;\
+	stxa	%g0, [tmp1]ASI_EC_DIAG			;\
+	membar	#Sync					;\
+	cmp	%g0, tmp1				;\
+	bne,pt	%icc, 0b				;\
+	sub	tmp1, arg2, tmp1			;\
 1:
 
 
-#define SWITCH_STACK(estk)                                      \
-        flushw                                                  ;\
-        sub     estk, SA(KFPUSIZE+GSR_SIZE), estk              ;\
-        andn    estk, 0x3f, estk                                ;\
-        sub     estk, SA(MINFRAME) + STACK_BIAS, %sp            ;\
-        mov     estk, %fp
+#define	SWITCH_STACK(estk)				\
+	flushw						;\
+	sub	estk, SA(KFPUSIZE+GSR_SIZE), estk	;\
+	andn	estk, 0x3f, estk			;\
+	sub	estk, SA(MINFRAME) + STACK_BIAS, %sp	;\
+	mov	estk, %fp
 
 /*
  * Returns icache size and linesize in reg1 and reg2, respectively.
@@ -89,96 +93,96 @@
 	GET_CPU_IMPL(reg1)					;\
 	cmp	reg1, PANTHER_IMPL				;\
 	bne	%xcc, 1f					;\
-	  nop							;\
+	nop							;\
 	set	PN_ICACHE_SIZE, reg1				;\
 	set	PN_ICACHE_LSIZE, reg2				;\
 	ba	2f						;\
-	  nop							;\
+	nop							;\
 1:								;\
 	set	CH_ICACHE_SIZE, reg1				;\
 	set	CH_ICACHE_LSIZE, reg2				;\
 2:
 
-        ENTRY_NP(sbdp_shutdown_asm)
-        ! %o0 = address of sbdp_shutdown_t structure passed in
-        !
-        ! struct sbdp_shutdown {
-        !       uint64_t        estack;    -> %o0
-        !       uint64_t        flushaddr; -> %o1
-        !       uint32_t        size;      -> %o2
-        !       uint32_t        linesize;  -> %g1
-        !       uint64_t        physaddr;  -> %o0
-        ! } sbdp_shutdown_t;
-        !
-        membar  #LoadStore
-        mov     %o0, %o4
-        ldx     [%o4], %o0
-        ldx     [%o4 + 8], %o1
-        ld      [%o4 + 16], %o2
-        ld      [%o4 + 20], %g1
+	ENTRY_NP(sbdp_shutdown_asm)
+	! %o0 = address of sbdp_shutdown_t structure passed in
+	!
+	! struct sbdp_shutdown {
+	!	uint64_t	estack;    -> %o0
+	!	uint64_t	flushaddr; -> %o1
+	!	uint32_t	size;      -> %o2
+	!	uint32_t	linesize;  -> %g1
+	!	uint64_t	physaddr;  -> %o0
+	! } sbdp_shutdown_t;
+	!
+	membar	#LoadStore
+	mov	%o0, %o4
+	ldx	[%o4], %o0
+	ldx	[%o4 + 8], %o1
+	ld	[%o4 + 16], %o2
+	ld	[%o4 + 20], %g1
 
-        !
-        ! Switch stack pointer to bbsram
-        !
-        SWITCH_STACK(%o0)
+	!
+	! Switch stack pointer to bbsram
+	!
+	SWITCH_STACK(%o0)
 
-        ldx     [%o4 + 24], %o0 !save physaddr in %o0
-        !
-        ! Get some globals
-        !
+	ldx	[%o4 + 24], %o0		/* save physaddr in %o0 */
+	!
+	! Get some globals
+	!
 	! ecache_linesize already in %g1
 
-        sethi   %hi(dcache_linesize), %g2
-        ld      [%g2 + %lo(dcache_linesize)], %g2
+	sethi	%hi(dcache_linesize), %g2
+	ld	[%g2 + %lo(dcache_linesize)], %g2
 
-        sethi   %hi(dcache_size), %g3
-        ld      [%g3 + %lo(dcache_size)], %g3
+	sethi	%hi(dcache_size), %g3
+	ld	[%g3 + %lo(dcache_size)], %g3
 
 	!
 	! Save the E$ size
 	!
 	mov	%o2, %o5
-        !
-        ! Flush E$
-        !
-        rdpr    %pstate, %o3
-        andn    %o3, PSTATE_IE | PSTATE_AM, %o4
-        wrpr    %g0, %o4, %pstate
+	!
+	! Flush E$
+	!
+	rdpr	%pstate, %o3
+	andn	%o3, PSTATE_IE | PSTATE_AM, %o4
+	wrpr	%g0, %o4, %pstate
 
 	! Panther needs to flush L2 before L3 cache.
 	PN_L2_FLUSHALL(%o4, %g4, %g5)
 
-        ECACHE_FLUSHALL(%o2, %g1, %o1, %o4)
+	ECACHE_FLUSHALL(%o2, %g1, %o1, %o4)
 
-        wrpr    %g0, %o3, %pstate
+	wrpr	%g0, %o3, %pstate
 
 	!
 	! Invalidate the E$ tags (Cheetah only).
 	!
 	ECACHE_FLUSHTAGS(%o5, %g1, %o3)
 
-        !
-        ! %o2 & %o3 now available
-        !
+	!
+	! %o2 & %o3 now available
+	!
 
-        membar  #Sync
+	membar	#Sync
 
-        !
-        ! Flush D$
-        !
-        CH_DCACHE_FLUSHALL(%g3, %g2, %o3)
+	!
+	! Flush D$
+	!
+	CH_DCACHE_FLUSHALL(%g3, %g2, %o3)
 
-        !
-        ! Flush I$
-        !
+	!
+	! Flush I$
+	!
 	GET_ICACHE_PARAMS(%g5, %g4)
-        CH_ICACHE_FLUSHALL(%g5, %g4, %o3, %o4)
+	CH_ICACHE_FLUSHALL(%g5, %g4, %o3, %o4)
 
-        membar  #Sync
+	membar	#Sync
 
-        !
-        ! Flush all unlocked dtlb's & itlb's
-        !
+	!
+	! Flush all unlocked dtlb's & itlb's
+	!
 	sethi	%hi(FLUSH_ADDR), %g3
 	set	DEMAP_ALL_TYPE, %g1
 	stxa	%g0, [%g1]ASI_DTLB_DEMAP
@@ -186,11 +190,11 @@
 	flush	%g3
 
 	sir	0
-        SET_SIZE(sbdp_shutdown_asm)
+	SET_SIZE(sbdp_shutdown_asm)
 
-        .global sbdp_shutdown_asm_end
+	.global sbdp_shutdown_asm_end
 
-        .skip   2048
+	.skip	2048
 
 sbdp_shutdown_asm_end:
 
@@ -221,7 +225,7 @@ sbdp_shutdown_asm_end:
 	wr	%g0, FPRS_FEF, %fprs
 
 	bz,a	1f
-	 nop
+	nop
 
 	! save in-use fpregs on stack
 	membar	#Sync
@@ -231,18 +235,18 @@ sbdp_shutdown_asm_end:
 	membar	#Sync
 
 1:
-	brz,pn	%i2, 2f				! while (linecount) {
+	brz,pn	%i2, 2f			/* while (linecount) { */
 	 nop
-	ldda	[%i0]ASI_BLK_P, %d0		! *dst = *src;
+	ldda	[%i0]ASI_BLK_P, %d0	/* *dst = *src; */
 	membar	#Sync
 	stda	%d0, [%i1]ASI_BLK_COMMIT_P
 	membar	#Sync
 
-	add	%i0, %i3, %i0			! dst++, src++;
+	add	%i0, %i3, %i0		/* dst++, src++; */
 	add	%i1, %i3, %i1
 
-	ba	1b				! linecount-- }
-	 dec	%i2
+	ba	1b			/* linecount-- } */
+	dec	%i2
 
 2:
 	membar	#Sync
@@ -250,7 +254,7 @@ sbdp_shutdown_asm_end:
 	! restore fp to the way we got it
 	btst	(FPRS_DU|FPRS_DL|FPRS_FEF), %i4
 	bz,a	3f
-	 nop
+	nop
 
 	! restore fpregs from stack
 	add	%fp, STACK_BIAS - 81, %o2
@@ -259,25 +263,25 @@ sbdp_shutdown_asm_end:
 	membar	#Sync
 
 3:
-	wr	%g0, %i4, %fprs			! fpu back to the way it was
+	wr	%g0, %i4, %fprs		/* fpu back to the way it was */
 	ret
 	restore
 	SET_SIZE(sgdr_mem_blkcopy)
-
-        ! Store long word value at mc regs
-        !
-        ! void  stdmcdecode(uint64_t physaddr, uint64_t value)
-        !
-        ENTRY(stdmcdecode)
-        /*
-         * disable interrupts, clear Address Mask to access 64 bit physaddr
-         */
-        rdpr    %pstate, %o4
-        andn    %o4, PSTATE_IE | PSTATE_AM, %o5
-        wrpr    %o5, 0, %pstate         ! clear IE, AM bits
-        stxa    %o1, [%o0]ASI_MC_DECODE
+	
+	! Store long word value at mc regs
+	!
+	! void  stdmcdecode(uint64_t physaddr, uint64_t value)
+	!
+	ENTRY(stdmcdecode)
+	/*
+	 * disable interrupts, clear Address Mask to access 64 bit physaddr
+	 */
+	rdpr	%pstate, %o4
+	andn	%o4, PSTATE_IE | PSTATE_AM, %o5
+	wrpr	%o5, 0, %pstate			/* clear IE, AM bits */
+	stxa	%o1, [%o0]ASI_MC_DECODE
 	membar	#Sync
-        retl
-        wrpr    %g0, %o4, %pstate       ! restore earlier pstate register value
-        SET_SIZE(stdmcdecode)
+	retl
+	wrpr	%g0, %o4, %pstate	/* restore earlier pstate register value */
+	SET_SIZE(stdmcdecode)
 

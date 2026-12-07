@@ -25,10 +25,10 @@
  */
 
 
-	.section	".text",#alloc,#execinstr
+	.section	".text", #alloc, #execinstr
 	.file	"mont_mulf_asm_v9.s"
 
-	.section	".rodata",#alloc
+	.section	".rodata", #alloc
 	.align	8
 !
 ! CONSTANT POOL
@@ -71,9 +71,9 @@ TwoToMinus32:
 	.type	TwoToMinus32,#object
 	.size	TwoToMinus32,8
 
-	.section	".text",#alloc,#execinstr
-/* 000000	   0 */		.register	%g3,#scratch
-/* 000000	     */		.register	%g2,#scratch
+	.section	".text", #alloc, #execinstr
+/* 000000	   0 */		.register	%g3, #scratch
+/* 000000	     */		.register	%g2, #scratch
 /* 000000	   0 */		.align	8
 /* 000000	     */		.skip	24
 /* 0x0018	     */		.align	4
@@ -199,7 +199,7 @@ TwoToMinus32:
 /* 0x00c0	   0 */		.type	cleanup,2
 /* 0x00c0	   0 */		.size	cleanup,(.-cleanup)
 
-	.section	".text",#alloc,#execinstr
+	.section	".text", #alloc, #execinstr
 /* 000000	   0 */		.align	4
 
 !   70		      !	}
@@ -515,7 +515,7 @@ TwoToMinus32:
 /* 0x0400	   0 */		.type	conv_d16_to_i32,2
 /* 0x0400	   0 */		.size	conv_d16_to_i32,(.-conv_d16_to_i32)
 
-	.section	".text",#alloc,#execinstr
+	.section	".text", #alloc, #execinstr
 /* 000000	   0 */		.align	8
 !
 ! CONSTANT POOL
@@ -633,7 +633,7 @@ TwoToMinus32:
 /* 0x0138	   0 */		.type	conv_i32_to_d32,2
 /* 0x0138	   0 */		.size	conv_i32_to_d32,(.-conv_i32_to_d32)
 
-	.section	".text",#alloc,#execinstr
+	.section	".text", #alloc, #execinstr
 /* 000000	   0 */		.align	8
 !
 ! CONSTANT POOL
@@ -812,7 +812,7 @@ TwoToMinus32:
 /* 0x0210	   0 */		.type	conv_i32_to_d16,2
 /* 0x0210	   0 */		.size	conv_i32_to_d16,(.-conv_i32_to_d16)
 
-	.section	".text",#alloc,#execinstr
+	.section	".text", #alloc, #execinstr
 /* 000000	   0 */		.align	8
 !
 ! CONSTANT POOL
@@ -1244,7 +1244,7 @@ TwoToMinus32:
 /* 0x0520	   0 */		.type	conv_i32_to_d32_and_d16,2
 /* 0x0520	   0 */		.size	conv_i32_to_d32_and_d16,(.-conv_i32_to_d32_and_d16)
 
-	.section	".text",#alloc,#execinstr
+	.section	".text", #alloc, #execinstr
 /* 000000	   0 */		.align	4
 
 !  195		      !	}
@@ -1388,7 +1388,7 @@ TwoToMinus32:
 /* 0x016c	   0 */		.type	adjust_montf_result,2
 /* 0x016c	   0 */		.size	adjust_montf_result,(.-adjust_montf_result)
 
-	.section	".text",#alloc,#execinstr
+	.section	".text", #alloc, #execinstr
 /* 000000	   0 */		.align	8
 /* 000000	     */		.skip	24
 /* 0x0018	     */		.align	4

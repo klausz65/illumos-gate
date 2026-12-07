@@ -42,6 +42,9 @@
 #include <sys/machparam.h>
 #endif /* DEBUG */
 
+	/* GNU assembler */
+	.register	%g2, #scratch
+
 /************************************************************************
  *		ATOMIC OPERATIONS
  */
@@ -156,13 +159,13 @@
 	ldstuba	[%o0]ASI_USER, %o1	! try to set lock, get value in %o1
 	xor	%o1, 0xff, %o0		! delay - return non-zero if success
 	retl
-	  membar	#LoadLoad
+	membar	#LoadLoad
 	SET_SIZE(ulock_try)
 
 	ENTRY(ulock_clear)
-	membar  #LoadStore|#StoreStore
+	membar	#LoadStore|#StoreStore
 	retl
-	  stba	%g0, [%o0]ASI_USER	! clear lock
+	stba	%g0, [%o0]ASI_USER	! clear lock
 	SET_SIZE(ulock_clear)
 
 
@@ -216,7 +219,7 @@
  * the lock cannot be acquired, nonzero on success.
  *
  * If mutex_exit() gets preempted in the window between checking waiters
- * and clearing the lock, we can miss wakeups.  Disabling preemption
+ * and clearing the lock, we can miss wakeups. Disabling preemption
  * in the mutex code is prohibitively expensive, so instead we detect
  * mutex preemption by examining the trapped PC in the interrupt path.
  * If we interrupt a thread in mutex_exit() that has not yet cleared
@@ -298,7 +301,7 @@ mutex_exit_critical_start:		! If we are interrupted, restart here
 
 mutex_owner_running_critical_size = .mutex_owner_running_critical_end - mutex_owner_running_critical_start
 
-	.align  32
+	.align	32
 
 	ENTRY(mutex_owner_running)
 mutex_owner_running_critical_start:	! If interrupted restart here
@@ -325,7 +328,7 @@ mutex_owner_running_critical_start:	! If interrupted restart here
  *
  * These routines handle the simple cases of rw_enter (write-locking an unheld
  * lock or read-locking a lock that's neither write-locked nor write-wanted)
- * and rw_exit (no waiters or not the last reader).  If anything complicated
+ * and rw_exit (no waiters or not the last reader). If anything complicated
  * is going on we punt to rw_enter_sleep() and rw_exit_wakeup(), respectively.
  */
 
@@ -347,7 +350,7 @@ mutex_owner_running_critical_start:	! If interrupted restart here
 	cmp	%o4, %o5			! did we get it?
 #ifdef sun4v
 	be,a,pt %xcc, 0f
-	membar  #LoadLoad
+	membar	#LoadLoad
 	sethi	%hi(rw_enter_sleep), %o2	! load up jump
 	jmp	%o2 + %lo(rw_enter_sleep)	! jmp to rw_enter_sleep
 	nop					! delay: do nothing
@@ -410,7 +413,7 @@ mutex_owner_running_critical_start:	! If interrupted restart here
 
 #define	RETL			0x81c3e008
 #define	NOP			0x01000000
-#define BA			0x10800000
+#define	BA			0x10800000
 
 #define	DISP22			((1 << 22) - 1)
 #define	ANNUL			0x20000000
@@ -461,7 +464,7 @@ mutex_owner_running_critical_start:	! If interrupted restart here
 #define	HOT_PATCH_ARG(addr, event, normal_instr, arg)	\
 	HOT_PATCH_COMMON(addr, event, normal_instr, 0, arg)
 
-#define HOT_PATCH_ANNULLED(addr, event, normal_instr)	\
+#define	HOT_PATCH_ANNULLED(addr, event, normal_instr)	\
 	HOT_PATCH_COMMON(addr, event, normal_instr, ANNUL, %i1)
 
 	ENTRY(lockstat_hot_patch)
@@ -573,14 +576,14 @@ mutex_owner_running_critical_start:	! If interrupted restart here
 
 /* delay function used in some mutex code - just do 3 nop cas ops */
 	ENTRY(cas_delay)
-	casx [%o0], %g0, %g0
-	casx [%o0], %g0, %g0
+	casx	[%o0], %g0, %g0
+	casx	[%o0], %g0, %g0
 	retl
-	casx [%o0], %g0, %g0
+	casx	[%o0], %g0, %g0
 	SET_SIZE(cas_delay)
 
 /*
- * alternative delay function for some niagara processors.   The rd
+ * alternative delay function for some niagara processors. The rd
  * instruction uses less resources than casx on those cpus.
  */
 	ENTRY(rdccr_delay)

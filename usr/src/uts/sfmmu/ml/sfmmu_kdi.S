@@ -31,6 +31,10 @@
 #include <sys/machparam.h>
 #include <vm/hat_sfmmu.h>
 
+	/* GNU assembler */
+	.register	%g2, #scratch
+	.register	%g3, #scratch
+
 /*
  * This file contains a kmdb-support function which retrieves the TTE for a
  * given VA/context pair, and returns it to the caller if the TTE is valid.
@@ -162,7 +166,7 @@ search_loop:								\
 	ldxa	[%g4]ASI_MEM, %g4;					\
 	cmp	%g4, HMEBLK_ENDPA;					\
 	be,a,pn	%xcc, search_done;					\
-	clr 	%g4;							\
+	clr	%g4;							\
 									\
 	add	%g4, HMEBLK_TAG, %g4;	/* %g4 is now hmeblk PA */	\
 	ldxa	[%g4]ASI_MEM, %g6;					\
@@ -171,7 +175,7 @@ search_loop:								\
 	bne,a	%xcc, search_loop;					\
 	add	%g4, HMEBLK_NEXTPA, %g4;				\
 									\
-	/* Found a match.  Is it in the right address space? */		\
+	/* Found a match. Is it in the right address space? */		\
 	add	%g4, (HMEBLK_TAG + 8), %g4;				\
 	ldxa	[%g4]ASI_MEM, %g6;					\
 	sub	%g4, (HMEBLK_TAG + 8), %g4;				\
@@ -287,10 +291,10 @@ ttep_calc:	/* idx in %g1 */				\
 
 	cmp	%g2, KCONTEXT		/* make sure called in kernel ctx */
 	bne,a,pn %icc, 6f
-	  clr	%g1
+	clr	%g1
 
-	sethi   %hi(ksfmmup), %g2
-        ldx     [%g2 + %lo(ksfmmup)], %g2
+	sethi	%hi(ksfmmup), %g2
+	ldx	[%g2 + %lo(ksfmmup)], %g2
 
 	mov	1, %g3			/* VA %g1, ksfmmup %g2, idx %g3 */
 	mov	HBLK_RANGE_SHIFT, %g4

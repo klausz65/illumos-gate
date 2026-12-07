@@ -24,6 +24,10 @@
 
 #include "assym.h"
 
+	/* GNU assembler */
+	.register	%g2, #scratch
+	.register	%g3, #scratch
+
 /*
  * General assembly language routines.
  * It is the intent of this file to contain routines that are
@@ -40,7 +44,7 @@
 	ba,a	fast_trap_done
 
 /*
- * Override GET_NATIVE_TIME for the cpu module code.  This is not
+ * Override GET_NATIVE_TIME for the cpu module code. This is not
  * guaranteed to be exactly one instruction, be careful of using
  * the macro in delay slots.
  *
@@ -70,8 +74,8 @@
  *
  * 64-bit opcodes are required, but move only 32-bits:
  *
- * ldxa [phys]ASI_IO, %dst 	reads  the low 32-bits from phys into %dst
- * stxa %src, [phys]ASI_IO 	writes the low 32-bits from %src into phys
+ * ldxa [phys]ASI_IO, %dst	reads  the low 32-bits from phys into %dst
+ * stxa %src, [phys]ASI_IO	writes the low 32-bits from %src into phys
  *
  * reg equivalent		[phys]ASI_IO
  * ------------------		---------------
@@ -80,9 +84,9 @@
  * %stick      low-32		0x1FE.0000.F070
  * %stick     high-32		0x1FE.0000.F078
  */
-#define	HSTC_LOW	0x60			/* stick_cmp low  32-bits */
+#define	HSTC_LOW	0x60			/* stick_cmp low 32-bits */
 #define	HSTC_HIGH	0x68			/* stick_cmp high 32-bits */
-#define	HST_LOW		0x70			/* stick low  32-bits */
+#define	HST_LOW		0x70			/* stick low 32-bits */
 #define	HST_HIGH	0x78			/* stick high 32-bits */
 #define	HST_DIFF	0x08			/* low<-->high diff */
 
@@ -100,7 +104,7 @@
  * SETL41_OFF is used to calulate the relative PC value when a
  * branch instruction needs to go over SETL41() macro
  */
-#define SETL41_OFF  16
+#define	SETL41_OFF 16
 
 /*
  * reading stick requires 2 loads, and there could be an intervening
@@ -163,14 +167,14 @@
 	stxa	high, [addr]ASI_IO;	\
 	dec	HST_DIFF, addr;		\
 	stxa	low, [addr]ASI_IO
-#define RD_TICKCMPR(out, scr)		\
+#define	RD_TICKCMPR(out, scr)		\
 	SETL41(scr, HSTC_LOW);		\
 	ldxa	[scr]ASI_IO, out;	\
 	inc	HST_DIFF, scr;		\
 	ldxa	[scr]ASI_IO, scr;	\
 	sllx	scr, 32, scr;		\
 	or	scr, out, out
-#define WR_TICKCMPR(in, scra, scrd, label) \
+#define	WR_TICKCMPR(in, scra, scrd, label) \
 	SETL41(scra, HSTC_HIGH);	\
 	srlx	in, 32, scrd;		\
 	stxa	scrd, [scra]ASI_IO;	\
@@ -191,15 +195,18 @@
 /*
  * Writes to the TICK_COMPARE register sometimes fail on blackbird modules.
  * The failure occurs only when the following instruction decodes to wr or
- * wrpr.  The workaround is to immediately follow writes to TICK_COMPARE
+ * wrpr. The workaround is to immediately follow writes to TICK_COMPARE
  * with a read, thus stalling the pipe and keeping following instructions
- * from causing data corruption.  Aligning to a quadword will ensure these
+ * from causing data corruption. Aligning to a quadword will ensure these
  * two instructions are not split due to i$ misses.
  */
-#define WR_TICKCMPR(cmpr,scr1,scr2,label)	\
-	ba,a	.bb_errata_1.label		;\
+#define	WR_TICKCMPR(cmpr,scr1,scr2,label)	\
+	WR_TICKCMPR_IMPL(cmpr,scr1,scr2,label)
+
+#define	WR_TICKCMPR_IMPL(cmpr,scr1,scr2,label)	\
+	ba,a	.Lwr_tickcmpr_##label		;\
 	.align	64				;\
-.bb_errata_1.label:				;\
+.Lwr_tickcmpr_##label:				;\
 	wr	cmpr, TICK_COMPARE		;\
 	rd	TICK_COMPARE, %g0
 #else	/* BB_ERRATA_1 */
@@ -243,13 +250,13 @@
 	WR_TICKCMPR(%o2,%o4,%o5,__LINE__)	! Write to TICK_CMPR
 
 	GET_NATIVE_TIME(%o0, %o4, %o5)	! Read %tick to confirm the
-	sllx	%o0, 1, %o0		!   value we wrote was in the future.
+	sllx	%o0, 1, %o0		! value we wrote was in the future.
 	srlx	%o0, 1, %o0
 
 	cmp	%o2, %o0		! If the value we wrote was in the
-	bg,pt	%xcc, 2f		!   future, then blow out of here.
+	bg,pt	%xcc, 2f		! future, then blow out of here.
 	sllx	%o3, 1, %o3		! If not, then double our step size,
-	ba,pt	%xcc, 1b		!   and take another lap.
+	ba,pt	%xcc, 1b		! and take another lap.
 	add	%o0, %o3, %o2		!
 2:
 	retl
@@ -265,16 +272,16 @@
 	SET_SIZE(tickcmpr_disable)
 
 #ifdef DEBUG
-	.seg	".text"
+	.section	".text"
 tick_write_panic:
 	.asciz	"tick_write_delta: interrupts already disabled on entry"
 #endif	/* DEBUG */
 
 /*
- * tick_write_delta() increments %tick by the specified delta.  This should
+ * tick_write_delta() increments %tick by the specified delta. This should
  * only be called after a CPR event to assure that gethrtime() continues to
- * increase monotonically.  Obviously, writing %tick needs to de done very
- * carefully to avoid introducing unnecessary %tick skew across CPUs.  For
+ * increase monotonically. Obviously, writing %tick needs to de done very
+ * carefully to avoid introducing unnecessary %tick skew across CPUs. For
  * this reason, we make sure we're i-cache hot before actually writing to
  * %tick.
  */
@@ -284,7 +291,7 @@ tick_write_panic:
 	andcc	%g1, PSTATE_IE, %g0	! If DEBUG, check that interrupts
 	bnz	0f			! aren't already disabled.
 	sethi	%hi(tick_write_panic), %o1
-        save    %sp, -SA(MINFRAME), %sp ! get a new window to preserve caller
+	save	%sp, -SA(MINFRAME), %sp ! get a new window to preserve caller
 	call	panic
 	or	%i1, %lo(tick_write_panic), %o0
 #endif	/* DEBUG */
@@ -297,7 +304,7 @@ tick_write_panic:
 	DELTA_NATIVE_TIME(%o2, %o3, %o4, %o5, %g2)	! read/inc/write %tick
 
 	retl				! Return
-	wrpr	%g0, %g1, %pstate	!     delay: Re-enable interrupts
+	wrpr	%g0, %g1, %pstate	! delay: Re-enable interrupts
 
 	ENTRY_NP(tickcmpr_disabled)
 	RD_TICKCMPR(%g1, %o0)
@@ -378,7 +385,7 @@ tick_write_panic:
 
 /*
  * Fast trap to return a timestamp, uses trap window, leaves traps
- * disabled.  Returns a 64-bit nanosecond timestamp in %o0 and %o1.
+ * disabled. Returns a 64-bit nanosecond timestamp in %o0 and %o1.
  *
  * This is the handler for the ST_GETHRTIME trap.
  */
@@ -437,10 +444,10 @@ tick_write_panic:
 	SET_SIZE(gethrestime_sec)
 
 /*
- * Returns the hrestime on the last tick.  This is simpler than gethrestime()
- * and gethrestime_sec():  no conversion is required.  gethrestime_lasttick()
+ * Returns the hrestime on the last tick. This is simpler than gethrestime()
+ * and gethrestime_sec(): no conversion is required. gethrestime_lasttick()
  * follows the same locking algorithm as GET_HRESTIME and GET_HRTIME,
- * outlined in detail in clock.h.  (Unlike GET_HRESTIME/GET_HRTIME, we don't
+ * outlined in detail in clock.h. (Unlike GET_HRESTIME/GET_HRTIME, we don't
  * rely on load dependencies to effect the membar #LoadLoad, instead declaring
  * it explicitly.)
  */
@@ -456,14 +463,14 @@ tick_write_panic:
 	membar	#LoadLoad			! All loads must complete
 	lduw	[%o1 + %lo(hres_lock)], %o3	! Reload lock value
 	cmp	%o3, %o2			! If lock is locked or has
-	bne	0b				!   changed, retry.
+	bne	0b				! changed, retry.
 	stn	%g1, [%o0]			! Delay: store seconds
 	retl
 	stn	%g2, [%o0 + CLONGSIZE]		! Delay: store nanoseconds
 	SET_SIZE(gethrestime_lasttick)
 
 /*
- * Fast trap for gettimeofday().  Returns a timestruc_t in %o0 and %o1.
+ * Fast trap for gettimeofday(). Returns a timestruc_t in %o0 and %o1.
  *
  * This is the handler for the ST_GETHRESTIME trap.
  */
@@ -476,7 +483,7 @@ tick_write_panic:
 
 /*
  * Fast trap to return lwp virtual time, uses trap window, leaves traps
- * disabled.  Returns a 64-bit number in %o0:%o1, which is the number
+ * disabled. Returns a 64-bit number in %o0:%o1, which is the number
  * of nanoseconds consumed.
  *
  * This is the handler for the ST_GETHRVTIME trap.
@@ -516,7 +523,7 @@ tick_write_panic:
 
 
 
-	.seg	".text"
+	.section	".text"
 hrtime_base_panic:
 	.asciz	"hrtime_base stepping back"
 
@@ -539,7 +546,7 @@ hrtime_base_panic:
 	membar	#StoreLoad|#StoreStore
 
 	!
-	! update hres_last_tick.  %l5 has the scaling factor (nsec_scale).
+	! update hres_last_tick. %l5 has the scaling factor (nsec_scale).
 	!
 	ldx	[%l4 + %lo(hrtime_base)], %g1	! load current hrtime_base
 	GET_NATIVE_TIME(%l0, %l3, %l6)		! current native time
@@ -625,7 +632,7 @@ hrtime_base_panic:
 
 	SET_SIZE(hres_tick)
 
-	.seg	".text"
+	.section	".text"
 kstat_q_panic_msg:
 	.asciz	"kstat_q_exit: qlen == 0"
 
@@ -660,7 +667,7 @@ QRETURN;								\
 #if !defined(DEBUG)
 /*
  * same as KSTAT_Q_UPDATE but without:
- * QBR     %o1, QZERO;
+ * QBR %o1, QZERO;
  * to be used only with non-debug build. mimics ASSERT() behaviour.
  */
 #define	KSTAT_Q_UPDATE_ND(QOP, QRETURN, QTYPE) \
@@ -735,7 +742,7 @@ QRETURN;								\
 	SET_SIZE(kstat_runq_back_to_waitq)
 
 	/*
-	 *  -- WARNING --
+	 * -- WARNING --
 	 *
 	 * The following variables MUST be together on a 128-byte boundary.
 	 * In addition to the primary performance motivation (having them all
@@ -743,7 +750,7 @@ QRETURN;								\
 	 * assumes that they all have the same high 22 address bits (so
 	 * there's only one sethi).
 	 */
-	.seg	".data"
+	.section	".data"
 	.global	timedelta, hres_last_tick, hrestime, hrestime_adj
 	.global	hres_lock, nsec_scale, hrtime_base, traptrace_use_stick
 	.global	nsec_shift, adj_shift
@@ -777,7 +784,7 @@ adj_shift:
  * usec_delay(int n)		[compatibility - should go one day]
  * Delay by spinning.
  *
- * delay for n microseconds.  numbers <= 0 delay 1 usec
+ * delay for n microseconds. numbers <= 0 delay 1 usec
  *
  * With UltraSPARC-III the combination of supporting mixed-speed CPUs
  * and variable clock rate for power management requires that we
@@ -806,7 +813,7 @@ adj_shift:
 1:
 #ifdef	_OPL
 	.word 0x81b01060		! insert "sleep" instruction
-#endif /* _OPL */			! use byte code for now
+#endif /* _OPL */
 	cmp	%o1, %o2
 	GET_NATIVE_TIME(%o2, %o3, %o4)
 	bgeu,pt	%xcc, 1b
@@ -838,10 +845,10 @@ adj_shift:
 	ENTRY_NP(tick_rtt)
 	!
 	! Load TICK_COMPARE into %o5; if bit 63 is set, then TICK_COMPARE is
-	! disabled.  If TICK_COMPARE is enabled, we know that we need to
-	! reenqueue the interrupt request structure.  We'll then check TICKINT
+	! disabled. If TICK_COMPARE is enabled, we know that we need to
+	! reenqueue the interrupt request structure. We'll then check TICKINT
 	! in SOFTINT; if it's set, then we know that we were in a TICK_COMPARE
-	! interrupt.  In this case, TICK_COMPARE may have been rewritten
+	! interrupt. In this case, TICK_COMPARE may have been rewritten
 	! recently; we'll compare %o5 to the current time to verify that it's
 	! in the future.
 	!
@@ -853,7 +860,7 @@ adj_shift:
 	brnz,pt	%g1, 2f
 	nop
 
-	rdpr 	%pstate, %g5
+	rdpr	%pstate, %g5
 	andn	%g5, PSTATE_IE, %g1
 	wrpr	%g0, %g1, %pstate		! Disable vec interrupts
 
@@ -874,7 +881,7 @@ adj_shift:
 
 	!
 	! Now that we've cleared TICKINT, we can reread %tick and confirm
-	! that the value we programmed is still in the future.  If it isn't,
+	! that the value we programmed is still in the future. If it isn't,
 	! we need to reprogram TICK_COMPARE to fire as soon as possible.
 	!
 	GET_NATIVE_TIME(%o0, %g1, %g2)		! %o0 = tick
@@ -882,7 +889,7 @@ adj_shift:
 	srlx	%o0, 1, %o0
 	cmp	%o5, %o0			! In the future?
 	bg,a,pt	%xcc, 2f			! Yes, drive on.
-	wrpr	%g0, %g5, %pstate		!   delay: enable vec intr
+	wrpr	%g0, %g5, %pstate		! delay: enable vec intr
 
 	!
 	! If we're here, then we have programmed TICK_COMPARE with a %tick
@@ -897,9 +904,9 @@ adj_shift:
 	srlx	%o0, 1, %o0
 	cmp	%o5, %o0			! In the future?
 	bg,a,pt	%xcc, 2f			! Yes, drive on.
-	wrpr	%g0, %g5, %pstate		!    delay: enable vec intr
+	wrpr	%g0, %g5, %pstate		! delay: enable vec intr
 	ba	1b				! No, try again.
-	sllx	%o4, 1, %o4			!    delay: double step size
+	sllx	%o4, 1, %o4			! delay: double step size
 
 2:	ba	current_thread_complete
 	nop
@@ -908,22 +915,22 @@ adj_shift:
 /*
  * Level-15 interrupt prologue.
  */
-       ENTRY_NP(pil15_interrupt)
-       CPU_ADDR(%g1, %g2)
-       rdpr    %tstate, %g6
-       rdpr    %tpc, %g5
-       btst    TSTATE_PRIV, %g6                ! trap from supervisor mode?
-       bnz,a,pt %xcc, 1f
-       stn     %g5, [%g1 + CPU_CPCPROFILE_PC]  ! if so, record kernel PC
-       stn     %g5, [%g1 + CPU_CPCPROFILE_UPC] ! if not, record user PC
-       ba      pil15_epilogue                  ! must be large-disp branch
-       stn     %g0, [%g1 + CPU_CPCPROFILE_PC]  ! zero kernel PC
-1:     ba      pil15_epilogue                  ! must be large-disp branch
-       stn     %g0, [%g1 + CPU_CPCPROFILE_UPC] ! zero user PC
-       SET_SIZE(pil15_interrupt)
+ENTRY_NP(pil15_interrupt)
+CPU_ADDR(%g1, %g2)
+rdpr	%tstate, %g6
+rdpr	%tpc, %g5
+btst	TSTATE_PRIV, %g6		! trap from supervisor mode?
+bnz,a,pt %xcc, 1f
+stn	%g5, [%g1 + CPU_CPCPROFILE_PC]	! if so, record kernel PC
+stn	%g5, [%g1 + CPU_CPCPROFILE_UPC]	! if not, record user PC
+ba	pil15_epilogue			! must be large-disp branch
+stn	%g0, [%g1 + CPU_CPCPROFILE_PC]	! zero kernel PC
+1:	ba	pil15_epilogue		! must be large-disp branch
+stn	%g0, [%g1 + CPU_CPCPROFILE_UPC]	! zero user PC
+SET_SIZE(pil15_interrupt)
 
 #ifdef DEBUG
-	.seg	".text"
+	.section	".text"
 find_cpufreq_panic:
 	.asciz	"find_cpufrequency: interrupts already disabled on entry"
 #endif	/* DEBUG */
@@ -948,22 +955,22 @@ find_cpufreq_panic:
 	GET_NATIVE_TIME(%o3, %g4, %g5)
 	cmp	%o1, %o2		! did the seconds register roll over?
 	be,pt	%icc, 1b		! branch back if unchanged
-	ldub	[%o0], %o2		!   delay: load the new seconds val
+	ldub	[%o0], %o2		! delay: load the new seconds val
 
 	brz,pn	%o2, 3b			! if the minutes just rolled over,
 					! the last second could have been
 					! inaccurate; try again.
-	mov	%o2, %o4		!   delay: store init. val. in %o2
+	mov	%o2, %o4		! delay: store init. val. in %o2
 2:
 	GET_NATIVE_TIME(%o5, %g4, %g5)
 	cmp	%o2, %o4		! did the seconds register roll over?
 	be,pt	%icc, 2b		! branch back if unchanged
-	ldub	[%o0], %o4		!   delay: load the new seconds val
+	ldub	[%o0], %o4		! delay: load the new seconds val
 
 	brz,pn	%o4, 0b			! if the minutes just rolled over,
 					! the last second could have been
 					! inaccurate; try again.
-	wrpr	%g0, %g1, %pstate	!   delay: re-enable interrupts
+	wrpr	%g0, %g1, %pstate	! delay: re-enable interrupts
 
 	retl
 	sub	%o5, %o3, %o0		! return the difference in ticks
@@ -1047,8 +1054,8 @@ find_cpufreq_panic:
 	! PRM). On Cheetah, #n_write prefetches are reflected with
 	! RTS->RTO state transition regardless.
 	!
-#define STRIDE1 512
-#define STRIDE2 576
+#define	STRIDE1 512
+#define	STRIDE2 576
 
 #if	STRIDE1 != (PAGE_SIZE * 4)
 #error	"STRIDE1 != (PAGE_SIZE * 4)"
@@ -1058,21 +1065,21 @@ find_cpufreq_panic:
  * Prefetch a page_t for write or read, this assumes a linear
  * scan of sequential page_t's.
  */
-        ENTRY(prefetch_page_w)
-        prefetch        [%o0+STRIDE1], #n_writes
-        retl
-        prefetch        [%o0+STRIDE2], #n_writes
-        SET_SIZE(prefetch_page_w)
+	ENTRY(prefetch_page_w)
+	prefetch	[%o0+STRIDE1], #n_writes
+	retl
+	prefetch	[%o0+STRIDE2], #n_writes
+	SET_SIZE(prefetch_page_w)
 
 	!
 	! Note on CHEETAH to prefetch for read, we really use #one_write.
 	! This fetches to E$ (general use) rather than P$ (floating point use).
 	!
-        ENTRY(prefetch_page_r)
-        prefetch        [%o0+STRIDE1], #one_write
-        retl
-        prefetch        [%o0+STRIDE2], #one_write
-        SET_SIZE(prefetch_page_r)
+	ENTRY(prefetch_page_r)
+	prefetch	[%o0+STRIDE1], #one_write
+	retl
+	prefetch	[%o0+STRIDE2], #one_write
+	SET_SIZE(prefetch_page_r)
 
 #elif defined(SPITFIRE) || defined(HUMMINGBIRD)
 
@@ -1081,47 +1088,47 @@ find_cpufreq_panic:
 	! A page_t is 128 bytes (2 prefetches of 64 bytes each)
 	! So prefetch for pp + 1, which is
 	!
-	!       pp + sizeof(page_t)
+	!	pp + sizeof(page_t)
 	! and
-	!       pp + sizeof(page_t) + 64
+	!	pp + sizeof(page_t) + 64
 	!
-#define STRIDE1	128
-#define STRIDE2	192
+#define	STRIDE1	128
+#define	STRIDE2	192
 
 #if	STRIDE1 != PAGE_SIZE
 #error	"STRIDE1 != PAGE_SIZE"
 #endif	/* STRIDE1 != PAGE_SIZE */
 
-        ENTRY(prefetch_page_w)
-        prefetch        [%o0+STRIDE1], #n_writes
-        retl
-        prefetch        [%o0+STRIDE2], #n_writes
-        SET_SIZE(prefetch_page_w)
+	ENTRY(prefetch_page_w)
+	prefetch	[%o0+STRIDE1], #n_writes
+	retl
+	prefetch	[%o0+STRIDE2], #n_writes
+	SET_SIZE(prefetch_page_w)
 
-        ENTRY(prefetch_page_r)
-        prefetch        [%o0+STRIDE1], #n_reads
-        retl
-        prefetch        [%o0+STRIDE2], #n_reads
-        SET_SIZE(prefetch_page_r)
+	ENTRY(prefetch_page_r)
+	prefetch	[%o0+STRIDE1], #n_reads
+	retl
+	prefetch	[%o0+STRIDE2], #n_reads
+	SET_SIZE(prefetch_page_r)
 
 #elif defined(OLYMPUS_C)
 	!
 	! Prefetch strides for Olympus-C
 	!
 
-#define STRIDE1	0x440
-#define STRIDE2	0x640
+#define	STRIDE1	0x440
+#define	STRIDE2	0x640
 
 	ENTRY(prefetch_page_w)
-        prefetch        [%o0+STRIDE1], #n_writes
+	prefetch	[%o0+STRIDE1], #n_writes
 	retl
-        prefetch        [%o0+STRIDE2], #n_writes
+	prefetch	[%o0+STRIDE2], #n_writes
 	SET_SIZE(prefetch_page_w)
 
 	ENTRY(prefetch_page_r)
-        prefetch        [%o0+STRIDE1], #n_writes
+	prefetch	[%o0+STRIDE1], #n_writes
 	retl
-        prefetch        [%o0+STRIDE2], #n_writes
+	prefetch	[%o0+STRIDE2], #n_writes
 	SET_SIZE(prefetch_page_r)
 #else	/* OLYMPUS_C */
 
@@ -1144,7 +1151,7 @@ find_cpufreq_panic:
 	!
 #define	PREFETCH_Q_LEN	1
 
-#else 	/* OLYMPUS_C */
+#else	/* OLYMPUS_C */
 
 #error You need to fix this for your new cpu type.
 
@@ -1155,7 +1162,7 @@ find_cpufreq_panic:
 #ifdef	SEGKPM_SUPPORT
 
 #define	SMAP_SIZE 72
-#define SMAP_STRIDE (((PREFETCH_Q_LEN * 64) / SMAP_SIZE) * 64)
+#define	SMAP_STRIDE (((PREFETCH_Q_LEN * 64) / SMAP_SIZE) * 64)
 
 #else	/* SEGKPM_SUPPORT */
 
@@ -1165,7 +1172,7 @@ find_cpufreq_panic:
 	! Since the size of the smap struct is 48 bytes, issuing 1 prefetch
 	! per pass will suffice as long as we prefetch far enough ahead to
 	! make sure we don't stall for the cases where the smap object
-	! spans multiple hardware prefetch blocks.  Let's prefetch as far
+	! spans multiple hardware prefetch blocks. Let's prefetch as far
 	! ahead as the hardware will allow.
 	!
 	! The smap array is processed with decreasing address pointers.

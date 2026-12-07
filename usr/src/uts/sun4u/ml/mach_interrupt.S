@@ -36,10 +36,14 @@
 #include <sys/traptrace.h>
 #endif /* TRAPTRACE */
 
+	/* GNU assembler */
+	.register	%g2, #scratch
+	.register	%g3, #scratch
+
 
 vec_uiii_irdr_tab:
-        .byte   UIII_IRDR_0, UIII_IRDR_1, UIII_IRDR_2, UIII_IRDR_3
-        .byte   UIII_IRDR_4, UIII_IRDR_5, UIII_IRDR_6, UIII_IRDR_7
+	.byte	UIII_IRDR_0, UIII_IRDR_1, UIII_IRDR_2, UIII_IRDR_3
+	.byte	UIII_IRDR_4, UIII_IRDR_5, UIII_IRDR_6, UIII_IRDR_7
 
 /*
  * (TT 0x60, TL>0) Interrupt Vector Handler
@@ -64,25 +68,25 @@ vec_interrupt_resume:
 	set	KERNELBASE, %g4
 	cmp	%g5, %g4
 	bl,a,pt	%xcc, 0f			! an interrupt number found
-	  nop
+	nop
 	!
 	! intercept OBP xcalls and set PCONTEXT=0
 	!
 	set	_end, %g4		! _end is highest kernel address
 	cmp	%g5, %g4
 	bl,a,pt	%xcc, 7f
-	  nop
+	nop
 
 #ifndef _OPL
 	mov	MMU_PCONTEXT, %g1
 	ldxa	[%g1]ASI_DMMU, %g1
 	srlx	%g1, CTXREG_NEXT_SHIFT, %g3
 	brz,pt	%g3, 7f			! nucleus pgsz is 0, no problem
-	  sllx	%g3, CTXREG_NEXT_SHIFT, %g3
+	sllx	%g3, CTXREG_NEXT_SHIFT, %g3
 	set	CTXREG_CTX_MASK, %g4	! check Pcontext
 	btst	%g4, %g1
 	bz,a,pt	%xcc, 6f
-	  clr	%g3			! kernel:  PCONTEXT=0
+	clr	%g3			! kernel: PCONTEXT=0
 	xor	%g3, %g1, %g3		! user:	clr N_pgsz0/1 bits
 6:
 	set	DEMAP_ALL_TYPE, %g1
@@ -90,14 +94,14 @@ vec_interrupt_resume:
 	stxa	%g0, [%g1]ASI_ITLB_DEMAP
 	mov	MMU_PCONTEXT, %g1
 	stxa	%g3, [%g1]ASI_DMMU
-        membar  #Sync
+	membar	#Sync
 	sethi	%hi(FLUSH_ADDR), %g1
 	flush	%g1			! flush required by immu
 #endif /* _OPL */
 
 7:
 	!
-	!  Cross-trap request case
+	! Cross-trap request case
 	!
 	! Load interrupt receive data registers 1 and 2 to fetch
 	! the arguments for the fast trap handler.
@@ -149,14 +153,14 @@ vec_interrupt_resume:
 
 0:
 	! We have an interrupt number.
-        !
+	!
 	! Register usage:
 	!	%g5 - inum
 	!	%g1 - temp
 	!
-        ! We don't bother to verify that the received inum is valid (it should
-        ! be < MAXIVNUM) since setvecint_tl1 will do that for us.
-        !
+	! We don't bother to verify that the received inum is valid (it should
+	! be < MAXIVNUM) since setvecint_tl1 will do that for us.
+	!
 	! clear BUSY bit
 	!
 	stxa	%g0, [%g0]ASI_INTR_RECEIVE_STATUS
@@ -172,7 +176,7 @@ vec_interrupt_resume:
 
 
 !
-!   See usr/src/uts/sun4u/sys/dmv.h for the Databearing Mondo Vector
+! See usr/src/uts/sun4u/sys/dmv.h for the Databearing Mondo Vector
 !	 interrupt format
 !
 ! Inputs:
@@ -191,26 +195,26 @@ vec_interrupt_resume:
 	ENTRY_NP(dmv_vector)
 	srlx	%g5, DMV_INUM_SHIFT, %g2
 	set	DMV_INUM_MASK, %g3
-	and	%g2, %g3, %g2		   ! %g2 = inum
+	and	%g2, %g3, %g2		! %g2 = inum
 
 	set	dmv_totalints, %g3
 	ld	[%g3], %g3
 	cmp	%g2, %g3
-	bge,pn	%xcc, 2f		   ! inum >= dmv_totalints
+	bge,pn	%xcc, 2f		! inum >= dmv_totalints
 	nop
 
 	set	dmv_dispatch_table, %g3
 	ldn	[%g3], %g4
 	brz,pn	%g4, 2f
-	sll	%g2, DMV_DISP_SHIFT, %g3   ! %g3 = inum*sizeof(struct dmv_disp)
+	sll	%g2, DMV_DISP_SHIFT, %g3! %g3 = inum*sizeof(struct dmv_disp)
 
 	add	%g4, %g3, %g4		! %g4 = &dmv_dispatch_table[inum]
 #if (DMV_FUNC != 0) || (DMV_ARG != 8)
 #error "DMV_FUNC or DMV_SIZE has changed"
 #endif
-	ldda	[%g4]ASI_NQUAD_LD, %g2  ! %g2=handler %g3=argument
+	ldda	[%g4]ASI_NQUAD_LD, %g2	! %g2=handler %g3=argument
 	mov	%g3, %g1
-	brz,pn  %g2, 2f
+	brz,pn	%g2, 2f
 	nop
 
 	! we have a handler, so call it
@@ -223,7 +227,7 @@ vec_interrupt_resume:
 	mov	%g5, %g2
 
 	! No handler was listed in the table, so just record it
-	! as an error condition and continue.  There is a race
+	! as an error condition and continue. There is a race
 	! window here updating the counter, but that's ok since
 	! just knowing that spurious interrupts happened is enough,
 	! we probably won't need to know exactly how many.
@@ -236,7 +240,7 @@ vec_interrupt_resume:
 
 	!	When the handler's processing (which should be as quick as
 	!	possible) is complete, the handler must exit by jumping to
-	!	the label dmv_finish_intr.  The contents of %g1 at this time
+	!	the label dmv_finish_intr. The contents of %g1 at this time
 	!	determine whether a software interrupt will be issued, as
 	!	follows:
 	!
@@ -248,7 +252,7 @@ vec_interrupt_resume:
 	!		vector had contained the contents of %g1.
 
 	ENTRY_NP(dmv_finish_intr)
-	brlz,pn %g1,3f
+	brlz,pn	%g1,3f
 	nop
 	!	generate an interrupt based on the contents of %g1
 	ba,pt	%xcc,vec_interrupt_resume
@@ -302,7 +306,7 @@ vec_interrupt_resume:
 	 * not visibly set (spurious intrs)
 	 */
 	stxa	%g0, [%g0]ASI_INTR_RECEIVE_STATUS	! clear the BUSY bit
-	membar  #Sync
+	membar	#Sync
 #endif /* CLEAR_INTR_BUSYBIT_ON_SPURIOUS */
 	sub	%g0, 1, %g4
 	set	_not_ready, %g2

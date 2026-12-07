@@ -204,14 +204,14 @@
 	 * ret1 - nentries
 	 */
 	ENTRY(hvio_msiq_info)
-	mov     %o2, %o4
-	mov     HVIO_MSIQ_INFO, %o5
-	ta      FAST_TRAP
+	mov	%o2, %o4
+	mov	HVIO_MSIQ_INFO, %o5
+	ta	FAST_TRAP
 	brnz	%o0, 1f
 	nop
-	stx     %o1, [%o4]
-	stuw    %o2, [%o3]
-1:      retl
+	stx	%o1, [%o4]
+	stuw	%o2, [%o3]
+1:	retl
 	nop
 	SET_SIZE(hvio_msiq_info)
 
@@ -511,7 +511,7 @@
 	ldx	[%o0], %g1
 	stx	%g1, [%o1]
 	membar	#Sync			! Make sure the loads take
-	mov     %g0, %o0
+	mov	%g0, %o0
 	done
 	SET_SIZE(px_phys_acc_4v)
 

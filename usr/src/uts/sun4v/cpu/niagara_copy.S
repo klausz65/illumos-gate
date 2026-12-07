@@ -37,6 +37,9 @@
 
 #include "assym.h"
 
+	/* GNU assembler */
+	.register	%g2, #scratch
+	.register	%g3, #scratch
 
 /*
  * Pseudo-code to aid in understanding the control flow of the
@@ -115,7 +118,7 @@
  *
  * N2/RF Flow :
  *
- * if (count < FP_COPY) {  (584 bytes)
+ * if (count < FP_COPY) { (584 bytes)
  *   set small fault handler (no register window save/restore)
  *   if count < SHORTCOPY  (7 bytes)
  *	copy bytes; go to short_exit
@@ -130,9 +133,9 @@
  *     if src is word aligned, ld/st words in 32-byte chunks
  *     if src is half word aligned, ld half, ld word, ld half; pack
  *		into long word, store long words in 32-byte chunks
- *     if src is byte aligned, ld byte,half,word parts;  pack into long
+ *     if src is byte aligned, ld byte,half,word parts; pack into long
  *	   word, store long words in 32-byte chunks
- *     move final 0-31 bytes according to src alignment;  go to short_exit
+ *     move final 0-31 bytes according to src alignment; go to short_exit
  * short_exit:
  *     restore trap handler if needed, retl
  * else {					   More than FP_COPY bytes
@@ -306,7 +309,7 @@
  * FP_COPY indicates the minimum number of bytes needed
  * to justify using FP/VIS-accelerated memory operations.
  * The FPBLK code assumes a minimum number of bytes are available
- * to be moved on entry.  Check that code carefully before
+ * to be moved on entry. Check that code carefully before
  * reducing FP_COPY below 256.
  */
 #define FP_COPY			584
@@ -406,7 +409,7 @@
  * Returns errno value on pagefault error, 0 if all ok
  */
 
-	.seg	".text"
+	.section	".text"
 	.align	4
 
 	ENTRY(kcopy)
@@ -539,7 +542,7 @@
 	restore	%g0, 0, %o0			! dispose of copy window
 
 /*
- * We got here because of a fault in .copyerr.  We can't safely restore fp
+ * We got here because of a fault in .copyerr. We can't safely restore fp
  * state, so we panic.
  */
 fp_panic_msg:
@@ -716,7 +719,7 @@ fp_panic_msg:
 	andcc	%o1, 4, %o3		! is dest longword aligned?
 	bz,pt	%ncc, .bc_al_src
 	nop
-.bc_al_d4:				! dest is word aligned;  src is unknown
+.bc_al_d4:				! dest is word aligned; src is unknown
 	ldub	[%o0], %o4		! move a word (src align unknown)
 	ldub	[%o0+1], %o3
 	sll	%o4, 24, %o4		! position
@@ -1097,7 +1100,7 @@ fp_panic_msg:
 	SET_SIZE(bcopy)
 /*
  * The _more entry points are not intended to be used directly by
- * any caller from outside this file.  They are provided to allow
+ * any caller from outside this file. They are provided to allow
  * profiling and dtrace of the portions of the copy code that uses
  * the floating point registers.
 */
@@ -1131,7 +1134,7 @@ fp_panic_msg:
 /*
  * Following code is for large copies. We know there is at
  * least FP_COPY bytes available. FP regs are used, so
- *  we save registers and fp regs before starting
+ * we save registers and fp regs before starting
  */
 	rd	%fprs, %g5		! check for unused fp
 	or	%o5,FPUSED_FLAG,%o5
@@ -2159,7 +2162,7 @@ fp_panic_msg:
 	andn	%i2, 0x3f, %i3		! %i3 count is multiple of block size
 	sub	%i2, %i3, %i2		! Residue bytes in %i2
 
-	mov	ASI_BLK_INIT_ST_QUAD_LDD_P, %asi
+	wr	%g0, ASI_BLK_INIT_ST_QUAD_LDD_P, %asi
 
 	andcc	%i1, 0xf, %o2		! is src quadword aligned
 	bz,pn	%xcc, .blkcpy		! src offset in %o2
@@ -2644,7 +2647,7 @@ loop2:
 
 /*
  * Common code used to align transfers on word and doubleword
- * boundaries.  Aligns source and destination and returns a count
+ * boundaries. Aligns source and destination and returns a count
  * of aligned bytes to transfer in %i3
  */
 1:
@@ -2680,7 +2683,7 @@ loop2:
 	neg	%o3			! if < 0, make it positive
 2:	cmp	%o2, %o3		! cmp size and abs(from - to)
 	bleu	%ncc, bcopy		! if size <= abs(diff): use bcopy,
-	.empty				!   no overlap
+	.empty				! no overlap
 	cmp	%o0, %o1		! compare from and to addresses
 	blu	%ncc, .ov_bkwd		! if from < to, copy backwards
 	nop
@@ -2713,7 +2716,7 @@ loop2:
 /*
  * hwblkpagecopy()
  *
- * Copies exactly one page.  This routine assumes the caller (ppcopy)
+ * Copies exactly one page. This routine assumes the caller (ppcopy)
  * has already disabled kernel preemption and has checked
  * use_hw_bcopy.
  */
@@ -2729,7 +2732,7 @@ loop2:
 	/*
 	 * Copying exactly one page and PAGESIZE is in mutliple of 0x80.
 	 */
-	mov	ASI_BLK_INIT_ST_QUAD_LDD_P, %asi
+	wr	%g0, ASI_BLK_INIT_ST_QUAD_LDD_P, %asi
 	prefetch [%i0+0x0], #one_read
 	prefetch [%i0+0x40], #one_read
 1:
@@ -2783,7 +2786,7 @@ loop2:
  * Sigh.
  *
  * So there's two extremely similar routines - xcopyin() and xcopyout()
- * which return the errno that we've faithfully computed.  This
+ * which return the errno that we've faithfully computed. This
  * allows other callers (e.g. uiomove(9F)) to work correctly.
  * Given that these are used pretty heavily, we expand the calling
  * sequences inline for all flavours (rather than making wrappers).
@@ -2832,7 +2835,7 @@ loop2:
  *
  * If count is > SMALL_LIMIT, we check the alignment of the input
  * and output pointers. Based on the alignment we check count
- * against a limit based on detected alignment.  If we exceed the
+ * against a limit based on detected alignment. If we exceed the
  * alignment value we copy via block initializing store and quad
  * load instructions.
  *
@@ -2849,10 +2852,10 @@ loop2:
  * branching to code that stores it just before we return.
  *
  * Fault handlers are invoked if we reference memory that has no
- * current mapping.  All forms share the same copyio_fault handler.
+ * current mapping. All forms share the same copyio_fault handler.
  * This routine handles fixing up the stack and general housecleaning.
  * Each copy operation has a simple fault handler that is then called
- * to do the work specific to the invidual operation.  The handler
+ * to do the work specific to the invidual operation. The handler
  * for copyOP and xcopyOP are found at the end of individual function.
  * The handlers for xcopyOP_little are found at the end of xcopyin_little.
  * The handlers for copyOP_noerr are found at the end of copyin_noerr.
@@ -2876,14 +2879,14 @@ loop2:
 #define	SAVED_LOFAULT		%g6
 
 /*
- * Generic copyio fault handler.  This is the first line of defense when a
- * fault occurs in (x)copyin/(x)copyout.  In order for this to function
+ * Generic copyio fault handler. This is the first line of defense when a
+ * fault occurs in (x)copyin/(x)copyout. In order for this to function
  * properly, the value of the 'real' lofault handler should be in REAL_LOFAULT.
  * This allows us to share common code for all the flavors of the copy
  * operations, including the _noerr versions.
  *
  * Note that this function will restore the original input parameters before
- * calling REAL_LOFAULT.  So the real handler can vector to the appropriate
+ * calling REAL_LOFAULT. So the real handler can vector to the appropriate
  * member of the t_copyop structure, if needed.
  */
 	ENTRY(copyio_fault)
@@ -2942,7 +2945,7 @@ loop2:
 
 #if !defined(NIAGARA_IMPL)
 .do_copyout:
-	tst	%o2			! check for zero count;  quick exit
+	tst	%o2			! check for zero count; quick exit
 	bz,pt	%ncc, .co_smallqx
 	mov	%o0, SAVE_SRC
 	mov	%o1, SAVE_DST
@@ -2959,7 +2962,7 @@ loop2:
 	membar	#Sync
 	stn	%o3, [THREAD_REG + T_LOFAULT]
 
-	mov	ASI_USER, %asi
+	wr	%g0, ASI_USER, %asi
 	cmp	%o2, SHORTCOPY		! make sure there is enough to align
 	ble,pt	%ncc, .co_smallest
 	andcc	%o1, 0x7, %o3		! is dest long word aligned
@@ -3070,7 +3073,7 @@ loop2:
 	andcc	%o1, 4, %o3		! is dest longword aligned?
 	bz,pt	%ncc, .co_al_src
 	nop
-.co_al_d4:				! dest is word aligned;  src is unknown
+.co_al_d4:				! dest is word aligned; src is unknown
 	ldub	[%o0], %o4		! move a word (src align unknown)
 	ldub	[%o0+1], %o3
 	sll	%o4, 24, %o4		! position
@@ -3469,7 +3472,7 @@ loop2:
 /*
  * Following code is for large copies. We know there is at
  * least FP_COPY bytes available. FP regs are used, so
- *  we save registers and fp regs before starting
+ * we save registers and fp regs before starting
  */
 	save	%sp, -SA(MINFRAME + HWCOPYFRAMESIZE), %sp
 	or	SAVED_LOFAULT, FPUSED_FLAG, SAVED_LOFAULT
@@ -3478,7 +3481,7 @@ loop2:
 	! Setting it when already set costs more than checking
 	andcc	%g1, FPRS_FEF, %g1	! test FEF, fprs.du = fprs.dl = 0
 	bz,pt	%ncc, .co_fp_unused
-	mov	ASI_USER, %asi
+	wr	%g0, ASI_USER, %asi
 	BST_FP_TOSTACK(%o3)
 	ba	.co_fp_ready
 .co_fp_unused:
@@ -4753,7 +4756,7 @@ copyout_blalign:
 	andn	%i2, 0x3f, %i3		! %i3 count is multiple of block size
 	sub	%i2, %i3, %i2		! Residue bytes in %i2
 
-	mov	ASI_BLK_INIT_QUAD_LDD_AIUS, %asi
+	wr	%g0, ASI_BLK_INIT_QUAD_LDD_AIUS, %asi
 
 	andcc	%i1, 0xf, %o2		! is src quadword aligned
 	bz,pn	%xcc, .co_blkcpy	! src offset in %o2 (last 4-bits)
@@ -5102,7 +5105,7 @@ copyout_blalign:
 
 #if !defined(NIAGARA_IMPL)
 .do_copyin:
-	tst	%o2			! check for zero count;  quick exit
+	tst	%o2			! check for zero count; quick exit
 	bz,pt	%ncc, .ci_smallqx
 	mov	%o0, SAVE_SRC
 	mov	%o1, SAVE_DST
@@ -5119,7 +5122,7 @@ copyout_blalign:
 	membar	#Sync
 	stn	%o3, [THREAD_REG + T_LOFAULT]
 
-	mov	ASI_USER, %asi
+	wr	%g0, ASI_USER, %asi
 	cmp	%o2, SHORTCOPY		! make sure there is enough to align
 	ble,pt	%ncc, .ci_smallest
 	andcc	%o1, 0x7, %o3		! is dest long word aligned
@@ -5229,7 +5232,7 @@ copyout_blalign:
 	andcc	%o1, 4, %o3		! is dest longword aligned?
 	bz,pt	%ncc, .ci_al_src
 	nop
-.ci_al_d4:				! dest is word aligned;  src is unknown
+.ci_al_d4:				! dest is word aligned; src is unknown
 	lduba	[%o0]%asi, %o4		! move a word (src align unknown)
 	lduba	[%o0+1]%asi, %o3
 	sll	%o4, 24, %o4		! position
@@ -5631,7 +5634,7 @@ copyout_blalign:
 /*
  * Following code is for large copies. We know there is at
  * least FP_COPY bytes available. FP regs are used, so
- *  we save registers and fp regs before starting
+ * we save registers and fp regs before starting
  */
 	save	%sp, -SA(MINFRAME + HWCOPYFRAMESIZE), %sp
 	or	SAVED_LOFAULT, FPUSED_FLAG, SAVED_LOFAULT
@@ -5640,7 +5643,7 @@ copyout_blalign:
 	! Setting it when already set costs more than checking
 	andcc	%g1, FPRS_FEF, %g1	! test FEF, fprs.du = fprs.dl = 0
 	bz,pt	%ncc, .ci_fp_unused
-	mov	ASI_USER, %asi
+	wr	%g0, ASI_USER, %asi
 	BST_FP_TOSTACK(%o3)
 	ba	.ci_fp_ready
 .ci_fp_unused:
@@ -6898,7 +6901,7 @@ copyin_blalign:
 	andn	%i2, 0x3f, %i3		! %i3 count is multiple of block size
 	sub	%i2, %i3, %i2		! Residue bytes in %i2
 
-	mov	ASI_BLK_INIT_ST_QUAD_LDD_P, %asi
+	wr	%g0, ASI_BLK_INIT_ST_QUAD_LDD_P, %asi
 
 	andcc	%i1, 0xf, %o2		! is src quadword aligned
 	bz,pn	%xcc, .ci_blkcpy	! src offset in %o2 (last 4-bits)
@@ -7295,7 +7298,7 @@ copyin_blalign:
  * hwblkclr - clears block-aligned, block-multiple-sized regions that are
  * longer than 256 bytes in length using Niagara's block stores/quad store.
  * If the criteria for using this routine are not met then it calls bzero
- * and returns 1.  Otherwise 0 is returned indicating success.
+ * and returns 1. Otherwise 0 is returned indicating success.
  * Caller is responsible for ensuring use_hw_bzero is true and that
  * kpreempt_disable() has been called.
  */
@@ -7318,7 +7321,7 @@ copyin_blalign:
 	! ... and length must be a multiple of 64
 	andcc	%i1, 0x3f, %g0
 	bz,pn	%ncc, .pz_doblock
-	mov	ASI_BLK_INIT_ST_QUAD_LDD_P, %asi
+	wr	%g0, ASI_BLK_INIT_ST_QUAD_LDD_P, %asi
 
 1:	! punt, call bzero but notify the caller that bzero was used
 	mov	%i0, %o0

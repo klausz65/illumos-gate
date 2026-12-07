@@ -41,7 +41,7 @@
  *
  * and the underlying "trivial" implementations
  *
- *      i_ddi_{get,put}{8,16,32,64}
+ *	i_ddi_{get,put}{8,16,32,64}
  *
  * which assume that there is no need to check the access handle -
  * byte swapping will be done by the mmu and the address is always
@@ -50,18 +50,18 @@
 
 /*
  * The functionality of each of the ddi_get/put routines is performed by
- * the respective indirect function defined in the access handle.  Use of
+ * the respective indirect function defined in the access handle. Use of
  * the access handle functions provides compatibility across platforms for
  * drivers.
  *
  * By default, the indirect access handle functions are initialized to the
- * i_ddi_get/put routines to perform memory mapped IO.  If memory mapped IO
+ * i_ddi_get/put routines to perform memory mapped IO. If memory mapped IO
  * is not possible or desired, the access handle must be intialized to another
  * valid routine to perform the sepcified IO operation.
  *
  * The alignment and placement of the following functions have been optimized
  * such that the implementation specific versions, i_ddi*, fall within the
- * same cache-line of the generic versions, ddi_*.  This insures that an
+ * same cache-line of the generic versions, ddi_*. This insures that an
  * I-cache hit will occur thus minimizing the performance impact of using the
  * access handle.
  */
@@ -70,8 +70,8 @@
 	ENTRY(ddi_get8)
 	ALTENTRY(ddi_io_get8)
 	ALTENTRY(ddi_mem_get8)
-	ldn      [%o0 + AHI_GET8], %g1   /* hdl->ahi_get8 access hndl */
-	jmpl    %g1, %g0                 /* jump to access handle routine */
+	ldn	[%o0 + AHI_GET8], %g1	/* hdl->ahi_get8 access hndl */
+	jmpl	%g1, %g0		/* jump to access handle routine */
 	nop
 	SET_SIZE(ddi_get8)
 	SET_SIZE(ddi_io_get8)
@@ -87,8 +87,8 @@
 	ENTRY(ddi_get16)
 	ALTENTRY(ddi_io_get16)
 	ALTENTRY(ddi_mem_get16)
-	ldn      [%o0 + AHI_GET16], %g1   /* hdl->ahi_get16 access hndl */
-	jmpl    %g1, %g0                  /* jump to access handle routine */
+	ldn	[%o0 + AHI_GET16], %g1	/* hdl->ahi_get16 access hndl */
+	jmpl	%g1, %g0		/* jump to access handle routine */
 	nop
 	SET_SIZE(ddi_get16)
 	SET_SIZE(ddi_io_get16)
@@ -106,8 +106,8 @@
 	ENTRY(ddi_get32)
 	ALTENTRY(ddi_io_get32)
 	ALTENTRY(ddi_mem_get32)
-	ldn      [%o0 + AHI_GET32], %g1   /* hdl->ahi_get32 access handle */
-	jmpl    %g1, %g0		  /* jump to access handle routine */
+	ldn	[%o0 + AHI_GET32], %g1	/* hdl->ahi_get32 access handle */
+	jmpl	%g1, %g0		/* jump to access handle routine */
 	nop
 	SET_SIZE(ddi_get32)
 	SET_SIZE(ddi_io_get32)
@@ -125,8 +125,8 @@
 	ENTRY(ddi_get64)
 	ALTENTRY(ddi_io_get64)
 	ALTENTRY(ddi_mem_get64)
-	ldn      [%o0 + AHI_GET64], %g1   /* hdl->ahi_get64 access handle */
-	jmpl    %g1, %g0                  /* jump to access handle routine */
+	ldn	[%o0 + AHI_GET64], %g1	/* hdl->ahi_get64 access handle */
+	jmpl	%g1, %g0		/* jump to access handle routine */
 	nop
 	SET_SIZE(ddi_get64)
 	SET_SIZE(ddi_io_get64)
@@ -144,8 +144,8 @@
 	ENTRY(ddi_put8)
 	ALTENTRY(ddi_io_put8)
 	ALTENTRY(ddi_mem_put8)
-	ldn      [%o0 + AHI_PUT8], %g1   /* hdl->ahi_put8 access handle */
-	jmpl    %g1, %g0                 /* jump to access handle routine */
+	ldn	[%o0 + AHI_PUT8], %g1	/* hdl->ahi_put8 access handle */
+	jmpl	%g1, %g0		/* jump to access handle routine */
 	nop
 	SET_SIZE(ddi_put8)
 	SET_SIZE(ddi_io_put8)
@@ -161,8 +161,8 @@
 	ENTRY(ddi_put16)
 	ALTENTRY(ddi_io_put16)
 	ALTENTRY(ddi_mem_put16)
-	ldn      [%o0 + AHI_PUT16], %g1   /* hdl->ahi_put16 access handle */
-	jmpl    %g1, %g0                  /* jump to access handle routine */
+	ldn	[%o0 + AHI_PUT16], %g1	/* hdl->ahi_put16 access handle */
+	jmpl	%g1, %g0		/* jump to access handle routine */
 	nop
 	SET_SIZE(ddi_put16)
 	SET_SIZE(ddi_io_put16)
@@ -180,8 +180,8 @@
 	ENTRY(ddi_put32)
 	ALTENTRY(ddi_io_put32)
 	ALTENTRY(ddi_mem_put32)
-	ldn      [%o0 + AHI_PUT32], %g1   /* hdl->ahi_put16 access handle */
-	jmpl    %g1, %g0                  /* jump to access handle routine */
+	ldn	[%o0 + AHI_PUT32], %g1	/* hdl->ahi_put16 access handle */
+	jmpl	%g1, %g0		/* jump to access handle routine */
 	nop
 	SET_SIZE(ddi_put32)
 	SET_SIZE(ddi_io_put32)
@@ -199,8 +199,8 @@
 	ENTRY(ddi_put64)
 	ALTENTRY(ddi_io_put64)
 	ALTENTRY(ddi_mem_put64)
-	ldn      [%o0 + AHI_PUT64], %g1   /* hdl->ahi_put64 access handle */
-	jmpl    %g1, %g0                  /* jump to access handle routine */
+	ldn	[%o0 + AHI_PUT64], %g1	/* hdl->ahi_put64 access handle */
+	jmpl	%g1, %g0		/* jump to access handle routine */
 	nop
 	SET_SIZE(ddi_put64)
 	SET_SIZE(ddi_io_put64)
@@ -216,14 +216,14 @@
 
 /*
  * The ddi_io_rep_get/put routines don't take a flag argument like the "plain"
- * and mem versions do.  This flag is used to determine whether or not the
- * device address or port should be automatically incremented.  For IO space,
+ * and mem versions do. This flag is used to determine whether or not the
+ * device address or port should be automatically incremented. For IO space,
  * the device port is never incremented and as such, the flag is always set
  * to DDI_DEV_NO_AUTOINCR.
  *
- * This define processes the repetitive get functionality.  Automatic
+ * This define processes the repetitive get functionality. Automatic
  * incrementing of the device address is determined by the flag field
- * %o4.  If this is set for AUTOINCR, %o4 is updated with 1 for the
+ * %o4. If this is set for AUTOINCR, %o4 is updated with 1 for the
  * subsequent increment in 2:.
  *
  * If this flag is not set for AUTOINCR, %o4 is update with a value of 0 thus
@@ -231,10 +231,10 @@
  */
 
 #define DDI_REP_GET(n,s)			\
-	cmp	DDI_DEV_NO_AUTOINCR, %o4;	\
+	cmp	%o4, DDI_DEV_NO_AUTOINCR;	\
 	mov	%g0, %o4;			\
 	brz,pn	%o3, 1f;			\
-	movnz	%xcc, n, %o4;			\
+	movne	%xcc, n, %o4;			\
 2:						\
 	dec	%o3;				\
 	ld##s	[%o2], %g4;			\
@@ -247,8 +247,8 @@
 	.align 32
 	ENTRY(ddi_rep_get8)
 	ALTENTRY(ddi_mem_rep_get8)
-	ldn      [%o0 + AHI_REP_GET8], %g1
-	jmpl    %g1, %g0
+	ldn	[%o0 + AHI_REP_GET8], %g1
+	jmpl	%g1, %g0
 	nop
 	SET_SIZE(ddi_rep_get8)
 	SET_SIZE(ddi_mem_rep_get8)
@@ -264,7 +264,7 @@
 	ENTRY(ddi_rep_get16)
 	ALTENTRY(ddi_mem_rep_get16)
 	ldn	[%o0 + AHI_REP_GET16], %g1
-	jmpl    %g1, %g0
+	jmpl	%g1, %g0
 	nop
 	SET_SIZE(ddi_rep_get16)
 	SET_SIZE(ddi_mem_rep_get16)
@@ -281,8 +281,8 @@
 	.align 32
 	ENTRY(ddi_rep_get32)
 	ALTENTRY(ddi_mem_rep_get32)
-	ldn      [%o0 + AHI_REP_GET32], %g1
-	jmpl    %g1, %g0
+	ldn	[%o0 + AHI_REP_GET32], %g1
+	jmpl	%g1, %g0
 	nop
 	SET_SIZE(ddi_rep_get32)
 	SET_SIZE(ddi_mem_rep_get32)
@@ -299,8 +299,8 @@
 	.align 32
 	ENTRY(ddi_rep_get64)
 	ALTENTRY(ddi_mem_rep_get64)
-	ldn      [%o0 + AHI_REP_GET64], %g1
-	jmpl    %g1, %g0
+	ldn	[%o0 + AHI_REP_GET64], %g1
+	jmpl	%g1, %g0
 	nop
 	SET_SIZE(ddi_rep_get64)
 	SET_SIZE(ddi_mem_rep_get64)
@@ -315,19 +315,19 @@
 	SET_SIZE(i_ddi_swap_rep_get64)
 
 /*
- * This define processes the repetitive put functionality.  Automatic
+ * This define processes the repetitive put functionality. Automatic
  * incrementing of the device address is determined by the flag field
- * %o4.  If this is set for AUTOINCR, %o4 is updated with 1 for the
+ * %o4. If this is set for AUTOINCR, %o4 is updated with 1 for the
  * subsequent increment in 2:.
  *
  * If this flag is not set for AUTOINCR, %o4 is update with a value of 0 thus
  * making the increment operation a non-operation.
  */
 #define DDI_REP_PUT(n,s)			\
-	cmp	DDI_DEV_NO_AUTOINCR, %o4;	\
+	cmp	%o4, DDI_DEV_NO_AUTOINCR;	\
 	mov	%g0, %o4;			\
 	brz,pn	%o3, 1f;			\
-	movnz	%xcc, n, %o4;			\
+	movne	%xcc, n, %o4;			\
 2:						\
 	dec	%o3;				\
 	ld##s	[%o1], %g4;			\
@@ -340,8 +340,8 @@
 	.align 32
 	ENTRY(ddi_rep_put8)
 	ALTENTRY(ddi_mem_rep_put8)
-	ldn      [%o0 + AHI_REP_PUT8], %g1
-	jmpl    %g1, %g0
+	ldn	[%o0 + AHI_REP_PUT8], %g1
+	jmpl	%g1, %g0
 	nop
 	SET_SIZE(ddi_rep_put8)
 	SET_SIZE(ddi_mem_rep_put8)
@@ -356,8 +356,8 @@
 	.align 32
 	ENTRY(ddi_rep_put16)
 	ALTENTRY(ddi_mem_rep_put16)
-	ldn      [%o0 + AHI_REP_PUT16], %g1
-	jmpl    %g1, %g0
+	ldn	[%o0 + AHI_REP_PUT16], %g1
+	jmpl	%g1, %g0
 	nop
 	SET_SIZE(ddi_rep_put16)
 	SET_SIZE(ddi_mem_rep_put16)
@@ -374,8 +374,8 @@
 	.align 32
 	ENTRY(ddi_rep_put32)
 	ALTENTRY(ddi_mem_rep_put32)
-	ldn      [%o0 + AHI_REP_PUT32], %g1
-	jmpl    %g1, %g0
+	ldn	[%o0 + AHI_REP_PUT32], %g1
+	jmpl	%g1, %g0
 	nop
 	SET_SIZE(ddi_rep_put32)
 	SET_SIZE(ddi_mem_rep_put32)
@@ -392,8 +392,8 @@
 	.align 32
 	ENTRY(ddi_rep_put64)
 	ALTENTRY(ddi_mem_rep_put64)
-	ldn      [%o0 + AHI_REP_PUT64], %g1
-	jmpl    %g1, %g0
+	ldn	[%o0 + AHI_REP_PUT64], %g1
+	jmpl	%g1, %g0
 	nop
 	SET_SIZE(ddi_rep_put64)
 	SET_SIZE(ddi_mem_rep_put64)
@@ -409,37 +409,37 @@
 
 	.align 16
 	ENTRY(ddi_io_rep_get8)
-	set	DDI_DEV_NO_AUTOINCR, %o4 /* Set flag to DDI_DEV_NO_AUTOINCR */
+	set	DDI_DEV_NO_AUTOINCR, %o4	/* Set flag to DDI_DEV_NO_AUTOINCR */
 	ldn	[%o0 + AHI_REP_GET8], %g1
-	jmpl    %g1, %g0
+	jmpl	%g1, %g0
 	nop
 	SET_SIZE(ddi_io_rep_get8)
 
 	.align 16
 	ENTRY(ddi_io_rep_get16)
-	set	DDI_DEV_NO_AUTOINCR, %o4 /* Set flag to DDI_DEV_NO_AUTOINCR */
+	set	DDI_DEV_NO_AUTOINCR, %o4	/* Set flag to DDI_DEV_NO_AUTOINCR */
 	ldn	[%o0 + AHI_REP_GET16], %g1
-	jmpl    %g1, %g0
+	jmpl	%g1, %g0
 	nop
 	SET_SIZE(ddi_io_rep_get16)
 
 	.align 16
 	ENTRY(ddi_io_rep_get32)
-	set	DDI_DEV_NO_AUTOINCR, %o4 /* Set flag to DDI_DEV_NO_AUTOINCR */
+	set	DDI_DEV_NO_AUTOINCR, %o4	/* Set flag to DDI_DEV_NO_AUTOINCR */
 	ldn	[%o0 + AHI_REP_GET32], %g1
-	jmpl    %g1, %g0
+	jmpl	%g1, %g0
 	nop
 	SET_SIZE(ddi_io_rep_get32)
 
 	.align 16
 	ENTRY(ddi_io_rep_get64)
-	set	DDI_DEV_NO_AUTOINCR, %o4 /* Set flag to DDI_DEV_NO_AUTOINCR */
+	set	DDI_DEV_NO_AUTOINCR, %o4	/* Set flag to DDI_DEV_NO_AUTOINCR */
 	ldn	[%o0 + AHI_REP_GET64], %g1
-	jmpl    %g1, %g0
+	jmpl	%g1, %g0
 	nop
 	SET_SIZE(ddi_io_rep_get64)
 
-        .align 64
+	.align 64
 	ENTRY(ddi_check_acc_handle)
 	save	%sp, -SA(WINDOWSIZE), %sp	! get a new window
 	ldn	[%i0 + AHI_FAULT_CHECK], %g1
@@ -453,41 +453,41 @@
 	restore
 	SET_SIZE(ddi_check_acc_handle)
 
-        .align 16
-        ENTRY(i_ddi_acc_fault_check)
+	.align 16
+	ENTRY(i_ddi_acc_fault_check)
 	retl
-	ld      [%o0 + AHI_FAULT], %o0
-        SET_SIZE(i_ddi_acc_fault_check)
+	ld	[%o0 + AHI_FAULT], %o0
+	SET_SIZE(i_ddi_acc_fault_check)
 
 	.align 16
 	ENTRY(ddi_io_rep_put8)
-	set	DDI_DEV_NO_AUTOINCR, %o4 /* Set flag to DDI_DEV_NO_AUTOINCR */
+	set	DDI_DEV_NO_AUTOINCR, %o4	/* Set flag to DDI_DEV_NO_AUTOINCR */
 	ldn	[%o0 + AHI_REP_PUT8], %g1
-	jmpl    %g1, %g0
+	jmpl	%g1, %g0
 	nop
 	SET_SIZE(ddi_io_rep_put8)
 
 	.align 16
 	ENTRY(ddi_io_rep_put16)
-	set	DDI_DEV_NO_AUTOINCR, %o4 /* Set flag to DDI_DEV_NO_AUTOINCR */
+	set	DDI_DEV_NO_AUTOINCR, %o4	/* Set flag to DDI_DEV_NO_AUTOINCR */
 	ldn	[%o0 + AHI_REP_PUT16], %g1
-	jmpl    %g1, %g0
+	jmpl	%g1, %g0
 	nop
 	SET_SIZE(ddi_io_rep_put16)
 
 	.align 16
 	ENTRY(ddi_io_rep_put32)
-	set	DDI_DEV_NO_AUTOINCR, %o4 /* Set flag to DDI_DEV_NO_AUTOINCR */
+	set	DDI_DEV_NO_AUTOINCR, %o4	/* Set flag to DDI_DEV_NO_AUTOINCR */
 	ldn	[%o0 + AHI_REP_PUT32], %g1
-	jmpl    %g1, %g0
+	jmpl	%g1, %g0
 	nop
 	SET_SIZE(ddi_io_rep_put32)
 
 	.align 16
 	ENTRY(ddi_io_rep_put64)
-	set	DDI_DEV_NO_AUTOINCR, %o4 /* Set flag to DDI_DEV_NO_AUTOINCR */
+	set	DDI_DEV_NO_AUTOINCR, %o4	/* Set flag to DDI_DEV_NO_AUTOINCR */
 	ldn	[%o0 + AHI_REP_PUT64], %g1
-	jmpl    %g1, %g0
+	jmpl	%g1, %g0
 	nop
 	SET_SIZE(ddi_io_rep_put64)
 
@@ -561,14 +561,14 @@ done:
 
 /*
  * The peek_fault() and poke_fault() routines below are used as on_trap()
- * trampoline routines.  i_ddi_peek and i_ddi_poke execute do_peek and do_poke
+ * trampoline routines. i_ddi_peek and i_ddi_poke execute do_peek and do_poke
  * under on_trap protection (see <sys/ontrap.h>), but modify ot_trampoline to
- * refer to the corresponding routine below.  If a trap occurs, the trap code
+ * refer to the corresponding routine below. If a trap occurs, the trap code
  * will bounce back to the trampoline code, which will effectively cause
  * do_peek or do_poke to return DDI_FAILURE, instead of longjmp'ing back to
- * on_trap.  In the case of a peek, we may also need to re-enable interrupts.
+ * on_trap. In the case of a peek, we may also need to re-enable interrupts.
  */
-	.seg	".data"
+	.section	".data"
 .peek_panic:
 	.asciz	"peek_fault: missing or invalid on_trap_data"
 .poke_panic:
@@ -618,19 +618,19 @@ done:
  * IO Fault Services
  *
  * Support for protected IO accesses is implemented in the following
- * functions.  A driver may request one of three protection mechanisms
- * that enable the system to survive an access errors.  The protection
+ * functions. A driver may request one of three protection mechanisms
+ * that enable the system to survive an access errors. The protection
  * mechansim is set-up during ddi_regs_map_setup time and may be one of:
  *
- *	DDI_DEFAULT_ACC	- no error protection requested.  We will
+ *	DDI_DEFAULT_ACC	- no error protection requested. We will
  *			use the standard ddi_get/ddi_put operations
  *			defined above.
  *
  *	DDI_FLAGERR - Driver requests that errors encountered will
- *			be flagged by the system.  The driver is
+ *			be flagged by the system. The driver is
  *			responsible for checking the error status
  *			of the access with a call to ddi_acc_err_get()
- *			upon return of ddi_get or ddi_put.  To prevent
+ *			upon return of ddi_get or ddi_put. To prevent
  *			an access from causing a system we use internal
  *			on_trap semantics.
  *
@@ -638,7 +638,7 @@ done:
  *			may or may not panic.
  *
  *	DDI_CAUTIOUS_ACC - Driver expects that the access may cause
- *			an error to occur.  The system will return
+ *			an error to occur. The system will return
  *			an error status but will not generate an ereport.
  *			The system will also ensure synchronous and
  *			exclusive access to the IO space accessed by
@@ -650,7 +650,7 @@ done:
  *
  *	If a read access error is detected and DDI_CAUTIOUS_ACC or
  *	DDI_FLAGERR_ACC	protection was requested, we will trampoline to the
- *	error handler, i_ddi_trampoline.  i_ddi_trampoline will:
+ *	error handler, i_ddi_trampoline. i_ddi_trampoline will:
  *		- check for proper protection semantics
  *		- set the error status of the access handle to DDI_FM_NONFATAL
  *		- re-enable interrupts if neccessary
@@ -658,18 +658,18 @@ done:
 
  *	If a write access error is detected, an interrupt is typically
  *	generated and claimed by a bus nexus responsible for the write
- *	transaction.  The nexus error handler is expected to set the
+ *	transaction. The nexus error handler is expected to set the
  *	error status and the IO initiating driver is expected to check
  *	for a failed transaction via ddi_fm_acc_err_get().
  *
  */
 
-	.seg	".data"
+	.section	".data"
 .acc_panic:
 	.asciz	"DDI access: missing or invalid on_trap_data"
 
 	ENTRY(i_ddi_caut_trampoline)
-	ldn	[THREAD_REG + T_ONTRAP], %o5    ! %o5 = curthread->t_ontrap
+	ldn	[THREAD_REG + T_ONTRAP], %o5	! %o5 = curthread->t_ontrap
 	lduh	[%o5 + OT_PROT], %o1		! %o1 = %o0->ot_prot
 	andcc	%o1, OT_DATA_ACCESS, %g0	! if (!(%o1 & OT_DATA_ACCESS))
 	bz,pn	%icc, .cautaccfail		!     panic
@@ -696,14 +696,14 @@ done:
 	SET_SIZE(i_ddi_caut_trampoline)
 
 /*
- * DDI on_trap set-up functions,  i_ddi_ontrap() and i_ddinotrap() are used
- * to protect * ddi_get accesses for DDI_CAUT_ACC.  i_ddi_ontrap() sets
+ * DDI on_trap set-up functions, i_ddi_ontrap() and i_ddinotrap() are used
+ * to protect * ddi_get accesses for DDI_CAUT_ACC. i_ddi_ontrap() sets
  * the jumpbuf (setjmp) that will return back to the access routine from
- * i_ddi_trampoline().  DDI_NOPROTECT() clears the ontrap set-up.
+ * i_ddi_trampoline(). DDI_NOPROTECT() clears the ontrap set-up.
  */
 	ENTRY(i_ddi_ontrap)
 	ldn	[%o0 + AHI_ERR], %o4
-	ldn	[%o4 + ERR_ONTRAP],  %o4	! %o4 = hp->ahi_err->err_ontrap
+	ldn	[%o4 + ERR_ONTRAP], %o4		! %o4 = hp->ahi_err->err_ontrap
 	ldn	[THREAD_REG + T_ONTRAP], %o5	! %o5 = curthread->t_ontrap
 	stn	%o5, [%o4 + OT_PREV]		! ot_prev = t_ontrap
 	membar	#Sync				! force error barrier
@@ -715,20 +715,20 @@ done:
 	ENTRY(i_ddi_notrap)
 	membar	#Sync				! force error barrier
 	ldn	[%o0 + AHI_ERR], %o4
-	ldn	[%o4 + ERR_ONTRAP],  %o4	! %o4 = hp->ahi_err->err_ontrap
+	ldn	[%o4 + ERR_ONTRAP], %o4		! %o4 = hp->ahi_err->err_ontrap
 	ldn	[%o4 + OT_PREV], %o4
 	retl
 	stn	%o4, [THREAD_REG + T_ONTRAP]	! restore curthread->t_ontrap
 	SET_SIZE(i_ddi_notrap)
 
 /*
- * Internal on_trap set-up macros.  DDI_PROTECT() and DDI_NOPROTECT() are used
- * to protect * ddi_get accesses for DDI_FLAGERR_ACC.  DDI_NOPROTECT() sets
+ * Internal on_trap set-up macros. DDI_PROTECT() and DDI_NOPROTECT() are used
+ * to protect * ddi_get accesses for DDI_FLAGERR_ACC. DDI_NOPROTECT() sets
  * the jumpbuf that will return back to the access routine from
- * i_ddi_protect_trampoline().  DDI_NOPROTECT() clears the ontrap set-up.
+ * i_ddi_protect_trampoline(). DDI_NOPROTECT() clears the ontrap set-up.
  */
 	ENTRY(i_ddi_prot_trampoline)
-	ldn	[THREAD_REG + T_ONTRAP], %o5    ! %o5 = curthread->t_ontrap
+	ldn	[THREAD_REG + T_ONTRAP], %o5	! %o5 = curthread->t_ontrap
 	lduh	[%o5 + OT_PROT], %o1		! %o1 = %o0->ot_prot
 	andcc	%o1, OT_DATA_ACCESS, %g0	! if (!(%o1 & OT_DATA_ACCESS))
 	bz,pn	%icc, .protaccfail		!     panic
@@ -758,12 +758,12 @@ done:
 
 #define	DDI_PROTECT()				\
 	ldn	[%o0 + AHI_ERR], %o4;		\
-	ldn	[%o4 + ERR_ONTRAP],  %o4;	\
+	ldn	[%o4 + ERR_ONTRAP], %o4;	\
 	ldn	[THREAD_REG + T_ONTRAP], %o5;	\
 	stn	%o5, [%o4 + OT_PREV];		\
 	membar	#Sync;				\
 	stn	%o4, [THREAD_REG + T_ONTRAP];	\
-	add     %o4, OT_JMPBUF, %o0;		\
+	add	%o4, OT_JMPBUF, %o0;		\
 	stn	%o7, [%o0 + L_PC];		\
 	stn	%sp, [%o0 + L_SP];		\
 	clr	%o0;

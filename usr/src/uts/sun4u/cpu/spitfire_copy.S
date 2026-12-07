@@ -36,6 +36,9 @@
 
 #include "assym.h"
 
+	/* GNU assembler */ 
+	.register	%g2, #scratch
+	.register	%g3, #scratch
 
 /*
  * Pseudo-code to aid in understanding the control flow of the
@@ -66,7 +69,7 @@
  * 	old_fprs = %fprs;
  * 	old_gsr = %gsr;
  * 	if (%fprs.fef) {
- *              ! If we need to save 4 blocks of fpregs then make sure
+ *		! If we need to save 4 blocks of fpregs then make sure
  *		! the length is still appropriate for that extra overhead.
  * 		if (length < (large_length + (64 * 4))) {
  * 			if (curthread->t_lwp == NULL)
@@ -106,7 +109,7 @@
  * 	return (0)
  *
  * In second lofault handler (.copyerr2):
- *	We've tried to restore fp state from the stack and failed.  To
+ *	We've tried to restore fp state from the stack and failed. To
  *	prevent from returning with a corrupted fp state, we will panic.
  */
 
@@ -114,9 +117,9 @@
  * Notes on preserving existing fp state:
  *
  * When a copyOP decides to use fp we may have to preserve existing
- * floating point state.  It is not the caller's state that we need to
+ * floating point state. It is not the caller's state that we need to
  * preserve - the rest of the kernel does not use fp and, anyway, fp
- * registers are volatile across a call.  Some examples:
+ * registers are volatile across a call. Some examples:
  *
  *	- userland has fp state and is interrupted (device interrupt
  *	  or trap) and within the interrupt/trap handling we use
@@ -137,19 +140,19 @@
  * correctly, the following "big rules" must be followed when the floating
  * point registers will be used:
  *
- * 1. %l6 always holds the caller's lofault handler.  Also in this register,
+ * 1. %l6 always holds the caller's lofault handler. Also in this register,
  *    Bit 1 (FPUSED_FLAG) indicates that the floating point registers are in
- *    use.  Bit 2 (BCOPY_FLAG) indicates that the call was to bcopy.
+ *    use. Bit 2 (BCOPY_FLAG) indicates that the call was to bcopy.
  *
  * 2. The FPUSED flag indicates that all FP state has been successfully stored
- *    on the stack.  It should not be set until this save has been completed.
+ *    on the stack. It should not be set until this save has been completed.
  *
  * 3. The FPUSED flag should not be cleared on exit until all FP state has
- *    been restored from the stack.  If an error occurs while restoring
+ *    been restored from the stack. If an error occurs while restoring
  *    data from the stack, the error handler can check this flag to see if
  *    a restore is necessary.
  *
- * 4. Code run under the new lofault handler must be kept to a minimum.  In
+ * 4. Code run under the new lofault handler must be kept to a minimum. In
  *    particular, any calls to kpreempt() should not be made until after the
  *    lofault handler has been restored.
  */
@@ -158,7 +161,7 @@
  * This shadows sys/machsystm.h which can't be included due to the lack of
  * _ASM guards in include files it references. Change it here, change it there.
  */
-#define VIS_COPY_THRESHOLD 900
+#define	VIS_COPY_THRESHOLD 900
 
 /*
  * Less then or equal this number of bytes we will always copy byte-for-byte
@@ -175,7 +178,7 @@
  * KPREEMPT_FLAG: kpreempt needs to be called
  */
 #define	FPUSED_FLAG	1
-#define BCOPY_FLAG	2
+#define	BCOPY_FLAG	2
 #define	COPY_FLAGS	(FPUSED_FLAG | BCOPY_FLAG)
 #define	KPREEMPT_FLAG	4
 
@@ -185,7 +188,7 @@
  */
 #define	HWCOPYFRAMESIZE	((64 * 5) + (2 * 4))
 
-#define SAVED_FPREGS_OFFSET	(64 * 5)
+#define	SAVED_FPREGS_OFFSET	(64 * 5)
 #define	SAVED_FPRS_OFFSET	(SAVED_FPREGS_OFFSET + 4)
 #define	SAVED_GSR_OFFSET	(SAVED_FPRS_OFFSET + 4)
 
@@ -478,7 +481,7 @@
 
 
 
-	.seg	".text"
+	.section	".text"
 	.align	4
 
 	ENTRY(kcopy)
@@ -493,7 +496,7 @@
 	! t_lofault.
 	!
 	ba,pt	%ncc, .do_copy		! common code
-	  mov	%l7, %l6
+	mov	%l7, %l6
 
 /*
  * We got here because of a fault during kcopy or bcopy if a fault
@@ -506,7 +509,7 @@
 	stn	%l1, [THREAD_REG + T_LOFAULT]	! set t_lofault
 	btst	FPUSED_FLAG, %l6
 	bz	%icc, 1f
-	  and	%l6, BCOPY_FLAG, %l1	! copy flag to %l1
+	and	%l6, BCOPY_FLAG, %l1	! copy flag to %l1
 
 	membar	#Sync
 
@@ -516,7 +519,7 @@
 	ld	[%fp + STACK_BIAS - SAVED_FPRS_OFFSET], %o3
 	btst	FPRS_FEF, %o3
 	bz	%icc, 4f
-	  nop
+	nop
 
 	! restore fpregs from stack
 	membar	#Sync
@@ -532,7 +535,7 @@
 	membar	#Sync
 
 	ba,pt	%ncc, 2f
-	  wr	%o3, 0, %fprs		! restore fprs
+	wr	%o3, 0, %fprs		! restore fprs
 
 4:
 	FZERO				! zero all of the fpregs
@@ -541,19 +544,19 @@
 2:	ldn	[THREAD_REG + T_LWP], %o2
 	tst	%o2
 	bnz,pt	%ncc, 1f
-	  nop
+	nop
 
 	ldsb	[THREAD_REG + T_PREEMPT], %l0
 	deccc	%l0
 	bnz,pn	%ncc, 1f
-	  stb	%l0, [THREAD_REG + T_PREEMPT]
+	stb	%l0, [THREAD_REG + T_PREEMPT]
 
 	! Check for a kernel preemption request
 	ldn	[THREAD_REG + T_CPU], %l0
 	ldub	[%l0 + CPU_KPRUNRUN], %l0
 	tst	%l0
 	bnz,a,pt	%ncc, 1f	! Need to call kpreempt?
-	  or	%l1, KPREEMPT_FLAG, %l1	! If so, set the flag
+	or	%l1, KPREEMPT_FLAG, %l1	! If so, set the flag
 
 	!
 	! Need to cater for the different expectations of kcopy
@@ -573,13 +576,13 @@
 	! call kpreempt if necessary
 	btst	KPREEMPT_FLAG, %l1
 	bz,pt	%icc, 2f
-	  nop
+	nop
 	call	kpreempt
-	  rdpr	%pil, %o0	! pass %pil
+	rdpr	%pil, %o0	! pass %pil
 2:
 	btst	BCOPY_FLAG, %l1
 	bnz,pn	%ncc, 3f
-	  nop
+	nop
 	ret
 	restore	%g1, 0, %o0
 
@@ -592,7 +595,7 @@
 	restore	%g0, 0, %o0			! dispose of copy window
 
 /*
- * We got here because of a fault in .copyerr.  We can't safely restore fp
+ * We got here because of a fault in .copyerr. We can't safely restore fp
  * state, so we panic.
  */
 fp_panic_msg:
@@ -602,7 +605,7 @@ fp_panic_msg:
 .copyerr2:
 	set	fp_panic_msg, %o0
 	call	panic
-	  nop
+	nop
 	SET_SIZE(kcopy)
 
 
@@ -619,13 +622,13 @@ fp_panic_msg:
 	save	%sp, -SA(MINFRAME + HWCOPYFRAMESIZE), %sp
 	ldn	[THREAD_REG + T_LOFAULT], %l6	! save t_lofault
 	tst	%l6
-        !
-        ! We've already captured whether t_lofault was zero on entry.
-        ! We need to mark ourselves as being from bcopy since both
-        ! kcopy and bcopy use the same code path. If BCOPY_FLAG is set
-        ! and the saved lofault was zero, we won't reset lofault on
-        ! returning.
-        !
+	!
+	! We've already captured whether t_lofault was zero on entry.
+	! We need to mark ourselves as being from bcopy since both
+	! kcopy and bcopy use the same code path. If BCOPY_FLAG is set
+	! and the saved lofault was zero, we won't reset lofault on
+	! returning.
+	!
 	or	%l6, BCOPY_FLAG, %l6
 	bz,pt	%ncc, .do_copy
 	sethi	%hi(.copyerr), %o2
@@ -636,11 +639,11 @@ fp_panic_msg:
 .do_copy:
 	cmp	%i2, 12			! for small counts
 	blu	%ncc, .bytecp		! just copy bytes
-	  .empty
+	.empty
 
 	cmp	%i2, VIS_COPY_THRESHOLD	! for large counts
 	blu,pt	%ncc, .bcb_punt
-	  .empty
+	.empty
 
 	!
 	! Check to see if VIS acceleration is enabled
@@ -649,7 +652,7 @@ fp_panic_msg:
 	ld	[%o2 + %lo(use_hw_bcopy)], %o2
 	tst	%o2
 	bz,pn	%icc, .bcb_punt
-	  nop
+	nop
 
 	subcc	%i1, %i0, %i3
 	bneg,a,pn %ncc, 1f
@@ -662,12 +665,12 @@ fp_panic_msg:
 	 */
 	cmp	%i3, 256
 	blu,pn	%ncc, .bcb_punt
-	  nop
+	nop
 
 	ldn	[THREAD_REG + T_LWP], %o3
 	tst	%o3
 	bnz,pt	%ncc, 1f
-	  nop
+	nop
 
 	! kpreempt_disable();
 	ldsb	[THREAD_REG + T_PREEMPT], %o2
@@ -679,35 +682,35 @@ fp_panic_msg:
 	st	%o2, [%fp + STACK_BIAS - SAVED_FPRS_OFFSET] ! save orig %fprs
 	btst	FPRS_FEF, %o2
 	bz,a	%icc, .do_blockcopy
-	  wr	%g0, FPRS_FEF, %fprs
+	wr	%g0, FPRS_FEF, %fprs
 
 .bcb_fpregs_inuse:
 	cmp	%i2, VIS_COPY_THRESHOLD+(64*4) ! for large counts (larger
-	bgeu	%ncc, 1f		!  if we have to save the fpregs)
-	  nop
+	bgeu	%ncc, 1f		! if we have to save the fpregs)
+	nop
 
 	tst	%o3
 	bnz,pt	%ncc, .bcb_punt
-	  nop
+	nop
 
 	ldsb	[THREAD_REG + T_PREEMPT], %l0
 	deccc	%l0
 	bnz,pn	%icc, .bcb_punt
-	  stb	%l0, [THREAD_REG + T_PREEMPT]
+	stb	%l0, [THREAD_REG + T_PREEMPT]
 
 	! Check for a kernel preemption request
 	ldn	[THREAD_REG + T_CPU], %l0
 	ldub	[%l0 + CPU_KPRUNRUN], %l0
 	tst	%l0
 	bz,pt	%icc, .bcb_punt
-	  nop
+	nop
 
 	! Attempt to preempt
 	call	kpreempt
-	  rdpr	  %pil, %o0		  ! pass %pil
+	rdpr	%pil, %o0		! pass %pil
 
 	ba,pt	%ncc, .bcb_punt
-	  nop
+	nop
 
 1:
 	wr	%g0, FPRS_FEF, %fprs
@@ -743,7 +746,7 @@ fp_panic_msg:
 	mov	%i5, %i0
 
 !!! This code is nearly identical to the version in the sun4u
-!!! libc_psr.  Most bugfixes made to that file should be
+!!! libc_psr. Most bugfixes made to that file should be
 !!! merged into this routine.
 
 	andcc	%i0, 7, %o3
@@ -795,7 +798,7 @@ blalign:
 	membar	#StoreLoad
 	! %i2 = total length
 	! %i3 = blocks	(length - 64) / 64
-	! %i4 = doubles remaining  (length - blocks)
+	! %i4 = doubles remaining (length - blocks)
 	sub	%i2, 64, %i3
 	andn	%i3, 63, %i3
 	sub	%i2, %i3, %i4
@@ -807,7 +810,7 @@ blalign:
 	andn	%i1, 0x3f, %l7		! blk aligned address
 	alignaddr %i1, %g0, %g0		! gen %gsr
 
-	srl	%i1, 3, %l5		! bits 3,4,5 are now least sig in  %l5
+	srl	%i1, 3, %l5		! bits 3,4,5 are now least sig in %l5
 	andcc	%l5, 7, %i5		! mask everything except bits 1,2 3
 	add	%i1, %i4, %i1
 	add	%i1, %i3, %i1
@@ -822,35 +825,35 @@ blalign:
 
 	! switch statement to get us to the right 8 byte blk within a
 	! 64 byte block
-	cmp	 %i5, 4
-	bgeu,a	 hlf
-	cmp	 %i5, 6
-	cmp	 %i5, 2
-	bgeu,a	 sqtr
+	cmp	%i5, 4
+	bgeu,a	hlf
+	cmp	%i5, 6
+	cmp	%i5, 2
+	bgeu,a	sqtr
 	nop
-	cmp	 %i5, 1
-	be,a	 seg1
+	cmp	%i5, 1
+	be,a	seg1
 	nop
-	ba,pt	 %ncc, seg0
+	ba,pt	%ncc, seg0
 	nop
 sqtr:
-	be,a	 seg2
+	be,a	seg2
 	nop
-	ba,pt	 %ncc, seg3
+	ba,pt	%ncc, seg3
 	nop
 
 hlf:
-	bgeu,a	 fqtr
+	bgeu,a	fqtr
 	nop
-	cmp	 %i5, 5
-	be,a	 seg5
+	cmp	%i5, 5
+	be,a	seg5
 	nop
-	ba,pt	 %ncc, seg4
+	ba,pt	%ncc, seg4
 	nop
 fqtr:
-	be,a	 seg6
+	be,a	seg6
 	nop
-	ba,pt	 %ncc, seg7
+	ba,pt	%ncc, seg7
 	nop
 
 
@@ -863,7 +866,7 @@ seg0:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 0f
 	add	%i0, 64, %i0
-	! 2nd chunk -  %d0 pre, %d16 low, %d32 high, %d48 dst
+	! 2nd chunk - %d0 pre, %d16 low, %d32 high, %d48 dst
 	FALIGN_D16
 	ldda	[%l7]ASI_BLK_P, %d16
 	stda	%d48, [%i0]ASI_BLK_P
@@ -871,7 +874,7 @@ seg0:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 1f
 	add	%i0, 64, %i0
-	! 3rd chunk -  %d0 high, %d16 pre, %d32 low, %d48 dst
+	! 3rd chunk - %d0 high, %d16 pre, %d32 low, %d48 dst
 	FALIGN_D32
 	ldda	[%l7]ASI_BLK_P, %d32
 	stda	%d48, [%i0]ASI_BLK_P
@@ -920,7 +923,7 @@ seg1:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 0f
 	add	%i0, 64, %i0
-	! 2nd chunk -  %d0 pre, %d16 low, %d32 high, %d48 dst
+	! 2nd chunk - %d0 pre, %d16 low, %d32 high, %d48 dst
 	FALIGN_D18
 	ldda	[%l7]ASI_BLK_P, %d16
 	stda	%d48, [%i0]ASI_BLK_P
@@ -928,7 +931,7 @@ seg1:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 1f
 	add	%i0, 64, %i0
-	! 3rd chunk -  %d0 high, %d16 pre, %d32 low, %d48 dst
+	! 3rd chunk - %d0 high, %d16 pre, %d32 low, %d48 dst
 	FALIGN_D34
 	ldda	[%l7]ASI_BLK_P, %d32
 	stda	%d48, [%i0]ASI_BLK_P
@@ -976,7 +979,7 @@ seg2:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 0f
 	add	%i0, 64, %i0
-	! 2nd chunk -  %d0 pre, %d16 low, %d32 high, %d48 dst
+	! 2nd chunk - %d0 pre, %d16 low, %d32 high, %d48 dst
 	FALIGN_D20
 	ldda	[%l7]ASI_BLK_P, %d16
 	stda	%d48, [%i0]ASI_BLK_P
@@ -984,7 +987,7 @@ seg2:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 1f
 	add	%i0, 64, %i0
-	! 3rd chunk -  %d0 high, %d16 pre, %d32 low, %d48 dst
+	! 3rd chunk - %d0 high, %d16 pre, %d32 low, %d48 dst
 	FALIGN_D36
 	ldda	[%l7]ASI_BLK_P, %d32
 	stda	%d48, [%i0]ASI_BLK_P
@@ -1033,7 +1036,7 @@ seg3:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 0f
 	add	%i0, 64, %i0
-	! 2nd chunk -  %d0 pre, %d16 low, %d32 high, %d48 dst
+	! 2nd chunk - %d0 pre, %d16 low, %d32 high, %d48 dst
 	FALIGN_D22
 	ldda	[%l7]ASI_BLK_P, %d16
 	stda	%d48, [%i0]ASI_BLK_P
@@ -1041,7 +1044,7 @@ seg3:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 1f
 	add	%i0, 64, %i0
-	! 3rd chunk -  %d0 high, %d16 pre, %d32 low, %d48 dst
+	! 3rd chunk - %d0 high, %d16 pre, %d32 low, %d48 dst
 	FALIGN_D38
 	ldda	[%l7]ASI_BLK_P, %d32
 	stda	%d48, [%i0]ASI_BLK_P
@@ -1090,7 +1093,7 @@ seg4:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 0f
 	add	%i0, 64, %i0
-	! 2nd chunk -  %d0 pre, %d16 low, %d32 high, %d48 dst
+	! 2nd chunk - %d0 pre, %d16 low, %d32 high, %d48 dst
 	FALIGN_D24
 	ldda	[%l7]ASI_BLK_P, %d16
 	stda	%d48, [%i0]ASI_BLK_P
@@ -1098,7 +1101,7 @@ seg4:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 1f
 	add	%i0, 64, %i0
-	! 3rd chunk -  %d0 high, %d16 pre, %d32 low, %d48 dst
+	! 3rd chunk - %d0 high, %d16 pre, %d32 low, %d48 dst
 	FALIGN_D40
 	ldda	[%l7]ASI_BLK_P, %d32
 	stda	%d48, [%i0]ASI_BLK_P
@@ -1147,7 +1150,7 @@ seg5:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 0f
 	add	%i0, 64, %i0
-	! 2nd chunk -  %d0 pre, %d16 low, %d32 high, %d48 dst
+	! 2nd chunk - %d0 pre, %d16 low, %d32 high, %d48 dst
 	FALIGN_D26
 	ldda	[%l7]ASI_BLK_P, %d16
 	stda	%d48, [%i0]ASI_BLK_P
@@ -1155,7 +1158,7 @@ seg5:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 1f
 	add	%i0, 64, %i0
-	! 3rd chunk -  %d0 high, %d16 pre, %d32 low, %d48 dst
+	! 3rd chunk - %d0 high, %d16 pre, %d32 low, %d48 dst
 	FALIGN_D42
 	ldda	[%l7]ASI_BLK_P, %d32
 	stda	%d48, [%i0]ASI_BLK_P
@@ -1204,7 +1207,7 @@ seg6:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 0f
 	add	%i0, 64, %i0
-	! 2nd chunk -  %d0 pre, %d16 low, %d32 high, %d48 dst
+	! 2nd chunk - %d0 pre, %d16 low, %d32 high, %d48 dst
 	FALIGN_D28
 	ldda	[%l7]ASI_BLK_P, %d16
 	stda	%d48, [%i0]ASI_BLK_P
@@ -1212,7 +1215,7 @@ seg6:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 1f
 	add	%i0, 64, %i0
-	! 3rd chunk -  %d0 high, %d16 pre, %d32 low, %d48 dst
+	! 3rd chunk - %d0 high, %d16 pre, %d32 low, %d48 dst
 	FALIGN_D44
 	ldda	[%l7]ASI_BLK_P, %d32
 	stda	%d48, [%i0]ASI_BLK_P
@@ -1261,7 +1264,7 @@ seg7:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 0f
 	add	%i0, 64, %i0
-	! 2nd chunk -  %d0 pre, %d16 low, %d32 high, %d48 dst
+	! 2nd chunk - %d0 pre, %d16 low, %d32 high, %d48 dst
 	FALIGN_D30
 	ldda	[%l7]ASI_BLK_P, %d16
 	stda	%d48, [%i0]ASI_BLK_P
@@ -1269,7 +1272,7 @@ seg7:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 1f
 	add	%i0, 64, %i0
-	! 3rd chunk -  %d0 high, %d16 pre, %d32 low, %d48 dst
+	! 3rd chunk - %d0 high, %d16 pre, %d32 low, %d48 dst
 	FALIGN_D46
 	ldda	[%l7]ASI_BLK_P, %d32
 	stda	%d48, [%i0]ASI_BLK_P
@@ -1482,13 +1485,13 @@ blkdone:
 	inc	%i0
 	deccc	%i2
 	bgu,pt	%ncc, 7b
-	  stb	  %i4, [%i0 - 1]
+	stb	%i4, [%i0 - 1]
 
 .bcb_exit:
 	membar	#StoreLoad|#StoreStore
 	btst	FPUSED_FLAG, %l6
 	bz	%icc, 1f
-	  and	%l6, COPY_FLAGS, %l1	! Store flags in %l1
+	and	%l6, COPY_FLAGS, %l1	! Store flags in %l1
 					! We can't clear the flags from %l6 yet.
 					! If there's an error, .copyerr will
 					! need them
@@ -1499,7 +1502,7 @@ blkdone:
 	ld	[%fp + STACK_BIAS - SAVED_FPRS_OFFSET], %o3
 	btst	FPRS_FEF, %o3
 	bz	%icc, 4f
-	  nop
+	nop
 
 	! restore fpregs from stack
 	membar	#Sync
@@ -1515,7 +1518,7 @@ blkdone:
 	membar	#Sync
 
 	ba,pt	%ncc, 2f
-	  wr	%o3, 0, %fprs		! restore fprs
+	wr	%o3, 0, %fprs		! restore fprs
 
 4:
 	FZERO				! zero all of the fpregs
@@ -1524,24 +1527,24 @@ blkdone:
 2:	ldn	[THREAD_REG + T_LWP], %o2
 	tst	%o2
 	bnz,pt	%ncc, 1f
-	  nop
+	nop
 
 	ldsb	[THREAD_REG + T_PREEMPT], %l0
 	deccc	%l0
 	bnz,pn	%ncc, 1f
-	  stb	%l0, [THREAD_REG + T_PREEMPT]
+	stb	%l0, [THREAD_REG + T_PREEMPT]
 
 	! Check for a kernel preemption request
 	ldn	[THREAD_REG + T_CPU], %l0
 	ldub	[%l0 + CPU_KPRUNRUN], %l0
 	tst	%l0
 	bnz,a,pt	%ncc, 1f	! Need to call kpreempt?
-	  or	%l1, KPREEMPT_FLAG, %l1	! If so, set the flag
+	or	%l1, KPREEMPT_FLAG, %l1	! If so, set the flag
 
 1:
 	btst	BCOPY_FLAG, %l1
 	bz,pn	%icc, 3f
-	  andncc	%l6, COPY_FLAGS, %l6
+	andncc	%l6, COPY_FLAGS, %l6
 
 	!
 	! Here via bcopy. Check to see if the handler was NULL.
@@ -1549,20 +1552,20 @@ blkdone:
 	! handler and go home.
 	!
 	bnz,pn	%ncc, 3f
-	  nop
+	nop
 
 	!
-	! Null handler.  Check for kpreempt flag, call if necessary,
+	! Null handler. Check for kpreempt flag, call if necessary,
 	! then return.
 	!
 	btst	KPREEMPT_FLAG, %l1
 	bz,pt	%icc, 2f
-	  nop
+	nop
 	call	kpreempt
-	  rdpr	%pil, %o0	! pass %pil
+	rdpr	%pil, %o0	! pass %pil
 2:
 	ret
-	  restore	%g0, 0, %o0
+	restore	%g0, 0, %o0
 
 	!
 	! Here via kcopy or bcopy with a handler.Reset the
@@ -1575,12 +1578,12 @@ blkdone:
 	! call kpreempt if necessary
 	btst	KPREEMPT_FLAG, %l1
 	bz,pt	%icc, 4f
-	  nop
+	nop
 	call	kpreempt
-	  rdpr	%pil, %o0
+	rdpr	%pil, %o0
 4:
 	ret
-	  restore	%g0, 0, %o0
+	restore	%g0, 0, %o0
 
 .bcb_punt:
 	!
@@ -1824,14 +1827,14 @@ blkdone:
 	! fault handler.
 	!
 2:
-  	membar	#Sync
+	membar	#Sync
 	stn	%l6, [THREAD_REG + T_LOFAULT]	! restore old t_lofault
 	ret
 	restore	%g0, 0, %o0		! return (0)
 
 /*
  * Common code used to align transfers on word and doubleword
- * boudaries.  Aligns source and destination and returns a count
+ * boudaries. Aligns source and destination and returns a count
  * of aligned bytes to transfer in %i3
  */
 1:
@@ -1864,7 +1867,7 @@ blkdone:
 	neg	%o3			! if < 0, make it positive
 2:	cmp	%o2, %o3		! cmp size and abs(from - to)
 	bleu	%ncc, bcopy		! if size <= abs(diff): use bcopy,
-	.empty				!   no overlap
+	.empty				! no overlap
 	cmp	%o0, %o1		! compare from and to addresses
 	blu	%ncc, .ov_bkwd		! if from < to, copy backwards
 	nop
@@ -1897,7 +1900,7 @@ blkdone:
 /*
  * hwblkpagecopy()
  *
- * Copies exactly one page.  This routine assumes the caller (ppcopy)
+ * Copies exactly one page. This routine assumes the caller (ppcopy)
  * has already disabled kernel preemption and has checked
  * use_hw_bcopy.
  */
@@ -1992,7 +1995,7 @@ blkdone:
  * Sigh.
  *
  * So there's two extremely similar routines - xcopyin() and xcopyout()
- * which return the errno that we've faithfully computed.  This
+ * which return the errno that we've faithfully computed. This
  * allows other callers (e.g. uiomove(9F)) to work correctly.
  * Given that these are used pretty heavily, we expand the calling
  * sequences inline for all flavours (rather than making wrappers).
@@ -2076,10 +2079,10 @@ blkdone:
  * details.
  *
  * Fault handlers are invoked if we reference memory that has no
- * current mapping.  All forms share the same copyio_fault handler.
+ * current mapping. All forms share the same copyio_fault handler.
  * This routine handles fixing up the stack and general housecleaning.
  * Each copy operation has a simple fault handler that is then called
- * to do the work specific to the invidual operation.  The handlers
+ * to do the work specific to the invidual operation. The handlers
  * for default_copyOP and copyOP_noerr are found at the end of
  * default_copyout. The handlers for default_xcopyOP are found at the
  * end of xdefault_copyin.
@@ -2103,20 +2106,20 @@ blkdone:
 #define	SAVED_LOFAULT		%g6
 
 /*
- * Generic copyio fault handler.  This is the first line of defense when a
- * fault occurs in (x)copyin/(x)copyout.  In order for this to function
+ * Generic copyio fault handler. This is the first line of defense when a
+ * fault occurs in (x)copyin/(x)copyout. In order for this to function
  * properly, the value of the 'real' lofault handler should be in REAL_LOFAULT.
  * This allows us to share common code for all the flavors of the copy
  * operations, including the _noerr versions.
  *
  * Note that this function will restore the original input parameters before
- * calling REAL_LOFAULT.  So the real handler can vector to the appropriate
+ * calling REAL_LOFAULT. So the real handler can vector to the appropriate
  * member of the t_copyop structure, if needed.
  */
 	ENTRY(copyio_fault)
 	btst	FPUSED_FLAG, SAVED_LOFAULT
 	bz	1f
-	  andn	SAVED_LOFAULT, FPUSED_FLAG, SAVED_LOFAULT
+	andn	SAVED_LOFAULT, FPUSED_FLAG, SAVED_LOFAULT
 
 	membar	#Sync
 
@@ -2126,7 +2129,7 @@ blkdone:
 	ld	[%fp + STACK_BIAS - SAVED_FPRS_OFFSET], %o3
 	btst	FPRS_FEF, %o3
 	bz	4f
-	  nop
+	nop
 
 	! restore fpregs from stack
 	membar	#Sync
@@ -2142,7 +2145,7 @@ blkdone:
 	membar	#Sync
 
 	ba,pt	%ncc, 1f
-	  wr	%o3, 0, %fprs		! restore fprs
+	wr	%o3, 0, %fprs		! restore fprs
 
 4:
 	FZERO				! zero all of the fpregs
@@ -2155,7 +2158,7 @@ blkdone:
 	mov	SAVE_SRC, %o0
 	mov	SAVE_DST, %o1
 	jmp	REAL_LOFAULT
-	  mov	SAVE_COUNT, %o2
+	mov	SAVE_COUNT, %o2
 	SET_SIZE(copyio_fault)
 
 	ENTRY(copyio_fault_nowindow)
@@ -2165,7 +2168,7 @@ blkdone:
 	mov	SAVE_SRC, %o0
 	mov	SAVE_DST, %o1
 	jmp	REAL_LOFAULT
-	  mov	SAVE_COUNT, %o2
+	mov	SAVE_COUNT, %o2
 	SET_SIZE(copyio_fault_nowindow)
 
 	ENTRY(copyout)
@@ -2178,9 +2181,9 @@ blkdone:
 	!
 	tst	%o2
 	bnz,pt	%ncc, 1f
-	  nop
+	nop
 	retl
-	  clr	%o0
+	clr	%o0
 1:
 	sethi	%hi(copyio_fault), %o4
 	or	%o4, %lo(copyio_fault), %o4
@@ -2504,7 +2507,7 @@ blkdone:
 	!
 	cmp	%i2, VIS_COPY_THRESHOLD+(64*4) ! for large counts (larger
 	bl	%ncc, .small_copyout
-	  nop
+	nop
 	!
 	! We're going to go off and do a block copy.
 	! Change to the heavy duty fault handler and grab a window first.
@@ -2546,7 +2549,7 @@ blkdone:
 	mov	%i5, %i0
 
 !!! This code is nearly identical to the version in the sun4u
-!!! libc_psr.  Most bugfixes made to that file should be
+!!! libc_psr. Most bugfixes made to that file should be
 !!! merged into this routine.
 
 	andcc	%i0, 7, %o3
@@ -2562,7 +2565,7 @@ blkdone:
 	stba	%o4, [%i0]ASI_USER
 	deccc	%o3
 	bgu	%ncc, 2b
-	  inc	%i0
+	inc	%i0
 copyout_blkcpy:
 	andcc	%i0, 63, %i3
 	bz,pn	%ncc, copyout_blalign	! now block aligned
@@ -2581,7 +2584,7 @@ copyout_blkcpy:
 	add	%g1, 8, %g1
 	subcc	%i3, 8, %i3
 	faligndata %d0, %d2, %d8
-	stda	 %d8, [%i0]ASI_USER
+	stda	%d8, [%i0]ASI_USER
 	add	%i1, 8, %i1
 	bz,pn	%ncc, copyout_blalign
 	add	%i0, 8, %i0
@@ -2589,7 +2592,7 @@ copyout_blkcpy:
 	add	%g1, 8, %g1
 	subcc	%i3, 8, %i3
 	faligndata %d2, %d0, %d8
-	stda	 %d8, [%i0]ASI_USER
+	stda	%d8, [%i0]ASI_USER
 	add	%i1, 8, %i1
 	bgu,pn	%ncc, 6b
 	add	%i0, 8, %i0
@@ -2598,7 +2601,7 @@ copyout_blalign:
 	membar	#StoreLoad
 	! %i2 = total length
 	! %i3 = blocks	(length - 64) / 64
-	! %i4 = doubles remaining  (length - blocks)
+	! %i4 = doubles remaining (length - blocks)
 	sub	%i2, 64, %i3
 	andn	%i3, 63, %i3
 	sub	%i2, %i3, %i4
@@ -2610,7 +2613,7 @@ copyout_blalign:
 	andn	%i1, 0x3f, %l7		! blk aligned address
 	alignaddr %i1, %g0, %g0		! gen %gsr
 
-	srl	%i1, 3, %l5		! bits 3,4,5 are now least sig in  %l5
+	srl	%i1, 3, %l5		! bits 3,4,5 are now least sig in %l5
 	andcc	%l5, 7, %i5		! mask everything except bits 1,2 3
 	add	%i1, %i4, %i1
 	add	%i1, %i3, %i1
@@ -2626,35 +2629,35 @@ copyout_blalign:
 	! switch statement to get us to the right 8 byte blk within a
 	! 64 byte block
 
-	cmp	 %i5, 4
-	bgeu,a	 copyout_hlf
-	cmp	 %i5, 6
-	cmp	 %i5, 2
-	bgeu,a	 copyout_sqtr
+	cmp	%i5, 4
+	bgeu,a	copyout_hlf
+	cmp	%i5, 6
+	cmp	%i5, 2
+	bgeu,a	copyout_sqtr
 	nop
-	cmp	 %i5, 1
-	be,a	 copyout_seg1
+	cmp	%i5, 1
+	be,a	copyout_seg1
 	nop
-	ba,pt	 %ncc, copyout_seg0
+	ba,pt	%ncc, copyout_seg0
 	nop
 copyout_sqtr:
-	be,a	 copyout_seg2
+	be,a	copyout_seg2
 	nop
-	ba,pt	 %ncc, copyout_seg3
+	ba,pt	%ncc, copyout_seg3
 	nop
 
 copyout_hlf:
-	bgeu,a	 copyout_fqtr
+	bgeu,a	copyout_fqtr
 	nop
-	cmp	 %i5, 5
-	be,a	 copyout_seg5
+	cmp	%i5, 5
+	be,a	copyout_seg5
 	nop
-	ba,pt	 %ncc, copyout_seg4
+	ba,pt	%ncc, copyout_seg4
 	nop
 copyout_fqtr:
-	be,a	 copyout_seg6
+	be,a	copyout_seg6
 	nop
-	ba,pt	 %ncc, copyout_seg7
+	ba,pt	%ncc, copyout_seg7
 	nop
 
 copyout_seg0:
@@ -2666,7 +2669,7 @@ copyout_seg0:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 0f
 	add	%i0, 64, %i0
-	! 2nd chunk -  %d0 pre, %d16 low, %d32 high, %d48 dst
+	! 2nd chunk - %d0 pre, %d16 low, %d32 high, %d48 dst
 	FALIGN_D16
 	ldda	[%l7]ASI_BLK_P, %d16
 	stda	%d48, [%i0]ASI_BLK_AIUS
@@ -2674,7 +2677,7 @@ copyout_seg0:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 1f
 	add	%i0, 64, %i0
-	! 3rd chunk -  %d0 high, %d16 pre, %d32 low, %d48 dst
+	! 3rd chunk - %d0 high, %d16 pre, %d32 low, %d48 dst
 	FALIGN_D32
 	ldda	[%l7]ASI_BLK_P, %d32
 	stda	%d48, [%i0]ASI_BLK_AIUS
@@ -2723,7 +2726,7 @@ copyout_seg1:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 0f
 	add	%i0, 64, %i0
-	! 2nd chunk -  %d0 pre, %d16 low, %d32 high, %d48 dst
+	! 2nd chunk - %d0 pre, %d16 low, %d32 high, %d48 dst
 	FALIGN_D18
 	ldda	[%l7]ASI_BLK_P, %d16
 	stda	%d48, [%i0]ASI_BLK_AIUS
@@ -2731,7 +2734,7 @@ copyout_seg1:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 1f
 	add	%i0, 64, %i0
-	! 3rd chunk -  %d0 high, %d16 pre, %d32 low, %d48 dst
+	! 3rd chunk - %d0 high, %d16 pre, %d32 low, %d48 dst
 	FALIGN_D34
 	ldda	[%l7]ASI_BLK_P, %d32
 	stda	%d48, [%i0]ASI_BLK_AIUS
@@ -2779,7 +2782,7 @@ copyout_seg2:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 0f
 	add	%i0, 64, %i0
-	! 2nd chunk -  %d0 pre, %d16 low, %d32 high, %d48 dst
+	! 2nd chunk - %d0 pre, %d16 low, %d32 high, %d48 dst
 	FALIGN_D20
 	ldda	[%l7]ASI_BLK_P, %d16
 	stda	%d48, [%i0]ASI_BLK_AIUS
@@ -2787,7 +2790,7 @@ copyout_seg2:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 1f
 	add	%i0, 64, %i0
-	! 3rd chunk -  %d0 high, %d16 pre, %d32 low, %d48 dst
+	! 3rd chunk - %d0 high, %d16 pre, %d32 low, %d48 dst
 	FALIGN_D36
 	ldda	[%l7]ASI_BLK_P, %d32
 	stda	%d48, [%i0]ASI_BLK_AIUS
@@ -2836,7 +2839,7 @@ copyout_seg3:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 0f
 	add	%i0, 64, %i0
-	! 2nd chunk -  %d0 pre, %d16 low, %d32 high, %d48 dst
+	! 2nd chunk - %d0 pre, %d16 low, %d32 high, %d48 dst
 	FALIGN_D22
 	ldda	[%l7]ASI_BLK_P, %d16
 	stda	%d48, [%i0]ASI_BLK_AIUS
@@ -2844,7 +2847,7 @@ copyout_seg3:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 1f
 	add	%i0, 64, %i0
-	! 3rd chunk -  %d0 high, %d16 pre, %d32 low, %d48 dst
+	! 3rd chunk - %d0 high, %d16 pre, %d32 low, %d48 dst
 	FALIGN_D38
 	ldda	[%l7]ASI_BLK_P, %d32
 	stda	%d48, [%i0]ASI_BLK_AIUS
@@ -2893,7 +2896,7 @@ copyout_seg4:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 0f
 	add	%i0, 64, %i0
-	! 2nd chunk -  %d0 pre, %d16 low, %d32 high, %d48 dst
+	! 2nd chunk - %d0 pre, %d16 low, %d32 high, %d48 dst
 	FALIGN_D24
 	ldda	[%l7]ASI_BLK_P, %d16
 	stda	%d48, [%i0]ASI_BLK_AIUS
@@ -2901,7 +2904,7 @@ copyout_seg4:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 1f
 	add	%i0, 64, %i0
-	! 3rd chunk -  %d0 high, %d16 pre, %d32 low, %d48 dst
+	! 3rd chunk - %d0 high, %d16 pre, %d32 low, %d48 dst
 	FALIGN_D40
 	ldda	[%l7]ASI_BLK_P, %d32
 	stda	%d48, [%i0]ASI_BLK_AIUS
@@ -2950,7 +2953,7 @@ copyout_seg5:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 0f
 	add	%i0, 64, %i0
-	! 2nd chunk -  %d0 pre, %d16 low, %d32 high, %d48 dst
+	! 2nd chunk - %d0 pre, %d16 low, %d32 high, %d48 dst
 	FALIGN_D26
 	ldda	[%l7]ASI_BLK_P, %d16
 	stda	%d48, [%i0]ASI_BLK_AIUS
@@ -2958,7 +2961,7 @@ copyout_seg5:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 1f
 	add	%i0, 64, %i0
-	! 3rd chunk -  %d0 high, %d16 pre, %d32 low, %d48 dst
+	! 3rd chunk - %d0 high, %d16 pre, %d32 low, %d48 dst
 	FALIGN_D42
 	ldda	[%l7]ASI_BLK_P, %d32
 	stda	%d48, [%i0]ASI_BLK_AIUS
@@ -3007,7 +3010,7 @@ copyout_seg6:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 0f
 	add	%i0, 64, %i0
-	! 2nd chunk -  %d0 pre, %d16 low, %d32 high, %d48 dst
+	! 2nd chunk - %d0 pre, %d16 low, %d32 high, %d48 dst
 	FALIGN_D28
 	ldda	[%l7]ASI_BLK_P, %d16
 	stda	%d48, [%i0]ASI_BLK_AIUS
@@ -3015,7 +3018,7 @@ copyout_seg6:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 1f
 	add	%i0, 64, %i0
-	! 3rd chunk -  %d0 high, %d16 pre, %d32 low, %d48 dst
+	! 3rd chunk - %d0 high, %d16 pre, %d32 low, %d48 dst
 	FALIGN_D44
 	ldda	[%l7]ASI_BLK_P, %d32
 	stda	%d48, [%i0]ASI_BLK_AIUS
@@ -3064,7 +3067,7 @@ copyout_seg7:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 0f
 	add	%i0, 64, %i0
-	! 2nd chunk -  %d0 pre, %d16 low, %d32 high, %d48 dst
+	! 2nd chunk - %d0 pre, %d16 low, %d32 high, %d48 dst
 	FALIGN_D30
 	ldda	[%l7]ASI_BLK_P, %d16
 	stda	%d48, [%i0]ASI_BLK_AIUS
@@ -3072,7 +3075,7 @@ copyout_seg7:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 1f
 	add	%i0, 64, %i0
-	! 3rd chunk -  %d0 high, %d16 pre, %d32 low, %d48 dst
+	! 3rd chunk - %d0 high, %d16 pre, %d32 low, %d48 dst
 	FALIGN_D46
 	ldda	[%l7]ASI_BLK_P, %d32
 	stda	%d48, [%i0]ASI_BLK_AIUS
@@ -3286,13 +3289,13 @@ copyout_blkdone:
 	inc	%i0
 	deccc	%i2
 	bgu	%ncc, 7b
-	  nop
+	nop
 
 .copyout_exit:
 	membar	#StoreLoad|#StoreStore
 	btst	FPUSED_FLAG, SAVED_LOFAULT
 	bz	1f
-	  nop
+	nop
 
 	ld	[%fp + STACK_BIAS - SAVED_GSR_OFFSET], %o2
 	wr	%o2, 0, %gsr		! restore gsr
@@ -3300,7 +3303,7 @@ copyout_blkdone:
 	ld	[%fp + STACK_BIAS - SAVED_FPRS_OFFSET], %o3
 	btst	FPRS_FEF, %o3
 	bz	4f
-	  nop
+	nop
 
 	! restore fpregs from stack
 	membar	#Sync
@@ -3316,7 +3319,7 @@ copyout_blkdone:
 	membar	#Sync
 
 	ba,pt	%ncc, 1f
-	  wr	%o3, 0, %fprs		! restore fprs
+	wr	%o3, 0, %fprs		! restore fprs
 
 4:
 	FZERO				! zero all of the fpregs
@@ -3345,7 +3348,7 @@ copyout_blkdone:
 	ENTRY(xcopyout)
 	sethi	%hi(.xcopyout_err), REAL_LOFAULT
 	b	.do_copyout
-	  or	REAL_LOFAULT, %lo(.xcopyout_err), REAL_LOFAULT
+	or	REAL_LOFAULT, %lo(.xcopyout_err), REAL_LOFAULT
 .xcopyout_err:
 	ldn	[THREAD_REG + T_COPYOPS], %o4
 	brz	%o4, 2f
@@ -3377,7 +3380,7 @@ copyout_blkdone:
 	inccc	%o3
 	sub	%o0, 2, %o0		! get next byte
 	bcc,a,pt %ncc, 1b
-	  ldub	[%o0+%o3], %o4
+	ldub	[%o0+%o3], %o4
 
 2:	membar	#Sync			! sync error barrier
 	stn	%o5, [THREAD_REG + T_LOFAULT]	! restore old t_lofault
@@ -3399,9 +3402,9 @@ copyout_blkdone:
 	!
 	tst	%o2
 	bnz,pt	%ncc, 1f
-	  nop
+	nop
 	retl
-	  clr	%o0
+	clr	%o0
 1:
 	sethi	%hi(copyio_fault), %o4
 	or	%o4, %lo(copyio_fault), %o4
@@ -3676,7 +3679,7 @@ copyout_blkdone:
 	stb	%o4, [%o1 + %o3]
 .dcifh:
 	membar	#Sync
-	stn     SAVED_LOFAULT, [THREAD_REG + T_LOFAULT]   ! restore old t_lofault
+	stn	SAVED_LOFAULT, [THREAD_REG + T_LOFAULT]	! restore old t_lofault
 	retl
 	clr	%o0
 
@@ -3754,7 +3757,7 @@ copyout_blkdone:
 	mov	%i5, %i0
 
 !!! This code is nearly identical to the version in the sun4u
-!!! libc_psr.  Most bugfixes made to that file should be
+!!! libc_psr. Most bugfixes made to that file should be
 !!! merged into this routine.
 
 	andcc	%i0, 7, %o3
@@ -3806,7 +3809,7 @@ copyin_blalign:
 	membar	#StoreLoad
 	! %i2 = total length
 	! %i3 = blocks	(length - 64) / 64
-	! %i4 = doubles remaining  (length - blocks)
+	! %i4 = doubles remaining (length - blocks)
 	sub	%i2, 64, %i3
 	andn	%i3, 63, %i3
 	sub	%i2, %i3, %i4
@@ -3818,7 +3821,7 @@ copyin_blalign:
 	andn	%i1, 0x3f, %l7		! blk aligned address
 	alignaddr %i1, %g0, %g0		! gen %gsr
 
-	srl	%i1, 3, %l5		! bits 3,4,5 are now least sig in  %l5
+	srl	%i1, 3, %l5		! bits 3,4,5 are now least sig in %l5
 	andcc	%l5, 7, %i5		! mask everything except bits 1,2 3
 	add	%i1, %i4, %i1
 	add	%i1, %i3, %i1
@@ -3834,35 +3837,35 @@ copyin_blalign:
 	! switch statement to get us to the right 8 byte blk within a
 	! 64 byte block
 
-	cmp	 %i5, 4
-	bgeu,a	 copyin_hlf
-	cmp	 %i5, 6
-	cmp	 %i5, 2
-	bgeu,a	 copyin_sqtr
+	cmp	%i5, 4
+	bgeu,a	copyin_hlf
+	cmp	%i5, 6
+	cmp	%i5, 2
+	bgeu,a	copyin_sqtr
 	nop
-	cmp	 %i5, 1
-	be,a	 copyin_seg1
+	cmp	%i5, 1
+	be,a	copyin_seg1
 	nop
-	ba,pt	 %ncc, copyin_seg0
+	ba,pt	%ncc, copyin_seg0
 	nop
 copyin_sqtr:
-	be,a	 copyin_seg2
+	be,a	copyin_seg2
 	nop
-	ba,pt	 %ncc, copyin_seg3
+	ba,pt	%ncc, copyin_seg3
 	nop
 
 copyin_hlf:
-	bgeu,a	 copyin_fqtr
+	bgeu,a	copyin_fqtr
 	nop
-	cmp	 %i5, 5
-	be,a	 copyin_seg5
+	cmp	%i5, 5
+	be,a	copyin_seg5
 	nop
-	ba,pt	 %ncc, copyin_seg4
+	ba,pt	%ncc, copyin_seg4
 	nop
 copyin_fqtr:
-	be,a	 copyin_seg6
+	be,a	copyin_seg6
 	nop
-	ba,pt	 %ncc, copyin_seg7
+	ba,pt	%ncc, copyin_seg7
 	nop
 
 copyin_seg0:
@@ -3874,7 +3877,7 @@ copyin_seg0:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 0f
 	add	%i0, 64, %i0
-	! 2nd chunk -  %d0 pre, %d16 low, %d32 high, %d48 dst
+	! 2nd chunk - %d0 pre, %d16 low, %d32 high, %d48 dst
 	FALIGN_D16
 	ldda	[%l7]ASI_BLK_AIUS, %d16
 	stda	%d48, [%i0]ASI_BLK_P
@@ -3882,7 +3885,7 @@ copyin_seg0:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 1f
 	add	%i0, 64, %i0
-	! 3rd chunk -  %d0 high, %d16 pre, %d32 low, %d48 dst
+	! 3rd chunk - %d0 high, %d16 pre, %d32 low, %d48 dst
 	FALIGN_D32
 	ldda	[%l7]ASI_BLK_AIUS, %d32
 	stda	%d48, [%i0]ASI_BLK_P
@@ -3931,7 +3934,7 @@ copyin_seg1:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 0f
 	add	%i0, 64, %i0
-	! 2nd chunk -  %d0 pre, %d16 low, %d32 high, %d48 dst
+	! 2nd chunk - %d0 pre, %d16 low, %d32 high, %d48 dst
 	FALIGN_D18
 	ldda	[%l7]ASI_BLK_AIUS, %d16
 	stda	%d48, [%i0]ASI_BLK_P
@@ -3939,7 +3942,7 @@ copyin_seg1:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 1f
 	add	%i0, 64, %i0
-	! 3rd chunk -  %d0 high, %d16 pre, %d32 low, %d48 dst
+	! 3rd chunk - %d0 high, %d16 pre, %d32 low, %d48 dst
 	FALIGN_D34
 	ldda	[%l7]ASI_BLK_AIUS, %d32
 	stda	%d48, [%i0]ASI_BLK_P
@@ -3986,7 +3989,7 @@ copyin_seg2:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 0f
 	add	%i0, 64, %i0
-	! 2nd chunk -  %d0 pre, %d16 low, %d32 high, %d48 dst
+	! 2nd chunk - %d0 pre, %d16 low, %d32 high, %d48 dst
 	FALIGN_D20
 	ldda	[%l7]ASI_BLK_AIUS, %d16
 	stda	%d48, [%i0]ASI_BLK_P
@@ -3994,7 +3997,7 @@ copyin_seg2:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 1f
 	add	%i0, 64, %i0
-	! 3rd chunk -  %d0 high, %d16 pre, %d32 low, %d48 dst
+	! 3rd chunk - %d0 high, %d16 pre, %d32 low, %d48 dst
 	FALIGN_D36
 	ldda	[%l7]ASI_BLK_AIUS, %d32
 	stda	%d48, [%i0]ASI_BLK_P
@@ -4043,7 +4046,7 @@ copyin_seg3:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 0f
 	add	%i0, 64, %i0
-	! 2nd chunk -  %d0 pre, %d16 low, %d32 high, %d48 dst
+	! 2nd chunk - %d0 pre, %d16 low, %d32 high, %d48 dst
 	FALIGN_D22
 	ldda	[%l7]ASI_BLK_AIUS, %d16
 	stda	%d48, [%i0]ASI_BLK_P
@@ -4051,7 +4054,7 @@ copyin_seg3:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 1f
 	add	%i0, 64, %i0
-	! 3rd chunk -  %d0 high, %d16 pre, %d32 low, %d48 dst
+	! 3rd chunk - %d0 high, %d16 pre, %d32 low, %d48 dst
 	FALIGN_D38
 	ldda	[%l7]ASI_BLK_AIUS, %d32
 	stda	%d48, [%i0]ASI_BLK_P
@@ -4100,7 +4103,7 @@ copyin_seg4:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 0f
 	add	%i0, 64, %i0
-	! 2nd chunk -  %d0 pre, %d16 low, %d32 high, %d48 dst
+	! 2nd chunk - %d0 pre, %d16 low, %d32 high, %d48 dst
 	FALIGN_D24
 	ldda	[%l7]ASI_BLK_AIUS, %d16
 	stda	%d48, [%i0]ASI_BLK_P
@@ -4108,7 +4111,7 @@ copyin_seg4:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 1f
 	add	%i0, 64, %i0
-	! 3rd chunk -  %d0 high, %d16 pre, %d32 low, %d48 dst
+	! 3rd chunk - %d0 high, %d16 pre, %d32 low, %d48 dst
 	FALIGN_D40
 	ldda	[%l7]ASI_BLK_AIUS, %d32
 	stda	%d48, [%i0]ASI_BLK_P
@@ -4157,7 +4160,7 @@ copyin_seg5:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 0f
 	add	%i0, 64, %i0
-	! 2nd chunk -  %d0 pre, %d16 low, %d32 high, %d48 dst
+	! 2nd chunk - %d0 pre, %d16 low, %d32 high, %d48 dst
 	FALIGN_D26
 	ldda	[%l7]ASI_BLK_AIUS, %d16
 	stda	%d48, [%i0]ASI_BLK_P
@@ -4165,7 +4168,7 @@ copyin_seg5:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 1f
 	add	%i0, 64, %i0
-	! 3rd chunk -  %d0 high, %d16 pre, %d32 low, %d48 dst
+	! 3rd chunk - %d0 high, %d16 pre, %d32 low, %d48 dst
 	FALIGN_D42
 	ldda	[%l7]ASI_BLK_AIUS, %d32
 	stda	%d48, [%i0]ASI_BLK_P
@@ -4214,7 +4217,7 @@ copyin_seg6:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 0f
 	add	%i0, 64, %i0
-	! 2nd chunk -  %d0 pre, %d16 low, %d32 high, %d48 dst
+	! 2nd chunk - %d0 pre, %d16 low, %d32 high, %d48 dst
 	FALIGN_D28
 	ldda	[%l7]ASI_BLK_AIUS, %d16
 	stda	%d48, [%i0]ASI_BLK_P
@@ -4222,7 +4225,7 @@ copyin_seg6:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 1f
 	add	%i0, 64, %i0
-	! 3rd chunk -  %d0 high, %d16 pre, %d32 low, %d48 dst
+	! 3rd chunk - %d0 high, %d16 pre, %d32 low, %d48 dst
 	FALIGN_D44
 	ldda	[%l7]ASI_BLK_AIUS, %d32
 	stda	%d48, [%i0]ASI_BLK_P
@@ -4271,7 +4274,7 @@ copyin_seg7:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 0f
 	add	%i0, 64, %i0
-	! 2nd chunk -  %d0 pre, %d16 low, %d32 high, %d48 dst
+	! 2nd chunk - %d0 pre, %d16 low, %d32 high, %d48 dst
 	FALIGN_D30
 	ldda	[%l7]ASI_BLK_AIUS, %d16
 	stda	%d48, [%i0]ASI_BLK_P
@@ -4279,7 +4282,7 @@ copyin_seg7:
 	subcc	%i3, 64, %i3
 	bz,pn	%ncc, 1f
 	add	%i0, 64, %i0
-	! 3rd chunk -  %d0 high, %d16 pre, %d32 low, %d48 dst
+	! 3rd chunk - %d0 high, %d16 pre, %d32 low, %d48 dst
 	FALIGN_D46
 	ldda	[%l7]ASI_BLK_AIUS, %d32
 	stda	%d48, [%i0]ASI_BLK_P
@@ -4492,13 +4495,13 @@ copyin_blkdone:
 	inc	%i0
 	deccc	%i2
 	bgu	%ncc, 7b
-	  stb	  %i4, [%i0 - 1]
+	stb	%i4, [%i0 - 1]
 
 .copyin_exit:
 	membar	#StoreLoad|#StoreStore
 	btst	FPUSED_FLAG, SAVED_LOFAULT
 	bz	%icc, 1f
-	  nop
+	nop
 
 	ld	[%fp + STACK_BIAS - SAVED_GSR_OFFSET], %o2	! restore gsr
 	wr	%o2, 0, %gsr
@@ -4506,7 +4509,7 @@ copyin_blkdone:
 	ld	[%fp + STACK_BIAS - SAVED_FPRS_OFFSET], %o3
 	btst	FPRS_FEF, %o3
 	bz	%icc, 4f
-	  nop
+	nop
 
 	! restore fpregs from stack
 	membar	#Sync
@@ -4522,7 +4525,7 @@ copyin_blkdone:
 	membar	#Sync
 
 	ba,pt	%ncc, 1f
-	  wr	%o3, 0, %fprs		! restore fprs
+	wr	%o3, 0, %fprs		! restore fprs
 
 4:
 	FZERO				! zero all of the fpregs
@@ -4549,7 +4552,7 @@ copyin_blkdone:
 	ENTRY(xcopyin)
 	sethi	%hi(.xcopyin_err), REAL_LOFAULT
 	b	.do_copyin
-	  or	REAL_LOFAULT, %lo(.xcopyin_err), REAL_LOFAULT
+	or	REAL_LOFAULT, %lo(.xcopyin_err), REAL_LOFAULT
 .xcopyin_err:
 	ldn	[THREAD_REG + T_COPYOPS], %o4
 	brz	%o4, 2f
@@ -4581,7 +4584,7 @@ copyin_blkdone:
 	inccc	%o3
 	sub	%o0, 2, %o0		! get next byte
 	bcc,a,pt %ncc, 1b
-	  lduba	[%o0+%o3]ASI_AIUSL, %o4
+	lduba	[%o0+%o3]ASI_AIUSL, %o4
 
 2:	membar	#Sync				! sync error barrier
 	stn	%o5, [THREAD_REG + T_LOFAULT]	! restore old t_lofault
@@ -4604,10 +4607,10 @@ copyin_blkdone:
 	ENTRY(copyin_noerr)
 	sethi	%hi(.copyio_noerr), REAL_LOFAULT
 	b	.do_copyin
-	  or	REAL_LOFAULT, %lo(.copyio_noerr), REAL_LOFAULT
+	or	REAL_LOFAULT, %lo(.copyio_noerr), REAL_LOFAULT
 .copyio_noerr:
 	jmp	SAVED_LOFAULT
-	  nop
+	nop
 	SET_SIZE(copyin_noerr)
 
 /*
@@ -4618,7 +4621,7 @@ copyin_blkdone:
 	ENTRY(copyout_noerr)
 	sethi	%hi(.copyio_noerr), REAL_LOFAULT
 	b	.do_copyout
-	  or	REAL_LOFAULT, %lo(.copyio_noerr), REAL_LOFAULT
+	or	REAL_LOFAULT, %lo(.copyio_noerr), REAL_LOFAULT
 	SET_SIZE(copyout_noerr)
 
 	.align	4
@@ -4643,9 +4646,9 @@ copyin_blkdone:
 
 /*
  * hwblkclr - clears block-aligned, block-multiple-sized regions that are
- * longer than 256 bytes in length using spitfire's block stores.  If
+ * longer than 256 bytes in length using spitfire's block stores. If
  * the criteria for using this routine are not met then it calls bzero
- * and returns 1.  Otherwise 0 is returned indicating success.
+ * and returns 1. Otherwise 0 is returned indicating success.
  * Caller is responsible for ensuring use_hw_bzero is true and that
  * kpreempt_disable() has been called.
  */
@@ -4662,29 +4665,29 @@ copyin_blkdone:
 	! Must be block-aligned
 	andcc	%i0, (64-1), %g0
 	bnz,pn	%ncc, 1f
-	  nop
+	nop
 
 	! ... and must be 256 bytes or more
 	cmp	%i1, 256
 	blu,pn	%ncc, 1f
-	  nop
+	nop
 
 	! ... and length must be a multiple of 64
 	andcc	%i1, (64-1), %g0
 	bz,pn	%ncc, 2f
-	  nop
+	nop
 
 1:	! punt, call bzero but notify the caller that bzero was used
 	mov	%i0, %o0
 	call	bzero
-	  mov	%i1, %o1
+	mov	%i1, %o1
 	ret
 	restore	%g0, 1, %o0	! return (1) - did not use block operations
 
 2:	rd	%fprs, %l0		! check for unused fp
 	btst	FPRS_FEF, %l0
 	bz	1f
-	  nop
+	nop
 
 	! save in-use fpregs on stack
 	membar	#Sync
@@ -4708,10 +4711,10 @@ copyin_blkdone:
 
 	mov	256, %i3
 	ba	.pz_doblock
-	  nop
+	nop
 
 .pz_blkstart:
-      ! stda	%d0, [%i0+192]%asi  ! in dly slot of branch that got us here
+	! stda	%d0, [%i0+192]%asi	! in dly slot of branch that got us here
 	stda	%d0, [%i0+128]%asi
 	stda	%d0, [%i0+64]%asi
 	stda	%d0, [%i0]%asi
@@ -4721,7 +4724,7 @@ copyin_blkdone:
 .pz_doblock:
 	cmp	%i1, 256
 	bgeu,a	%ncc, .pz_blkstart
-	  stda	%d0, [%i0+192]%asi
+	stda	%d0, [%i0+192]%asi
 
 	cmp	%i1, 64
 	blu	%ncc, .pz_finish
@@ -4731,13 +4734,13 @@ copyin_blkdone:
 	set	.pz_zinst, %i4
 	sub	%i4, %i2, %i4
 	jmp	%i4
-	  nop
+	nop
 
 .pz_finish:
 	membar	#Sync
 	btst	FPRS_FEF, %l0
 	bz,a	.pz_finished
-	  wr	%l0, 0, %fprs		! restore fprs
+	wr	%l0, 0, %fprs		! restore fprs
 
 	! restore fpregs from stack
 	ldda	[%l1]ASI_BLK_P, %d0
@@ -4754,26 +4757,26 @@ copyin_blkdone:
 	 * using physical addresses.
 	 */
 	ENTRY_NP(hw_pa_bcopy32)
-	rdpr    %pstate, %g1
-	andn    %g1, PSTATE_IE, %g2
-	wrpr    %g0, %g2, %pstate
+	rdpr	%pstate, %g1
+	andn	%g1, PSTATE_IE, %g2
+	wrpr	%g0, %g2, %pstate
 
-	ldxa    [%o0]ASI_MEM, %o2
-	add     %o0, 8, %o0
-	ldxa    [%o0]ASI_MEM, %o3
-	add     %o0, 8, %o0
-	ldxa    [%o0]ASI_MEM, %o4
-	add     %o0, 8, %o0
-	ldxa    [%o0]ASI_MEM, %o5
-	stxa    %o2, [%o1]ASI_MEM
-	add     %o1, 8, %o1
-	stxa    %o3, [%o1]ASI_MEM
-	add     %o1, 8, %o1
-	stxa    %o4, [%o1]ASI_MEM
-	add     %o1, 8, %o1
-	stxa    %o5, [%o1]ASI_MEM
+	ldxa	[%o0]ASI_MEM, %o2
+	add	%o0, 8, %o0
+	ldxa	[%o0]ASI_MEM, %o3
+	add	%o0, 8, %o0
+	ldxa	[%o0]ASI_MEM, %o4
+	add	%o0, 8, %o0
+	ldxa	[%o0]ASI_MEM, %o5
+	stxa	%o2, [%o1]ASI_MEM
+	add	%o1, 8, %o1
+	stxa	%o3, [%o1]ASI_MEM
+	add	%o1, 8, %o1
+	stxa	%o4, [%o1]ASI_MEM
+	add	%o1, 8, %o1
+	stxa	%o5, [%o1]ASI_MEM
 
 	membar	#Sync
 	retl
-	  wrpr    %g0, %g1, %pstate
+	wrpr	%g0, %g1, %pstate
 	SET_SIZE(hw_pa_bcopy32)

@@ -35,6 +35,10 @@
 #include <sys/clock.h>
 #include <vm/hat_sfmmu.h>
 
+	/* GNU assembler */
+	.register	%g2, #scratch
+	.register	%g3, #scratch
+
 	.weak	cpu_feature_init
 	.type	cpu_feature_init, #function
 
@@ -46,12 +50,12 @@
  *
  * This is the kernel entry point for other cpus except the first one.
  * When the prom jumps to this location we are still executing with the
- * prom's trap table.  It expects the cpuid as its first parameter.
+ * prom's trap table. It expects the cpuid as its first parameter.
  */
 
 	! allocate a temporary stack to run on while we figure who and
 	! what we are.
-	.seg	".data"
+	.section	".data"
 	.align	8
 etmpstk:
 	.skip	2048
@@ -62,8 +66,8 @@ tmpstk:
 	!
 	! Initialize CPU state registers
 	!
-	! The boot cpu and other cpus are different.  The boot cpu has gone
-	! through boot, and its state might be affected as a result.  The
+	! The boot cpu and other cpus are different. The boot cpu has gone
+	! through boot, and its state might be affected as a result. The
 	! other cpus' states come directly from the prom.
 	!
 	wrpr	%g0, PSTATE_KERN, %pstate
@@ -85,9 +89,9 @@ tmpstk:
 	sub	%g0, 1, THREAD_REG	! catch any curthread acceses
 
 	! On OPL platforms, context page size TLB programming must be enabled in
-	! ASI_MEMCNTL.  To avoid Olympus-C and Jupiter sTLB errata (strands with
+	! ASI_MEMCNTL. To avoid Olympus-C and Jupiter sTLB errata (strands with
 	! different TLB page size settings), this must be done here before any
-	! reference to non-nucleus memory.  An early hook is added to perform
+	! reference to non-nucleus memory. An early hook is added to perform
 	! cpu specific initialization.
 	!
 	sethi	%hi(cpu_early_feature_init), %o0
@@ -131,7 +135,7 @@ tmpstk:
 	!
 	! Resume the thread allocated for the CPU.
 	!
- 	ldn	[THREAD_REG + T_PC], %i7
+	ldn	[THREAD_REG + T_PC], %i7
 	ldn	[THREAD_REG + T_SP], %fp
 	ret				! "return" into the thread
 	restore				! WILL cause underflow

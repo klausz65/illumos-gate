@@ -41,16 +41,16 @@
 #include <sys/machtrap.h>
 #include <sys/machsig.h>
 
-	.section	".text",#alloc,#execinstr
-	.file	"mont_mulf.s"
+	.section	".text", #alloc, #execinstr
+	.file	"mont_mulf.S"
 
-	.section	".bss",#alloc,#write
+	.section	".bss", #alloc, #write
 Bbss.bss:
 
-	.section	".data",#alloc,#write
+	.section	".data", #alloc, #write
 Ddata.data:
 
-	.section	".rodata",#alloc
+	.section	".rodata", #alloc
 !
 ! CONSTANT POOL
 !
@@ -108,8 +108,8 @@ TwoToMinus32:
 	.size	TwoToMinus32,8
 
 	.section	".text",#alloc,#execinstr
-/* 000000	   0 */		.register	%g3,#scratch
-/* 000000	     */		.register	%g2,#scratch
+/* 000000	   0 */		.register	%g3, #scratch
+/* 000000	     */		.register	%g2, #scratch
 /* 000000	   0 */		.align	32
 ! FILE mont_mulf.c
 
@@ -225,7 +225,7 @@ TwoToMinus32:
 /* 0x0094	   0 */		.type	cleanup,2
 /* 0x0094	   0 */		.size	cleanup,(.-cleanup)
 
-	.section	".text",#alloc,#execinstr
+	.section	".text", #alloc, #execinstr
 /* 000000	   0 */		.align	8
 /* 000000	     */		.skip	24
 /* 0x0018	     */		.align	32
@@ -287,7 +287,7 @@ TwoToMinus32:
 /* 0x0048	   0 */		.type	double2uint64_t,2
 /* 0x0048	   0 */		.size	double2uint64_t,(.-double2uint64_t)
 
-	.section	".text",#alloc,#execinstr
+	.section	".text", #alloc, #execinstr
 /* 000000	   0 */		.align	8
 /* 000000	     */		.skip	24
 /* 0x0018	     */		.align	32
@@ -490,7 +490,7 @@ TwoToMinus32:
 /* 0x01cc	   0 */		.type	conv_d16_to_i32,2
 /* 0x01cc	   0 */		.size	conv_d16_to_i32,(.-conv_d16_to_i32)
 
-	.section	".text",#alloc,#execinstr
+	.section	".text", #alloc, #execinstr
 /* 000000	   0 */		.align	8
 !
 ! CONSTANT POOL
@@ -625,7 +625,7 @@ TwoToMinus32:
 /* 0x016c	   0 */		.type	conv_i32_to_d32,2
 /* 0x016c	   0 */		.size	conv_i32_to_d32,(.-conv_i32_to_d32)
 
-	.section	".text",#alloc,#execinstr
+	.section	".text", #alloc, #execinstr
 /* 000000	   0 */		.align	8
 !
 ! CONSTANT POOL
@@ -796,7 +796,7 @@ TwoToMinus32:
 /* 0x01e0	   0 */		.type	conv_i32_to_d16,2
 /* 0x01e0	   0 */		.size	conv_i32_to_d16,(.-conv_i32_to_d16)
 
-	.section	".text",#alloc,#execinstr
+	.section	".text", #alloc, #execinstr
 /* 000000	   0 */		.align	8
 !
 ! CONSTANT POOL
@@ -1128,7 +1128,7 @@ TwoToMinus32:
 /* 0x03b0	   0 */		.type	conv_i32_to_d32_and_d16,2
 /* 0x03b0	   0 */		.size	conv_i32_to_d32_and_d16,(.-conv_i32_to_d32_and_d16)
 
-	.section	".text",#alloc,#execinstr
+	.section	".text", #alloc, #execinstr
 /* 000000	   0 */		.align	32
 
 !  229		      !	}
@@ -1330,7 +1330,7 @@ TwoToMinus32:
 /* 0x0228	   0 */		.type	adjust_montf_result,2
 /* 0x0228	   0 */		.size	adjust_montf_result,(.-adjust_montf_result)
 
-	.section	".text",#alloc,#execinstr
+	.section	".text", #alloc, #execinstr
 /* 000000	   0 */		.align	32
 
 !  253		      !		}
@@ -3087,21 +3087,21 @@ TwoToMinus32:
 	bnz,a,pt	%icc, .fregs_save	! yes, go to save
 	nop
 	wr	%g0, FPRS_FEF, %fprs		! else, set the bit
-        stx     %fsr, [%o0 + FPU_FSR]	! store %fsr
+	stx	%fsr, [%o0 + FPU_FSR]	! store %fsr
 	retl
 	nop
 .fregs_save:
 	BSTORE_FPREGS(%o0, %o4)
-        stx     %fsr, [%o0 + FPU_FSR]	! store %fsr
+	stx	%fsr, [%o0 + FPU_FSR]	! store %fsr
 	retl
 	nop
 	SET_SIZE(big_savefp)
 
 
 	ENTRY(big_restorefp)
-	ldx     [%o0 + FPU_FSR], %fsr	! restore %fsr
+	ldx	[%o0 + FPU_FSR], %fsr	! restore %fsr
 	ld	[%o0 + FPU_FPRS], %o1
-	andcc   %o1, FPRS_FEF, %g0	! is FPRS_FEF set in saved %fprs?
+	andcc	%o1, FPRS_FEF, %g0	! is FPRS_FEF set in saved %fprs?
 	bnz,pt	%icc, .fregs_restore	! yes, go to restore
 	nop
 	FZERO				! zero out to avoid leaks
@@ -3110,7 +3110,7 @@ TwoToMinus32:
 	nop
 .fregs_restore:
 	BLOAD_FPREGS(%o0, %o2)
-	wr      %o1, 0, %fprs
+	wr	%o1, 0, %fprs
 	retl
 	nop
 	SET_SIZE(big_restorefp)
