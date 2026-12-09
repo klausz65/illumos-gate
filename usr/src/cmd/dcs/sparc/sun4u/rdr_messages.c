@@ -135,7 +135,7 @@ static const int RDR_ALIGN_64_BIT = 8;   /* 8 bytes */
  * Interfaces for dynamic use of libdscp.
  */
 
-#define	LIBDSCP_PATH	"/usr/platform/%s/lib/libdscp.so.1"
+#define	LIBDSCP_PATH	"/usr/platform/%s/lib/sparcv9/libdscp.so.1"
 
 #define	LIBDSCP_BIND	"dscpBind"
 #define	LIBDSCP_SECURE	"dscpSecure"
