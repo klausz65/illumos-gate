@@ -1151,8 +1151,8 @@ static void BnxeIntrBlockDisable(um_device_t *   pUM,
 
 int BnxeIntrEnable(um_device_t * pUM)
 {
-    BnxeMemDma * pDma;
-    int rc, i, j;
+    BnxeMemDma * pDma __unused;
+    int rc __unused, i, j __unused;
 
     atomic_swap_64((volatile uint64_t *)&pUM->intrFired, 0);
 
@@ -1211,7 +1211,7 @@ drv_usecwait(1000000); /* :-( */
 
 void BnxeIntrDisable(um_device_t * pUM)
 {
-    int rc, i;
+    int rc __unused, i;
 
     /* stop the device from generating any interrupts */
     lm_disable_int(&pUM->lm_dev);
@@ -1256,7 +1256,7 @@ boolean_t BnxeIntrInit(um_device_t * pUM)
     int intrTypes = 0;
     int intrTotalAlloc = 0;
     int numMSIX, numMSI, numFIX;
-    int rc, i;
+    int rc, i __unused;
 
     pDev = pUM->pDev;
 
@@ -1442,7 +1442,7 @@ BnxeIntrInit_alloc_fail:
 
 void BnxeIntrFini(um_device_t * pUM)
 {
-    int i;
+    int i __unused;
 
     BnxeIntrBlockDisable(pUM, &pUM->defIntr);
     BnxeIntrBlockRemoveHandler(pUM, &pUM->defIntr);

@@ -157,7 +157,6 @@ static int vgen_send_tx_dring_reg(vgen_ldc_t *ldcp);
 static void vgen_init_dring_reg_msg(vgen_ldc_t *ldcp, vio_dring_reg_msg_t *msg,
 	uint8_t option);
 static int vgen_send_rdx_info(vgen_ldc_t *ldcp);
-static int vgen_send_dringdata(vgen_ldc_t *ldcp, uint32_t start, int32_t end);
 static int vgen_send_mcast_info(vgen_ldc_t *ldcp);
 static int vgen_handle_version_negotiate(vgen_ldc_t *ldcp,
 	vio_msg_tag_t *tagp);
@@ -265,11 +264,11 @@ extern int vgen_check_datamsg_seq(vgen_ldc_t *ldcp, vio_msg_tag_t *tagp);
 /*
  * Property names
  */
-static char macaddr_propname[] = "mac-address";
+static char macaddr_propname[] __unused = "mac-address";
 static char rmacaddr_propname[] = "remote-mac-address";
 static char channel_propname[] = "channel-endpoint";
-static char reg_propname[] = "reg";
-static char port_propname[] = "port";
+static char reg_propname[] __unused = "reg";
+static char port_propname[] __unused = "port";
 static char swport_propname[] = "switch-port";
 static char id_propname[] = "id";
 static char vdev_propname[] = "virtual-device";
@@ -5667,7 +5666,7 @@ vgen_tx_watchdog(void *arg)
 		return;
 	}
 
-restart_timer:
+restart_timer: __attribute__((unused));
 	/* Restart the timer */
 	mutex_enter(&ldcp->cblock);
 	if (ldcp->wd_tid == 0) {

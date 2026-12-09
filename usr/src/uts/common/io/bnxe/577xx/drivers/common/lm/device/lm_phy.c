@@ -1249,7 +1249,7 @@ lm_init_phy( lm_device_t       *pdev,
 {
     u8_t                   i                    = 0;
     u8_t                   sw_config            = 0;
-    u8_t                   elink_status         = ELINK_STATUS_OK;
+    u8_t                   elink_status __unused         = ELINK_STATUS_OK;
     lm_medium_t            speed                = 0;
     lm_medium_t            type                 = GET_MEDIUM_TYPE(req_medium);
     struct elink_params    *link                = &pdev->params.link;
@@ -1943,7 +1943,7 @@ lm_status_t
 lm_update_external_phy_fw_done( lm_device_t *pdev )
 {
     lm_status_t lm_status    = LM_STATUS_SUCCESS;
-    u8_t        ext_phy_addr = 0;
+    u8_t        ext_phy_addr __unused = 0;
     u8_t        b_exit       = FALSE;
 
     MM_ACQUIRE_PHY_LOCK(pdev);

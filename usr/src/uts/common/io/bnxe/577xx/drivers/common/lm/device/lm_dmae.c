@@ -1197,7 +1197,7 @@ lm_dmae_context_info_t* lm_dmae_get(struct _lm_device_t* pdev, IN const lm_dmae_
     return &pdev->dmae_info.ctx_arr[type];
 }
 
-static const u32_t MAX_GRC_OFFSET = 0x00400000; //GRC space is 4MB for 57710-578xx
+static const u32_t MAX_GRC_OFFSET __unused = 0x00400000; //GRC space is 4MB for 57710-578xx
 
 lm_status_t lm_dmae_reg_wr(struct _lm_device_t* pdev, lm_dmae_context_t* context, void* source_vaddr, u32_t dest_offset, u16_t length, u8_t replicate_source, u8_t le32_swap)
 {

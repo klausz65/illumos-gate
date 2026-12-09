@@ -71,7 +71,7 @@ typedef struct dstate {
 
 static void *dstates;
 
-static int gen_debug = 0;
+static int gen_debug __unused = 0;
 
 #ifdef DEBUG
 #define	gen_debug gen_debug_on

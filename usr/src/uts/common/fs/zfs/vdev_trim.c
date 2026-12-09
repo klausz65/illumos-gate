@@ -539,7 +539,7 @@ vdev_trim_ranges(trim_args_t *ta)
 	zfs_btree_index_t idx;
 	uint64_t extent_bytes_max = ta->trim_extent_bytes_max;
 	uint64_t extent_bytes_min = ta->trim_extent_bytes_min;
-	spa_t *spa = vd->vdev_spa;
+	spa_t *spa __unused = vd->vdev_spa;
 	int error = 0;
 
 	ta->trim_start_time = gethrtime();

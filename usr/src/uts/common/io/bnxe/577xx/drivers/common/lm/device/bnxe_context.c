@@ -346,7 +346,7 @@ lm_status_t lm_alloc_context_pool(struct _lm_device_t *pdev){
 /* context pool release function */
 void lm_release_context_pool(struct _lm_device_t *pdev){
 
-    lm_context_info_t* context = NULL;
+    lm_context_info_t* context __unused = NULL;
     u32_t i, j;
 
     /* must only be called if initialized */

@@ -113,7 +113,6 @@ static void rnd_dr_callback_post_add(void *, pgcnt_t);
 static int rnd_dr_callback_pre_del(void *, pgcnt_t);
 static void rnd_dr_callback_post_del(void *, pgcnt_t, int);
 static void rnd_handler(void *arg);
-static void swrand_init();
 static void swrand_schedule_timeout(void);
 static int swrand_get_entropy(uint8_t *ptr, size_t len, boolean_t);
 static void swrand_add_entropy(uint8_t *ptr, size_t len, uint16_t entropy_est);

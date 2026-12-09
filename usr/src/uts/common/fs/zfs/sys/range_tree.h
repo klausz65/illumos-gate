@@ -269,7 +269,11 @@ rs_set_end(range_seg_t *rs, range_tree_t *rt, uint64_t end)
 	rs_set_end_raw(rs, rt, (end - rt->rt_start) >> rt->rt_shift);
 }
 
+#ifdef DEBUG
+static __unused void
+#else
 static inline void
+#endif
 rs_set_fill(range_seg_t *rs, range_tree_t *rt, uint64_t fill)
 {
 	ASSERT(IS_P2ALIGNED(fill, 1ULL << rt->rt_shift));

@@ -56,8 +56,8 @@ extern "C" {
 	(ddi_driver_major(self) == ddi_driver_major(ddi_get_parent(self)))
 
 
-static int pshot_debug = 0;
-static int pshot_event_test_enable = 0;
+static int pshot_debug __unused = 0;
+static int pshot_event_test_enable __unused = 0;
 
 #ifdef DEBUG
 #define	pshot_debug pshot_debug_on

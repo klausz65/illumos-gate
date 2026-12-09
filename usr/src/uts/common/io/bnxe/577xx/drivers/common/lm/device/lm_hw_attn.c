@@ -575,8 +575,8 @@ static void lm_latch_attn_everest_processing(lm_device_t *pdev, u32_t sig_word_a
 #define GRC_TIMEOUT_MASK_FUNCTION(_val) ( (_val>>20) & ((1<<3)-1))  // 0x00700000
 #define GRC_TIMEOUT_MASK_MASTER(_val)   ( (_val>>24) & ((1<<4)-1))  // 0x0f000000
 
-        u32_t       addr                            = 0;
-        u32_t       func                            = 0;
+        u32_t       addr __unused                            = 0;
+        u32_t       func __unused                            = 0;
         u32_t       master                          = 0;
         u32_t       grc_timeout_cnt                 = 0;
         u8_t        b_assert                        = TRUE;
@@ -1007,7 +1007,7 @@ void lm_handle_assertion_processing(lm_device_t *pdev, u16_t assertion_proc_flgs
 
 static u32_t lm_cfc_attn_everest_processing(lm_device_t *pdev)
 {
-    u32_t val, valc;
+    u32_t val, valc __unused;
     val = REG_RD(pdev,CFC_REG_CFC_INT_STS);
 
     // TODO add defines here
@@ -1511,12 +1511,12 @@ static void lm_update_svid(lm_device_t *pdev)
 }
 
 #ifndef EDIAG
-static void lm_ufp_update_priority(lm_device_t *pdev)
+static __unused void lm_ufp_update_priority(lm_device_t *pdev)
 {
-    lm_hardware_mf_info_t          *mf_info        = &pdev->hw_info.mf_info;
-    u32_t                          new_priority    = 0;
-    u32_t                          mcp_resp        = 0;
-    lm_status_t                    lm_status       = LM_STATUS_SUCCESS;
+    lm_hardware_mf_info_t          *mf_info __unused        = &pdev->hw_info.mf_info;
+    u32_t                          new_priority __unused    = 0;
+    u32_t                          mcp_resp __unused        = 0;
+    lm_status_t                    lm_status __unused       = LM_STATUS_SUCCESS;
     struct function_update_data    *data           = LM_SLOWPATH(pdev, ufp_function_update_data);
     const lm_address_t             data_phys       = LM_SLOWPATH_PHYS(pdev, ufp_function_update_data);
 
@@ -1678,7 +1678,7 @@ static void lm_generic_event(lm_device_t *pdev)
 static void lm_gen_attn_everest_processing(lm_device_t *pdev, u32_t sig_word_aft_inv)
 {
     u32_t offset = 0; // for debugging convenient
-    u32_t val    = 0;
+    u32_t val __unused    = 0;
 
     //pass over all attention generals which are wired to a dynamic group of the lower 8 bits
     offset = GENERAL_ATTEN_OFFSET(TSTORM_FATAL_ASSERT_ATTENTION_BIT) ;
@@ -1788,7 +1788,7 @@ void lm_get_attn_info(lm_device_t *pdev, u16_t *attn_bits, u16_t *attn_ack)
 
 static u32_t lm_dq_attn_everest_processing(lm_device_t *pdev)
 {
-    u32_t val,valc;
+    u32_t val,valc __unused;
     val=REG_RD(pdev,DORQ_REG_DORQ_INT_STS);
     // TODO add defines here
     DbgMessage(pdev, FATAL, "DB hw attention 0x%x\n",val);
@@ -1822,7 +1822,7 @@ void lm_handle_deassertion_processing(lm_device_t *pdev, u16_t deassertion_proc_
     u32_t  attn_sig_af_inv_arr[MAX_ATTN_REGS] = {0};
     u32_t  group_mask_arr[MAX_ATTN_REGS]      = {0};
     u32_t  mask_arr_val[MAX_ATTN_REGS]        = {0};
-    u32_t  dq_int_sts, cfc_int_sts;
+    u32_t  dq_int_sts __unused, cfc_int_sts __unused;
 
     DbgBreakIf(!pdev);
     DbgMessage(pdev, INFORM, "lm_handle_deassertion_processing: deassertion_proc_flgs:%d\n", deassertion_proc_flgs);

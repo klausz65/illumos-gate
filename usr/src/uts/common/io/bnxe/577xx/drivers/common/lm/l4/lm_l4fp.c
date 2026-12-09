@@ -76,7 +76,7 @@ u32_t lm_tcp_complete_nbytes(
 {
     lm_tcp_buffer_t * tcp_buf                = lm_tcp_next_entry_dpc_active_list(con); /* tcp_buf is the next buffer after tail... */
     u32_t             actual_completed_bytes = completed_bytes;
-    u8_t              dbg_no_more_bufs       = FALSE;
+    u8_t              dbg_no_more_bufs __unused       = FALSE;
 
     UNREFERENCED_PARAMETER_(tcp);
 

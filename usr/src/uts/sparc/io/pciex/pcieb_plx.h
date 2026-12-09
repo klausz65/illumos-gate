@@ -53,7 +53,7 @@ extern "C" {
 
 #define	IS_PLX_VENDORID(x)		(x == PXB_VENDOR_PLX)
 
-static int pxb_tlp_count = 64;
+static int pxb_tlp_count __unused = 64;
 
 #ifdef	__cplusplus
 }

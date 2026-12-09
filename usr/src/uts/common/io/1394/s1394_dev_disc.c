@@ -459,8 +459,8 @@ s1394_alloc_cfgrom(s1394_hal_t *hal, s1394_node_t *node, s1394_status_t *status)
 	 * if node matched, either cfgrom has to be NULL or link should be
 	 * off in the last matched node or config rom generations changed.
 	 */
-	ASSERT(NODE_MATCHED(node) == B_FALSE || (NODE_MATCHED(node) == B_TRUE &&
-	    (node->cfgrom == NULL || LINK_ACTIVE(node->old_node) == B_FALSE) ||
+	ASSERT(NODE_MATCHED(node) == B_FALSE || ((NODE_MATCHED(node) == B_TRUE &&
+	    (node->cfgrom == NULL || LINK_ACTIVE(node->old_node) == B_FALSE)) ||
 	    CFGROM_GEN_CHANGED(node) == B_TRUE));
 
 	s1394_unlock_tree(hal);

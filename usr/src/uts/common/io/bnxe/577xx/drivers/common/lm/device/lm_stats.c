@@ -472,7 +472,7 @@ static lm_status_t lm_stats_fw_post_request(lm_device_t *pdev)
 // main stats function called from timer
 void lm_stats_on_timer( struct _lm_device_t * pdev )
 {
-    lm_status_t                         lm_status   = LM_STATUS_SUCCESS ;
+    lm_status_t                         lm_status __unused   = LM_STATUS_SUCCESS ;
     u32_t                               val         = 0 ;
 
     if CHK_NULL( pdev )
@@ -583,7 +583,7 @@ void lm_stats_on_timer( struct _lm_device_t * pdev )
 
 u8_t is_pending_stats_completion(struct _lm_device_t * pdev)
 {
-    volatile struct hc_sp_status_block * sp_sb=NULL;
+    volatile struct hc_sp_status_block * sp_sb __unused=NULL;
     u32_t val=0;
 
     /* read interrupt mask from IGU - check that default-status-block bit is off... */
@@ -692,7 +692,7 @@ lm_status_t lm_stats_clear_emac_stats( lm_device_t *pdev )
                              EMAC_REG_EMAC_RX_STAT_AC_28,
                              EMAC_REG_EMAC_TX_STAT_AC } ;
     u32_t emac_base      = 0 ;
-    u32_t dummy          = 0 ;
+    u32_t dummy __unused          = 0 ;
 
     ASSERT_STATIC( ARRSIZE(reg_start) == ARRSIZE(count_limit) );
 

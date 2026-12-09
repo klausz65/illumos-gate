@@ -5711,8 +5711,10 @@ fp_ns_reg(fc_local_port_t *port, fc_remote_port_t *pd, uint16_t cmd_code,
 
 	case NS_DA_ID: {
 		ns_remall_t rall;
+#if defined(_BIT_FIELDS_LTOH)
 		char tmp[4] = {0};
 		char *ptr;
+#endif
 
 		cmd = fp_alloc_pkt(port, sizeof (fc_ct_header_t) +
 		    sizeof (ns_remall_t), sizeof (fc_reg_resp_t), sleep, NULL);
@@ -5724,12 +5726,12 @@ fp_ns_reg(fc_local_port_t *port, fc_remote_port_t *pd, uint16_t cmd_code,
 		fp_ct_init(port, cmd, NULL, cmd_code, NULL, 0, 0, job);
 		pkt = &cmd->cmd_pkt;
 
+#if defined(_BIT_FIELDS_LTOH)
 		ptr = (char *)(&s_id);
 		tmp[3] = *ptr++;
 		tmp[2] = *ptr++;
 		tmp[1] = *ptr++;
 		tmp[0] = *ptr;
-#if defined(_BIT_FIELDS_LTOH)
 		bcopy((caddr_t)tmp, (caddr_t)(&rall.rem_port_id), 4);
 #else
 		rall.rem_port_id = s_id;

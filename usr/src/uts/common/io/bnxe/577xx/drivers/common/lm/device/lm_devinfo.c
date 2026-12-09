@@ -602,7 +602,7 @@ lm_status_t lm_get_bars_info(lm_device_t *pdev)
 #endif
     if (lm_is_function_after_flr(pdev))
     {
-        u32_t m_e,tr_e,tw_e;
+        u32_t m_e __unused,tr_e __unused,tw_e;
         u32_t i_cycles;
         REG_WR(pdev, PGLUE_B_REG_INTERNAL_PFID_ENABLE_TARGET_READ, 1);
         for (i_cycles = 0; i_cycles < 1000; i_cycles++)
@@ -1347,7 +1347,7 @@ static lm_status_t lm_check_valid_mf_cfg(lm_device_t *pdev)
 {
     lm_hardware_mf_info_t *mf_info    = &pdev->hw_info.mf_info;
     lm_status_t           lm_status   = LM_STATUS_SUCCESS;
-    const u8_t            func_id     = FUNC_ID(pdev);
+    const u8_t            func_id __unused     = FUNC_ID(pdev);
     u8_t                  i           = 0;
     u8_t                  j           = 0;
     u32_t                 mf_cfg1     = 0;

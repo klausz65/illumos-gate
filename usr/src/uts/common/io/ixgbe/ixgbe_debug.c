@@ -57,7 +57,7 @@ ixgbe_dump_interrupt(void *adapter, char *tag)
 
 	/* ivar: interrupt vector allocation registers */
 	for (i = 0; i < IXGBE_IVAR_REG_NUM; i++) {
-		if (ivar = IXGBE_READ_REG(hw, IXGBE_IVAR(i))) {
+		if ((ivar = IXGBE_READ_REG(hw, IXGBE_IVAR(i)))) {
 			ixgbe_log(ixgbe, "ivar[%d]: 0x%x\n", i, ivar);
 		}
 	}
@@ -108,7 +108,7 @@ ixgbe_dump_interrupt(void *adapter, char *tag)
 	/* check ral/rah */
 	ixgbe_log(ixgbe, "-- ral/rah --\n");
 	for (i = 0; i < 16; i++) {
-		if (reg = IXGBE_READ_REG(hw, IXGBE_RAL(i))) {
+		if ((reg = IXGBE_READ_REG(hw, IXGBE_RAL(i)))) {
 			ixgbe_log(ixgbe, "ral(%d): 0x%x  rah(%d): 0x%x\n",
 			    i, reg, i, IXGBE_READ_REG(hw, IXGBE_RAH(i)));
 		}
@@ -117,7 +117,7 @@ ixgbe_dump_interrupt(void *adapter, char *tag)
 	/* check mta */
 	ixgbe_log(ixgbe, "-- mta --\n");
 	for (i = 0; i < 128; i++) {
-		if (reg = IXGBE_READ_REG(hw, IXGBE_MTA(i))) {
+		if ((reg = IXGBE_READ_REG(hw, IXGBE_MTA(i)))) {
 			ixgbe_log(ixgbe, "mta(%d): 0x%x\n", i, reg);
 		}
 	}
@@ -127,7 +127,7 @@ ixgbe_dump_interrupt(void *adapter, char *tag)
 	uint32_t off = IXGBE_VFTA(0);
 	ixgbe_log(ixgbe, "-- vfta --\n");
 	for (i = 0; i < 640; i++) {
-		if (reg = IXGBE_READ_REG(hw, off)) {
+		if ((reg = IXGBE_READ_REG(hw, off))) {
 			ixgbe_log(ixgbe, "vfta(0x%x): 0x%x\n", off, reg);
 		}
 		off += 4;
@@ -137,7 +137,7 @@ ixgbe_dump_interrupt(void *adapter, char *tag)
 	/* check mdef */
 	ixgbe_log(ixgbe, "-- mdef --\n");
 	for (i = 0; i < 8; i++) {
-		if (reg = IXGBE_READ_REG(hw, IXGBE_MDEF(i))) {
+		if ((reg = IXGBE_READ_REG(hw, IXGBE_MDEF(i)))) {
 			ixgbe_log(ixgbe, "mdef(%d): 0x%x\n", i, reg);
 		}
 	}

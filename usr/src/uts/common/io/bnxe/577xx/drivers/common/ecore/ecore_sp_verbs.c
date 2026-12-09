@@ -30,14 +30,14 @@
 #define ECORE_MSG(pdev, m, ...) \
 	DbgMessage(pdev, WARNi, m, ##__VA_ARGS__)
 #else
-#define ECORE_MSG
+#define ECORE_MSG(...) ((void)0)
 #endif
 
 /************************ Error prints ****************************************/
 #if !defined(UEFI) && defined(DBG)
 #define ECORE_ERR(str, ...) DbgMessage(pdev, FATAL, str, ##__VA_ARGS__)
 #else
-#define ECORE_ERR
+#define ECORE_ERR(...) ((void)0)
 #endif
 
 
@@ -1074,7 +1074,7 @@ static BOOL ecore_check_move_always_err(
 
 static INLINE u8 ecore_vlan_mac_get_rx_tx_flag(struct ecore_vlan_mac_obj *o)
 {
-	struct ecore_raw_obj *raw = &o->raw;
+	struct ecore_raw_obj *raw __unused = &o->raw;
 	u8 rx_tx_flag = 0;
 
 	if ((raw->obj_type == ECORE_OBJ_TYPE_TX) ||
@@ -1312,7 +1312,7 @@ static INLINE void ecore_vlan_mac_set_rdata_e1x(struct _lm_device_t *pdev,
 	u8 *mac, u16 vlan_id, int opcode, struct mac_configuration_cmd *config)
 {
 	struct mac_configuration_entry *cfg_entry = &config->config_table[0];
-	struct ecore_raw_obj *raw = &o->raw;
+	struct ecore_raw_obj *raw __unused = &o->raw;
 
 	ecore_vlan_mac_set_rdata_hdr_e1x(pdev, o, type, cam_offset,
 					 &config->hdr);

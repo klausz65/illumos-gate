@@ -33,7 +33,7 @@
 #include <sys/ib/clients/of/rdma/rdma_cm.h>
 #include <sys/ib/clients/of/sol_ofs/sol_kverb_impl.h>
 
-static void *statep;
+static void *statep __unused;
 char *sol_kverbs_dbg_str = "sol_kverbs";
 
 static llist_head_t client_list = LLIST_HEAD_INIT(client_list);

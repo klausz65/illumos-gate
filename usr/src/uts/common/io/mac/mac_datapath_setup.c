@@ -1118,7 +1118,8 @@ mac_flow_cpu_init(flow_entry_t *flent, cpupart_t *cpupart)
 {
 	mac_soft_ring_set_t *rx_srs;
 	processorid_t cpuid;
-	int i, j, k, srs_cnt, maxcpus, soft_ring_cnt = 0;
+	int i, j, srs_cnt, maxcpus, soft_ring_cnt = 0;
+	int k __unused;
 	mac_cpus_t *srs_cpu;
 	mac_resource_props_t *emrp = &flent->fe_effective_props;
 

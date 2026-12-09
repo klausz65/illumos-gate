@@ -2478,7 +2478,7 @@ fas_scsi_start(struct scsi_address *ap, struct scsi_pkt *pkt)
 		mutex_exit(FAS_MUTEX(fas));
 	}
 
-done:
+done: __attribute__((unused));
 	TRACE_1(TR_FAC_SCSI_FAS, TR_FAS_START_END,
 	    "fas_scsi_start_end: fas 0x%p", fas);
 	return (rval);
@@ -3569,7 +3569,7 @@ start_action:
 		i++;
 		action = (*evec[action])(fas);
 	}
-exit:
+exit: __attribute__((unused));
 	TRACE_0(TR_FAC_SCSI_FAS, TR_FASSVC_END, "fas_intr_svc_end");
 
 	return (0);
@@ -6294,7 +6294,7 @@ fas_multibyte_msg(struct fas *fas)
 		    scsi_mname(MSG_EXTENDED), emsg, tgt);
 		msgout = MSG_REJECT;
 	}
-out:
+out: __attribute__((unused));
 	New_state(fas, ACTS_UNKNOWN);
 	return (msgout);
 }
@@ -7295,7 +7295,7 @@ fas_watch(void *arg)
 	}
 	rw_exit(&fas_global_rwlock);
 
-again:
+again: __attribute__((unused));
 	mutex_enter(&fas_global_mutex);
 	if (fas_timeout_initted && fas_timeout_id) {
 		fas_timeout_id = timeout(fas_watch, NULL, fas_tick);
@@ -7820,7 +7820,7 @@ fas_do_scsi_abort(struct scsi_address *ap, struct scsi_pkt *pkt)
 		}
 	}
 
-done:
+done: __attribute__((unused));
 	/* complete the current sp */
 	if (cur_sp) {
 		cur_sp->cmd_pkt->pkt_comp = cur_savec;
@@ -8353,7 +8353,7 @@ fas_do_scsi_reset(struct scsi_address *ap, int level)
 			(void) fas_ustart(fas);
 		}
 	}
-exit:
+exit: __attribute__((unused));
 	ASSERT(mutex_owned(FAS_MUTEX(fas)));
 	ASSERT(fas->f_ncmds >= fas->f_ndisc);
 

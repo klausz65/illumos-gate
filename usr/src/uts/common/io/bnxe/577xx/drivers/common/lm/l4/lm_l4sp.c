@@ -3057,7 +3057,7 @@ static lm_status_t lm_tcp_init_tcp_state_machine(
     lm_tcp_con_t                *con        = tcp->rx_con;
     lm_tcp_state_calculation_t  *state_calc = &tcp->tcp_state_calc;
     u64_t                       curr_time   = 0;
-    lm_status_t                 lm_status   = LM_STATUS_SUCCESS;
+    lm_status_t                 lm_status __unused   = LM_STATUS_SUCCESS;
 
     DbgMessage(pdev, VERBOSEl4sp, "##lm_tcp_init_tcp_state_machine\n");
 
@@ -4319,7 +4319,7 @@ void lm_tcp_free_tcp_resc(
     d_list_t      released_list_of_gen_bufs;
     u8_t reset_in_progress = lm_reset_is_inprogress(pdev);
     u32_t   num_isles = 0;
-    u32_t   num_bytes_in_isles = 0;
+    u32_t   num_bytes_in_isles __unused = 0;
     u32_t   num_gen_bufs_in_isles = 0;
 
     DbgMessage(pdev, VERBOSEl4sp, "###lm_tcp_free_tcp_resc tcp=%p\n", tcp);
@@ -5234,10 +5234,10 @@ static void lm_tcp_get_delegated(
     struct xstorm_tcp_context_section        * xst_tcp = NULL;
     struct tstorm_toe_tcp_ag_context_section * tag_tcp = NULL;
 
-    struct ustorm_toe_st_context             * ust_toe = NULL;
-    struct cstorm_toe_st_context             * cst_toe = NULL;
-    struct xstorm_toe_ag_context             * xag_toe = NULL;
-    struct xstorm_toe_context_section        * xst_toe = NULL;
+    struct ustorm_toe_st_context             * ust_toe __unused = NULL;
+    struct cstorm_toe_st_context             * cst_toe __unused = NULL;
+    struct xstorm_toe_ag_context             * xag_toe __unused = NULL;
+    struct xstorm_toe_context_section        * xst_toe __unused = NULL;
 
     u32_t send_wnd;
     u8_t  sanity_check;
@@ -5506,7 +5506,7 @@ static void _lm_tcp_comp_upload_tcp_request (
 {
     lm_tcp_con_t               * rx_con    = tcp->rx_con;
     lm_tcp_con_t               * tx_con    = tcp->tx_con;
-    u8_t                         has_fin   = 0;
+    u8_t                         has_fin __unused   = 0;
     u8_t                         has_rst   = 0;
     lm_tcp_slow_path_request_t * sp_req    = tcp->sp_request;
     lm_path_state_t            * path      = NULL;
@@ -5752,7 +5752,7 @@ void lm_tcp_internal_query(
 {
     lm_tcp_state_t *tcp_state;
     u32_t status_arr[STATE_STATUS_ERR+1] = {0};
-    u32_t status, num_tcps, i;
+    u32_t status, num_tcps __unused, i;
 
     DbgMessage(pdev, FATAL, "## lm_tcp_debug_query START version %d.%d.%d\n",
                 LM_DRIVER_MAJOR_VER, LM_DRIVER_MINOR_VER, LM_DRIVER_FIX_NUM);
@@ -5832,7 +5832,7 @@ void lm_tcp_tx_complete_tcp_sp(
     IN    lm_tcp_con_t        * con)
 {
     u8_t complete_ramrod;
-    u32_t sp_type,sp_flags,flags,snapshot_flags;
+    u32_t sp_type,sp_flags __unused,flags __unused,snapshot_flags __unused;
     lm_tcp_slow_path_request_t * request = NULL;
 
     snapshot_flags = con->dpc_info.snapshot_flags;
@@ -5935,7 +5935,7 @@ void lm_tcp_rx_complete_tcp_sp(
     )
 {
     u8_t complete_ramrod;
-    u32_t sp_type,sp_flags,flags,snapshot_flags;
+    u32_t sp_type,sp_flags __unused,flags __unused,snapshot_flags __unused;
     lm_tcp_slow_path_request_t * request = NULL;
     u32_t cid;
     u8_t  ulp_type;

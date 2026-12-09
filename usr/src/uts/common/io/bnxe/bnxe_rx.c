@@ -293,7 +293,7 @@ mblk_t * BnxeRxRingProcess(um_device_t * pUM,
     int             procBytes = 0;
     s_list_t        tmpList;
     sp_cqes_info    sp_cqes;
-    u32_t           pktsRxed;
+    u32_t           pktsRxed __unused;
 
     pRxQ = &pUM->rxq[idx];
 

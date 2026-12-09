@@ -104,6 +104,45 @@
 #include <sys/fibre-channel/impl/fctl_private.h>
 #include <sys/fibre-channel/impl/fc_portif.h>
 
+/* Private function prototypes */
+static dev_info_t *
+fctl_findchild(dev_info_t *pdip, char *cname, char *caddr);
+static int fctl_fca_bus_ctl(dev_info_t *fca_dip, dev_info_t *rip,
+    ddi_ctl_enum_t op, void *arg, void *result);
+static int fctl_initchild(dev_info_t *fca_dip, dev_info_t *port_dip);
+static int fctl_uninitchild(dev_info_t *fca_dip, dev_info_t *port_dip);
+static int fctl_cache_constructor(void *buf, void *cdarg, int size);
+static void fctl_cache_destructor(void *buf, void *cdarg);
+static int fctl_pre_attach(fc_ulp_ports_t *ulp_port, fc_attach_cmd_t cmd);
+static void fctl_post_attach(fc_ulp_module_t *mod, fc_ulp_ports_t *ulp_port,
+    fc_attach_cmd_t cmd, int rval);
+static int fctl_pre_detach(fc_ulp_ports_t *ulp_port, fc_detach_cmd_t cmd);
+static void fctl_post_detach(fc_ulp_module_t *mod, fc_ulp_ports_t *ulp_port,
+    fc_detach_cmd_t cmd, int rval);
+static fc_ulp_ports_t *fctl_add_ulp_port(fc_ulp_module_t *ulp_module,
+    fc_local_port_t *port_handle, int sleep);
+static fc_ulp_ports_t *fctl_alloc_ulp_port(int sleep);
+static int fctl_remove_ulp_port(struct ulp_module *ulp_module,
+    fc_local_port_t *port_handle);
+static void fctl_dealloc_ulp_port(fc_ulp_ports_t *next);
+static fc_ulp_ports_t *fctl_get_ulp_port(struct ulp_module *ulp_module,
+    fc_local_port_t *port_handle);
+static int fctl_update_host_ns_values(fc_local_port_t *port,
+    fc_ns_cmd_t *ns_req);
+static int fctl_retrieve_host_ns_values(fc_local_port_t *port,
+    fc_ns_cmd_t *ns_req);
+static void fctl_print_if_not_orphan(fc_local_port_t *port,
+    fc_remote_port_t *pd);
+static void fctl_link_reset_done(opaque_t port_handle, uchar_t result);
+static int fctl_error(int fc_errno, char **errmsg);
+static int fctl_pkt_error(fc_packet_t *pkt, char **state, char **reason,
+    char **action, char **expln);
+static void fctl_check_alpa_list(fc_local_port_t *port, fc_remote_port_t *pd);
+static int fctl_is_alpa_present(fc_local_port_t *port, uchar_t alpa);
+static void fc_trace_freemsg(fc_trace_logq_t *logq);
+static void fctl_init_dma_attr(fc_local_port_t *port, fc_ulp_module_t *mod,
+    fc_ulp_port_info_t	*info);
+
 /* These are referenced by fp.c!  */
 int did_table_size = D_ID_HASH_TABLE_SIZE;
 int pwwn_table_size = PWWN_HASH_TABLE_SIZE;

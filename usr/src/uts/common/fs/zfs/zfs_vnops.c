@@ -330,11 +330,11 @@ static int
 zfs_ioctl_setxattr(vnode_t *vp, intptr_t data, int flags, cred_t *cr,
     caller_context_t *ct)
 {
-	znode_t *zp = VTOZ(vp);
+	znode_t *zp __unused = VTOZ(vp);
 	zfsxattr_t fsx;
 	xvattr_t xva;
 	xoptattr_t *xoap;
-	int err;
+	int err __unused;
 
 	if (ddi_copyin((void *)data, &fsx, sizeof (fsx), flags))
 		return (SET_ERROR(EFAULT));
@@ -852,7 +852,7 @@ zfs_write(vnode_t *vp, uio_t *uio, int ioflag, cred_t *cr, caller_context_t *ct)
 	int		max_blksz = zfsvfs->z_max_blksz;
 	int		error = 0;
 	int		prev_error;
-	arc_buf_t	*abuf;
+	arc_buf_t	*abuf __unused;
 	iovec_t		*aiov = NULL;
 	xuio_t		*xuio = NULL;
 	int		i_iov = 0;

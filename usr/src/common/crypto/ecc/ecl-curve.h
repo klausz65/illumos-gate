@@ -631,7 +631,7 @@ static const ECCurveParams ecCurve_WTLS_9 = {
 };
 
 /* mapping between ECCurveName enum and pointers to ECCurveParams */
-static const ECCurveParams *ecCurve_map[] = {
+static const ECCurveParams *ecCurve_map[] __attribute__((unused)) = {
     NULL,				/* ECCurve_noName */
     &ecCurve_NIST_P192,			/* ECCurve_NIST_P192 */
     &ecCurve_NIST_P224,			/* ECCurve_NIST_P224 */

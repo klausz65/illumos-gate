@@ -652,7 +652,7 @@ static int BnxeKstatLinkUpdate(kstat_t * kstats,
 {
     BnxeKstatLink * pStats = (BnxeKstatLink *)kstats->ks_data;
     um_device_t *   pUM    = (um_device_t *)kstats->ks_private;
-    lm_device_t *   pLM    = (lm_device_t *)pUM;
+    lm_device_t *   pLM __unused    = (lm_device_t *)pUM;
 
     if (rw == KSTAT_WRITE)
     {
@@ -1108,7 +1108,7 @@ static int BnxeKstatDcbxUpdate(kstat_t * kstats,
     int fcoe_priority = -1;
     int iscsi_priority = -1;
     admin_priority_app_table_t * app_table;
-    char buf[17]; /* 16 max for kstat string */
+    char buf[17] __unused; /* 16 max for kstat string */
     int i;
 
     if (rw == KSTAT_WRITE)
@@ -1567,7 +1567,7 @@ static int BnxeKstatRxRingUpdate(kstat_t * kstats,
     um_device_t *    pUM    = (um_device_t *)pMap->pUM;
     int              idx    = pMap->idx;
     lm_device_t *    pLM    = (lm_device_t *)pUM;
-    lm_tx_chain_t *  pTxq   = &LM_TXQ(pLM, idx);
+    lm_tx_chain_t *  pTxq __unused   = &LM_TXQ(pLM, idx);
     lm_rx_chain_t *  pRxq   = &LM_RXQ(pLM, idx);
     lm_rcq_chain_t * pRcq   = &LM_RCQ(pLM, idx);
 
@@ -1810,7 +1810,7 @@ boolean_t BnxeKstatInitTxQ(um_device_t * pUM,
 boolean_t BnxeKstatInit(um_device_t * pUM)
 {
     lm_device_t * pLM = (lm_device_t *)pUM;
-    char buf[32];
+    char buf[32] __unused;
     int idx;
 
     BnxeKstat *         pStats;

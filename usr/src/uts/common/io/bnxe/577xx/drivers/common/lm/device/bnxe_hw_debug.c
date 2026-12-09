@@ -141,7 +141,7 @@ void lm_enable_timer (struct _lm_device_t *pdev, u32_t port) {
 lm_status_t lm_get_doorbell_info(
     struct _lm_device_t *pdev)
 {
-    u32_t val;
+    u32_t val __unused;
 
     /* current DQ fill level */
     val = REG_RD(pdev,DORQ_REG_DQ_FILL_LVLF);
@@ -175,7 +175,7 @@ static void _val2bits(IN u64_t val, IN u8_t nbits, OUT char *s)
     }
 }
 
-static const char *_vq_hoq(struct _lm_device_t* pdev,IN const char *vq_regname)
+static __unused const char *_vq_hoq(struct _lm_device_t* pdev,IN const char *vq_regname)
 {
     static char hoq_msg[200];
     char func_desc[40];
@@ -332,7 +332,7 @@ u32_t lm_idle_chk(struct _lm_device_t *pdev) {
 #ifndef PXP2_REG_PXP2_INT_STS
 #define PXP2_REG_PXP2_INT_STS        PXP2_REG_PXP2_INT_STS_0
 #endif
-    u32_t i, val, val1, val2, chip_rev, chip_metal;
+    u32_t i, val, val1, val2, chip_rev, chip_metal __unused;
     u32_t errors = 0;
     u32_t warnings = 0;
     u32_t total = 0;

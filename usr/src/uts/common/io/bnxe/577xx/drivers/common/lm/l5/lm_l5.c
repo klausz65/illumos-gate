@@ -481,7 +481,7 @@ lm_sc_alloc_resc(
     )
 {
     u8_t        mm_cli_idx  = LM_RESOURCE_ISCSI;
-    u8_t        *chk_buf    = NULL;
+    u8_t        *chk_buf __unused    = NULL;
     u16_t       i           = 0;
 
     if CHK_NULL(pdev)
@@ -560,8 +560,8 @@ lm_fc_free_init_resc(
     )
 {
     lm_status_t         lm_status   = LM_STATUS_SUCCESS;
-    u16_t               eq_sb_idx   = 0;
-    u16_t               eq_page_cnt = 0;
+    u16_t               eq_sb_idx __unused   = 0;
+    u16_t               eq_page_cnt __unused = 0;
 
     if (CHK_NULL(pdev))
     {
@@ -632,8 +632,8 @@ lm_sc_free_init_resc(
     )
 {
     lm_status_t         lm_status   = LM_STATUS_SUCCESS;
-    u16_t               eq_sb_idx   = 0;
-    u16_t               eq_page_cnt = 0;
+    u16_t               eq_sb_idx __unused   = 0;
+    u16_t               eq_page_cnt __unused = 0;
 
     if (CHK_NULL(pdev))
     {
@@ -930,8 +930,8 @@ lm_fc_init(
     lm_fcoe_slow_path_phys_data_t   *ramrod_params;
     u16_t                           eq_page_cnt;
     u16_t                           eq_sb_idx;
-    u32_t                           func;
-    u32_t                           port;
+    u32_t                           func __unused;
+    u32_t                           port __unused;
     const u8_t                      is_chain_mode = FALSE;
     if (CHK_NULL(pdev) || CHK_NULL(init1) || CHK_NULL(init2) || CHK_NULL(init3))
     {
@@ -1045,7 +1045,7 @@ lm_fc_recycle_cid_cb(
     void                            *cookie,
     s32_t                           cid)
 {
-    lm_status_t         lm_status;
+    lm_status_t         lm_status __unused;
     lm_sp_req_common_t  *sp_req = NULL;
     lm_fcoe_state_t     *fcoe = (lm_fcoe_state_t *)cookie;
 
@@ -1246,7 +1246,7 @@ lm_status_t lm_sc_complete_l4_ofld_request(lm_device_t *pdev, struct iscsi_kcqe 
 
 lm_status_t lm_sc_complete_l4_upload_request(lm_device_t *pdev, u8_t op_code, u32_t cid)
 {
-    lm_status_t      lm_status = LM_STATUS_SUCCESS;
+    lm_status_t      lm_status __unused = LM_STATUS_SUCCESS;
     lm_tcp_state_t * tcp       = NULL;
 
     tcp = lm_cid_cookie(pdev, TOE_CONNECTION_TYPE, cid);
@@ -2184,9 +2184,9 @@ lm_status_t lm_sc_init_iscsi_context(
     )
 {
     struct iscsi_context *ctx;
-    u32_t cid;
+    u32_t cid __unused;
     u32_t cq_size_in_bytes;
-    u32_t single_cq_pbl_entries;
+    u32_t single_cq_pbl_entries __unused;
     u32_t i;
     u16_t conn_id;
     lm_address_t pbl_base;
@@ -2380,8 +2380,8 @@ lm_fc_init_fcoe_context(
     IN lm_fcoe_state_t              *fcoe)
 {
     struct fcoe_context *ctx;
-    u32_t cid;
-    u16_t conn_id;
+    u32_t cid __unused;
+    u16_t conn_id __unused;
 
     if (CHK_NULL(pdev) || CHK_NULL(fcoe))
     {

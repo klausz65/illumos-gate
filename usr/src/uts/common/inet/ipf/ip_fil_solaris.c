@@ -9,11 +9,6 @@
  * Copyright 2026 Oxide Computer Company
  */
 
-#if !defined(lint)
-static const char sccsid[] = "@(#)ip_fil_solaris.c	1.7 07/22/06 (C) 1993-2000 Darren Reed";
-static const char rcsid[] = "@(#)$Id: ip_fil_solaris.c,v 2.62.2.19 2005/07/13 21:40:46 darrenr Exp $";
-#endif
-
 #include <sys/types.h>
 #include <sys/errno.h>
 #include <sys/param.h>
@@ -66,7 +61,9 @@ static const char rcsid[] = "@(#)$Id: ip_fil_solaris.c,v 2.62.2.19 2005/07/13 21
 #include <sys/md5.h>
 #include <sys/neti.h>
 
-static	int	frzerostats __P((caddr_t, ipf_stack_t *));
+static const char sccsid[] __unused = "@(#)ip_fil_solaris.c	1.7 07/22/06 (C) 1993-2000 Darren Reed";
+static const char rcsid[] __unused = "@(#)$Id: ip_fil_solaris.c,v 2.62.2.19 2005/07/13 21:40:46 darrenr Exp $";
+
 static	int	fr_setipfloopback __P((int, ipf_stack_t *));
 static	int	fr_enableipf __P((ipf_stack_t *, int));
 static	int	fr_send_ip __P((fr_info_t *fin, mblk_t *m, mblk_t **mp));
@@ -78,7 +75,6 @@ static	int	ipf_hook4_out __P((hook_event_token_t, hook_data_t, void *));
 static	int	ipf_hook4_loop_out __P((hook_event_token_t, hook_data_t,
     void *));
 static	int	ipf_hook4_loop_in __P((hook_event_token_t, hook_data_t, void *));
-static	int	ipf_hook4 __P((hook_data_t, int, int, void *));
 static	int	ipf_hook6_out __P((hook_event_token_t, hook_data_t, void *));
 static	int	ipf_hook6_in __P((hook_event_token_t, hook_data_t, void *));
 static	int	ipf_hook6_loop_out __P((hook_event_token_t, hook_data_t,
@@ -592,7 +588,8 @@ ipf_hook_protocol_notify(hook_notify_cmd_t command, void *arg,
 {
 	ipf_stack_t *ifs = arg;
 	hook_t **hookpp;
-	char *hook_name, *hint_name;
+	char *hook_name __unused;
+	char *hint_name;
 	hook_func_t hookfn;
 	boolean_t *hookedp;
 	hook_hint_t hint;

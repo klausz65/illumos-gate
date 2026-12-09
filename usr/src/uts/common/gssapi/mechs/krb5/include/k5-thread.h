@@ -43,16 +43,16 @@ typedef kmutex_t k5_mutex_t;
 #define K5_MUTEX_PARTIAL_INITIALIZER {0}
 
 /* ARGSUSED */
-static void k5_mutex_assert_locked(k5_mutex_t *m) { }
+static __unused void k5_mutex_assert_locked(k5_mutex_t *m) { }
 
-static int
+static __unused int
 k5_mutex_lock(k5_mutex_t *m)
 {
   mutex_enter(m);
   return (0);
 }
 
-static int
+static __unused int
 k5_mutex_unlock(k5_mutex_t *m)
 {
   mutex_exit(m);

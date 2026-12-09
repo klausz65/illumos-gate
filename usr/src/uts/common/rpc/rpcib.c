@@ -211,7 +211,7 @@ typedef	struct cache_struct	{
 } cache_avl_struct_t;
 
 uint64_t	cache_limit = 100 * 1024 * 1024;
-static uint64_t	cache_watermark = 80 * 1024 * 1024;
+static uint64_t	cache_watermark __unused = 80 * 1024 * 1024;
 static bool_t	stats_enabled = FALSE;
 
 static uint64_t max_unsignaled_rws = 5;
@@ -267,7 +267,6 @@ ldi_ident_t rpcib_li;
  * RPCIB RDMATF operations
  */
 static rdma_stat rib_reachable(int addr_type, struct netbuf *, void **handle);
-static rdma_stat rib_disconnect(CONN *conn);
 static void rib_listen(struct rdma_svc_data *rd);
 static void rib_listen_stop(struct rdma_svc_data *rd);
 static rdma_stat rib_registermem(CONN *conn, caddr_t  adsp, caddr_t buf,
@@ -363,7 +362,6 @@ static rdma_mod_t rib_mod = {
 };
 
 static rdma_stat rpcib_open_hcas(rpcib_state_t *);
-static rdma_stat rib_qp_init(rib_qp_t *, int);
 static void rib_svc_scq_handler(ibt_cq_hdl_t, void *);
 static void rib_clnt_scq_handler(ibt_cq_hdl_t, void *);
 static void rib_clnt_rcq_handler(ibt_cq_hdl_t, void *);
@@ -371,8 +369,6 @@ static void rib_svc_rcq_handler(ibt_cq_hdl_t, void *);
 static rib_bufpool_t *rib_rbufpool_create(rib_hca_t *hca, int ptype, int num);
 static rdma_stat rib_reg_mem(rib_hca_t *, caddr_t adsp, caddr_t, uint_t,
 	ibt_mr_flags_t, ibt_mr_hdl_t *, ibt_mr_desc_t *);
-static rdma_stat rib_reg_mem_user(rib_hca_t *, caddr_t, uint_t, ibt_mr_flags_t,
-	ibt_mr_hdl_t *, ibt_mr_desc_t *, caddr_t);
 static rdma_stat rib_conn_to_srv(rib_hca_t *, rib_qp_t *, rpcib_ping_t *);
 static rdma_stat rib_clnt_create_chan(rib_hca_t *, struct netbuf *,
 	rib_qp_t **);
@@ -4644,7 +4640,7 @@ rdma_done_rm(rib_qp_t *qp, struct rdma_done_list *rd)
 	kmem_free(rd, sizeof (*rd));
 }
 
-static void
+static void __unused
 rdma_done_rem_list(rib_qp_t *qp)
 {
 	struct rdma_done_list	*r, *n;
@@ -5187,7 +5183,7 @@ error_free:
 	kmem_free(reg_buf, sizeof (rib_lrc_entry_t));
 }
 
-static rdma_stat
+static rdma_stat __unused
 rib_registermem_via_hca(rib_hca_t *hca, caddr_t adsp, caddr_t buf,
     uint_t buflen, struct mrc *buf_handle)
 {
@@ -5213,7 +5209,7 @@ rib_registermem_via_hca(rib_hca_t *hca, caddr_t adsp, caddr_t buf,
 }
 
 /* ARGSUSED */
-static rdma_stat
+static rdma_stat __unused
 rib_deregistermemsync_via_hca(rib_hca_t *hca, caddr_t buf,
     struct mrc buf_handle, RIB_SYNCMEM_HANDLE sync_handle)
 {

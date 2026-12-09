@@ -108,7 +108,11 @@ zfs_btree_poison_node(zfs_btree_t *tree, zfs_btree_hdr_t *hdr)
 #endif
 }
 
+#ifdef DEBUG
+static void
+#else
 static inline void
+#endif
 zfs_btree_poison_node_at(zfs_btree_t *tree, zfs_btree_hdr_t *hdr,
     uint32_t idx, uint32_t count)
 {

@@ -111,22 +111,6 @@ static int iscsi_tran_bus_unconfig(dev_info_t *parent, uint_t flags,
 static int iscsi_tran_get_name(struct scsi_device *sd, char *name, int len);
 static int iscsi_tran_get_bus_addr(struct scsi_device *sd, char *name, int len);
 
-/* bus_ops prototypes */
-/* LINTED E_STATIC_UNUSED */
-static ddi_intrspec_t iscsi_get_intrspec(dev_info_t *dip, dev_info_t *rdip,
-    uint_t inumber);
-/* LINTED E_STATIC_UNUSED */
-static int iscsi_add_intrspec(dev_info_t *dip, dev_info_t *rdip,
-    ddi_intrspec_t intrspec, ddi_iblock_cookie_t *iblock_cookiep,
-    ddi_idevice_cookie_t *idevice_cookiep, uint_t (*int_handler)(caddr_t
-    int_handler_arg), caddr_t int_handler_arg, int kind);
-/* LINTED E_STATIC_UNUSED */
-static void iscsi_remove_intrspec(dev_info_t *dip, dev_info_t *rdip,
-    ddi_intrspec_t intrspec, ddi_iblock_cookie_t iblock_cookie);
-/* LINTED E_STATIC_UNUSED */
-static int iscsi_ctl(dev_info_t *dip, dev_info_t *rdip, ddi_ctl_enum_t ctlop,
-    void *arg, void *result);
-
 /* cb_ops prototypes */
 static int iscsi_open(dev_t *devp, int flags, int otyp, cred_t *credp);
 static int iscsi_close(dev_t dev, int flag, int otyp, cred_t *credp);

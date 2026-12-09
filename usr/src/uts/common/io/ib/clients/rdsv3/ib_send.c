@@ -209,10 +209,11 @@ rdsv3_ib_send_cqe_handler(struct rdsv3_ib_connection *ic, ibt_wc_t *wc)
 {
 	struct rdsv3_connection *conn = ic->conn;
 	struct rdsv3_ib_send_work *send;
-	uint32_t completed, polled;
+	uint32_t completed;
+	uint32_t polled __unused;
 	uint32_t oldest;
 	uint32_t i = 0;
-	int ret;
+	int ret __unused;
 
 	RDSV3_DPRINTF4("rdsv3_ib_send_cqe_handler",
 	    "wc wc_id 0x%llx status %u byte_len %u imm_data %u\n",
@@ -916,9 +917,10 @@ rdsv3_ib_dma_map_sg_rdma(struct ib_device *dev, struct rdsv3_rdma_sg scat[],
 	ibt_hca_hdl_t hca_hdl;
 	ibt_iov_attr_t iov_attr;
 	struct buf *bp;
-	uint_t i, j, k;
+	uint_t i, j;
+	uint_t k __unused;
 	uint_t count;
-	struct rdsv3_scatterlist *sg;
+	struct rdsv3_scatterlist *sg __unused;
 	int ret;
 
 	RDSV3_DPRINTF4("rdsv3_ib_dma_map_sg_rdma", "scat: %p, num: %d",

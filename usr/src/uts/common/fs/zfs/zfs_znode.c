@@ -107,7 +107,7 @@ static kmem_cache_t *znode_cache = NULL;
 int zfs_unlink_suspend_progress = 0;
 
 /*ARGSUSED*/
-static void
+static __unused void
 znode_evict_error(dmu_buf_t *dbuf, void *user_ptr)
 {
 	/*
@@ -805,7 +805,7 @@ zfs_mknode(znode_t *dzp, vattr_t *vap, dmu_tx_t *tx, cred_t *cr,
 {
 	uint64_t	crtime[2], atime[2], mtime[2], ctime[2];
 	uint64_t	mode, size, links, parent, pflags;
-	uint64_t	dzp_pflags = 0;
+	uint64_t	dzp_pflags __unused = 0;
 	uint64_t	projid = ZFS_DEFAULT_PROJID;
 	uint64_t	rdev = 0;
 	zfsvfs_t	*zfsvfs = dzp->z_zfsvfs;

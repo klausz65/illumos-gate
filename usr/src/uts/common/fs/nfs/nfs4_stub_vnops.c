@@ -185,7 +185,6 @@ static int nfs4_trigger_rmdir(vnode_t *, char *, vnode_t *, cred_t *,
     caller_context_t *, int);
 static int nfs4_trigger_symlink(vnode_t *, char *, struct vattr *, char *,
     cred_t *, caller_context_t *, int);
-static int nfs4_trigger_cmp(vnode_t *, vnode_t *, caller_context_t *);
 
 /*
  * Regular NFSv4 vnodeops that we need to reference directly

@@ -195,13 +195,13 @@ void mm_tcp_rx_indicate_gen (
 }
 
 
-static void _schedule_work_item_for_alloc_gen_bufs(um_device_t * pdev)
+static __unused void _schedule_work_item_for_alloc_gen_bufs(um_device_t * pdev)
 {
     BnxeDbgBreak((um_device_t *)pdev);
 }
 
 
-static void _schedule_work_item_for_free_gen_bufs(
+static __unused void _schedule_work_item_for_free_gen_bufs(
     um_device_t * pdev,
     lm_tcp_gen_buf_t * gen_buf
     )

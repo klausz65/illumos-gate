@@ -145,11 +145,11 @@ rdsv3_af_cpu_assign(rdsv3_af_grp_t *hcagp)
 rdsv3_af_grp_t *
 rdsv3_af_grp_create(ibt_hca_hdl_t hca, uint64_t id)
 {
-	char name[128];
-	ibt_cq_sched_attr_t cq_sched_attr;
-	ibt_status_t status;
+	char name[128] __unused;
+	ibt_cq_sched_attr_t cq_sched_attr __unused;
+	ibt_status_t status __unused;
 	rdsv3_af_grp_t *hcagp;
-	uint64_t l_id = id;
+	uint64_t l_id __unused = id;
 
 	hcagp = kmem_zalloc(sizeof (*hcagp), KM_NOSLEEP);
 	if (!hcagp)
@@ -172,7 +172,7 @@ rdsv3_af_grp_destroy(rdsv3_af_grp_t *hcagp)
 void
 rdsv3_af_grp_draw(rdsv3_af_grp_t *hcagp)
 {
-	rdsv3_af_grp_t *l_hcagp = hcagp;
+	rdsv3_af_grp_t *l_hcagp __unused = hcagp;
 }
 
 ibt_sched_hdl_t
@@ -218,8 +218,8 @@ rdsv3_af_thr_create(rdsv3_af_thr_drain_func_t fn, void *data, uint_t flag,
 {
 	rdsv3_af_thr_t *ringp;
 	pri_t pri;
-	uint_t l_flags = flag;
-	rdsv3_af_grp_t *l_hcagp = hcagp;
+	uint_t l_flags __unused = flag;
+	rdsv3_af_grp_t *l_hcagp __unused = hcagp;
 
 	ringp = kmem_zalloc(sizeof (rdsv3_af_thr_t), KM_NOSLEEP);
 	if (ringp == NULL)
@@ -370,7 +370,7 @@ rdsv3_af_thr_bind(rdsv3_af_thr_t *ringp, processorid_t cpuid)
 /*
  * Un Bind a soft ring worker thread.
  */
-static void
+static void __unused
 rdsv3_af_thr_unbind(rdsv3_af_thr_t *ringp)
 {
 	ASSERT(MUTEX_HELD(&cpu_lock));

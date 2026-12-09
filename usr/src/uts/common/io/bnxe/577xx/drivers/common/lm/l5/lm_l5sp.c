@@ -225,7 +225,7 @@ void lm_sc_init_sp_req_type(
     void                         * req_input_data)
 {
     void *update_kwqe_virt;
-    struct protocol_common_spe spe = {0};
+    struct protocol_common_spe spe __unused = {0};
 
     switch(lm_req->type) {
     case SP_REQUEST_SC_INIT:

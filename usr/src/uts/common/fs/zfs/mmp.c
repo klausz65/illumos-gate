@@ -393,8 +393,8 @@ mmp_write_done(zio_t *zio)
 	mmp_thread_t *mts = zio->io_private;
 
 	mutex_enter(&mts->mmp_io_lock);
-	uint64_t mmp_kstat_id = vd->vdev_mmp_kstat_id;
-	hrtime_t mmp_write_duration = gethrtime() - vd->vdev_mmp_pending;
+	uint64_t mmp_kstat_id __unused = vd->vdev_mmp_kstat_id;
+	hrtime_t mmp_write_duration __unused = gethrtime() - vd->vdev_mmp_pending;
 
 	mmp_delay_update(spa, (zio->io_error == 0));
 

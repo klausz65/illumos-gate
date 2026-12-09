@@ -172,7 +172,7 @@ static struct modldrv iplmod = {
 static struct modlinkage modlink1 = { MODREV_1, &iplmod, NULL };
 
 #if SOLARIS2 >= 6
-static	size_t	hdrsizes[57][2] = {
+static	size_t	hdrsizes[57][2] __unused = {
 	{ 0, 0 },
 	{ IFT_OTHER, 0 },
 	{ IFT_1822, 0 },

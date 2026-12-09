@@ -114,9 +114,9 @@ rdsv3_ib_recv_refill_one(struct rdsv3_connection *conn,
     struct rdsv3_ib_recv_work *recv)
 {
 	struct rdsv3_ib_connection *ic = conn->c_transport_data;
-	ibt_mi_hdl_t mi_hdl;
-	ibt_iov_attr_t iov_attr;
-	ibt_iov_t iov_arr[1];
+	ibt_mi_hdl_t mi_hdl __unused;
+	ibt_iov_attr_t iov_attr __unused;
+	ibt_iov_t iov_arr[1] __unused;
 
 	RDSV3_DPRINTF5("rdsv3_ib_recv_refill_one", "conn: %p, recv: %p",
 	    conn, recv);

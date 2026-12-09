@@ -276,7 +276,7 @@ struct power_entry pcic_power[4] = {
  */
 #define	PCIC_PCI_MEMCHUNK	0x1000000
 
-static int pcic_wait_insert_time = 5000000;	/* In micro-seconds */
+static int pcic_wait_insert_time __unused = 5000000;	/* In micro-seconds */
 static int pcic_debounce_time = 200000; /* In micro-seconds */
 
 struct debounce {
@@ -298,7 +298,6 @@ static int pcic_ll_reset(pcicdev_t *, int);
 static void pcic_mswait(pcicdev_t *, int, int);
 static boolean_t pcic_check_ready(pcicdev_t *, int);
 static void pcic_set_cdtimers(pcicdev_t *, int, uint32_t, int);
-static void pcic_ready_wait(pcicdev_t *, int);
 extern int pcmcia_get_intr(dev_info_t *, int);
 extern int pcmcia_return_intr(dev_info_t *, int);
 extern void pcmcia_cb_suspended(int);
@@ -319,7 +318,6 @@ static int pcic_set_window(dev_info_t *, set_window_t *);
 static int pcic_set_socket(dev_info_t *, set_socket_t *);
 static int pcic_set_interrupt(dev_info_t *, set_irq_handler_t *);
 static int pcic_clear_interrupt(dev_info_t *, clear_irq_handler_t *);
-static void pcic_pm_detection(void *);
 static void pcic_iomem_pci_ctl(ddi_acc_handle_t, uchar_t *, unsigned);
 static int clext_reg_read(pcicdev_t *, int, uchar_t);
 static void clext_reg_write(pcicdev_t *, int, uchar_t, uchar_t);
@@ -332,7 +330,6 @@ static uint_t pcic_cd_softint(caddr_t, caddr_t);
 static uint8_t pcic_getb(pcicdev_t *, int, int);
 static void pcic_putb(pcicdev_t *, int, int, int8_t);
 static int pcic_set_vcc_level(pcicdev_t *, set_socket_t *);
-static uint_t pcic_softintr(caddr_t, caddr_t);
 
 static void pcic_debounce(pcic_socket_t *);
 static void pcic_do_resume(pcicdev_t *);
@@ -1756,9 +1753,9 @@ pcic_detach(dev_info_t *dip, ddi_detach_cmd_t cmd)
 	}
 }
 
-static uint32_t pcic_tisysctl_onbits = ((1<<27) | (1<<15) | (1<<14));
-static uint32_t pcic_tisysctl_offbits = 0;
-static uint32_t pcic_default_latency = 0x40;
+static uint32_t pcic_tisysctl_onbits __unused = ((1<<27) | (1<<15) | (1<<14));
+static uint32_t pcic_tisysctl_offbits __unused = 0;
+static uint32_t pcic_default_latency __unused = 0x40;
 
 static void
 pcic_setup_adapter(pcicdev_t *pcic)
@@ -3632,7 +3629,7 @@ pcic_set_page(dev_info_t *dip, set_page_t *page)
 		cmn_err(CE_CONT, "\tpage offset=%x pcw_base=%x (%x)\n",
 		    (unsigned)page->offset,
 		    (unsigned)memp->pcw_base,
-		    (int)page->offset - (int)memp->pcw_base & 0xffffff);
+		    ((int)page->offset - (int)memp->pcw_base) & 0xffffff);
 	}
 #endif
 	/* address computation based on 64MB range and not larger */
@@ -3687,7 +3684,7 @@ pcic_set_page(dev_info_t *dip, set_page_t *page)
  *	as far as allowing client drivers to request which voltage levels
  *	to be set, requires more framework support and driver changes - ess
  */
-static int
+static __unused int
 pcic_set_vcc_level(pcicdev_t *pcic, set_socket_t *socket)
 {
 	uint32_t socket_present_state;
@@ -5174,7 +5171,7 @@ pcic_mswait(pcicdev_t *pcic, int socket, int ms)
  *      We only wait if the card is NOT in RESET
  *      and power is on.
  */
-static boolean_t
+static __unused boolean_t
 pcic_check_ready(pcicdev_t *pcic, int socket)
 {
 	int ifstate, intstate;
@@ -6363,7 +6360,7 @@ log_pci_cfg_err(ushort_t e, int bridge_secondary)
 	return (nerr);
 }
 
-static int
+static __unused int
 pcic_fault(enum pci_fault_ops op, void *arg)
 {
 	pcicdev_t *pcic = (pcicdev_t *)arg;

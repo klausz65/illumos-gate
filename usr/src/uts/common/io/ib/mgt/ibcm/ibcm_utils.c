@@ -1450,8 +1450,8 @@ void
 ibcm_release_qp(ibcm_qp_list_t *cm_qp_entry)
 {
 	mutex_enter(&ibcm_qp_list_lock);
+	ASSERT(cm_qp_entry->qp_ref_cnt > 0);
 	--cm_qp_entry->qp_ref_cnt;
-	ASSERT(cm_qp_entry->qp_ref_cnt >= 0);
 	mutex_exit(&ibcm_qp_list_lock);
 }
 

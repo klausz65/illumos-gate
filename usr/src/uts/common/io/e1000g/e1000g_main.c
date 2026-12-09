@@ -52,7 +52,7 @@
 
 static char ident[] = "Intel PRO/1000 Ethernet";
 /* LINTED E_STATIC_UNUSED */
-static char e1000g_version[] = "Driver Ver. 5.4.00";
+static char e1000g_version[] __attribute__((unused)) = "Driver Ver. 5.4.00";
 
 /*
  * Proto types for DDI entry points

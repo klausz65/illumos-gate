@@ -67,7 +67,7 @@ extern "C" {
 
 #include "ch.h"
 
-#define	FILE_IDENT(a) static char *id = a
+#define	FILE_IDENT(a) static char *id __unused = a
 
 #define	ETH_ALEN 6
 

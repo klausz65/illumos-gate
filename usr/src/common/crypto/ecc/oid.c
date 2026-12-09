@@ -119,14 +119,18 @@ CONST_OID ansiX962c2pnb176v1[] = { ANSI_X962_GF2m_OID, 0x04 };
 CONST_OID ansiX962c2tnb191v1[] = { ANSI_X962_GF2m_OID, 0x05 };
 CONST_OID ansiX962c2tnb191v2[] = { ANSI_X962_GF2m_OID, 0x06 };
 CONST_OID ansiX962c2tnb191v3[] = { ANSI_X962_GF2m_OID, 0x07 };
-CONST_OID ansiX962c2onb191v4[] = { ANSI_X962_GF2m_OID, 0x08 };
-CONST_OID ansiX962c2onb191v5[] = { ANSI_X962_GF2m_OID, 0x09 };
+CONST_OID ansiX962c2onb191v4[] __attribute__((unused)) = {
+    ANSI_X962_GF2m_OID, 0x08 };
+CONST_OID ansiX962c2onb191v5[] __attribute__((unused)) = {
+    ANSI_X962_GF2m_OID, 0x09 };
 CONST_OID ansiX962c2pnb208w1[] = { ANSI_X962_GF2m_OID, 0x0a };
 CONST_OID ansiX962c2tnb239v1[] = { ANSI_X962_GF2m_OID, 0x0b };
 CONST_OID ansiX962c2tnb239v2[] = { ANSI_X962_GF2m_OID, 0x0c };
 CONST_OID ansiX962c2tnb239v3[] = { ANSI_X962_GF2m_OID, 0x0d };
-CONST_OID ansiX962c2onb239v4[] = { ANSI_X962_GF2m_OID, 0x0e };
-CONST_OID ansiX962c2onb239v5[] = { ANSI_X962_GF2m_OID, 0x0f };
+CONST_OID ansiX962c2onb239v4[] __attribute__((unused)) = {
+    ANSI_X962_GF2m_OID, 0x0e };
+CONST_OID ansiX962c2onb239v5[] __attribute__((unused)) = {
+    ANSI_X962_GF2m_OID, 0x0f };
 CONST_OID ansiX962c2pnb272w1[] = { ANSI_X962_GF2m_OID, 0x10 };
 CONST_OID ansiX962c2pnb304w1[] = { ANSI_X962_GF2m_OID, 0x11 };
 CONST_OID ansiX962c2tnb359v1[] = { ANSI_X962_GF2m_OID, 0x12 };
@@ -413,7 +417,7 @@ SECOID_FindOID(const SECItem *oid)
 {
     SECOidData *po;
     SECOidData *ret;
-    int i;
+    int i __attribute__((unused));
 
     if (oid->len == 8) {
 	if (oid->data[6] == 0x00) {

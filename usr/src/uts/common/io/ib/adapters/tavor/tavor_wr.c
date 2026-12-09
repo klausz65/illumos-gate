@@ -3034,7 +3034,7 @@ tavor_wrid_list_srq_init(tavor_wrid_list_hdr_t *wridlist, tavor_srqhdl_t srq,
 	wridlist->wl_acchdl = srq->srq_wqinfo.qa_acchdl;
 
 	/* Given wq_start to start initializing buf at, verify sanity */
-	ASSERT(wq_start >= 0 && wq_start < srq->srq_wq_bufsz);
+	ASSERT(wq_start < srq->srq_wq_bufsz);
 
 	/*
 	 * Initialize wridlist free list

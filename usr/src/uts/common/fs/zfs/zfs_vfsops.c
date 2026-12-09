@@ -1827,7 +1827,7 @@ zfs_mountroot(vfs_t *vfsp, enum whymountroot why)
 	int error = 0;
 	static int zfsrootdone = 0;
 	zfsvfs_t *zfsvfs = NULL;
-	znode_t *zp = NULL;
+	znode_t *zp __unused = NULL;
 	vnode_t *vp = NULL;
 	char *zfs_bootfs;
 	char *zfs_devid;

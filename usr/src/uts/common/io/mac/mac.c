@@ -1958,7 +1958,7 @@ void
 mac_hwring_set_default(mac_handle_t mh, mac_ring_handle_t rh)
 {
 	mac_impl_t *mip = (mac_impl_t *)mh;
-	mac_ring_t *ring = (mac_ring_t *)rh;
+	mac_ring_t *ring __unused = (mac_ring_t *)rh;
 
 	ASSERT(MAC_PERIM_HELD(mh));
 	VERIFY(mip->mi_state_flags & MIS_IS_AGGR);

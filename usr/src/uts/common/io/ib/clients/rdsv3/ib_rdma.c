@@ -84,8 +84,6 @@ struct rdsv3_fmr_pool {
 
 static int rdsv3_ib_flush_mr_pool(struct rdsv3_ib_device *rds_ibdev,
 	ibt_fmr_pool_hdl_t pool_hdl, int free_all);
-static void rdsv3_ib_teardown_mr(struct rdsv3_ib_mr *ibmr);
-static void rdsv3_ib_mr_pool_flush_worker(struct rdsv3_work_s *work);
 static struct rdsv3_ib_mr *rdsv3_ib_alloc_fmr(struct rdsv3_ib_device
 	*rds_ibdev);
 static int rdsv3_ib_map_fmr(struct rdsv3_ib_device *rds_ibdev,
@@ -414,7 +412,7 @@ rdsv3_ib_map_fmr(struct rdsv3_ib_device *rds_ibdev, struct rdsv3_ib_mr *ibmr,
 	uint_t page_sz;
 	ibt_status_t ibt_status;
 	/* LINTED E_FUNC_SET_NOT_USED */
-	unsigned int l_nents = nents;
+	unsigned int l_nents __unused = nents;
 
 	RDSV3_DPRINTF4("rdsv3_ib_map_fmr", "Enter: ibmr: %p", ibmr);
 	RDSV3_DPRINTF4("rdsv3_ib_map_fmr", "buf addr: %p", bp->b_un.b_addr);
@@ -457,9 +455,9 @@ void
 rdsv3_ib_sync_mr(void *trans_private, int direction)
 {
 	/* LINTED E_FUNC_SET_NOT_USED */
-	void *l_trans_private = trans_private;
+	void *l_trans_private __unused = trans_private;
 	/* LINTED E_FUNC_SET_NOT_USED */
-	int l_direction = direction;
+	int l_direction __unused = direction;
 
 	/* FMR Sync not needed in Solaris on PCI-ex systems */
 
@@ -550,7 +548,7 @@ rdsv3_ib_flush_mr_pool(struct rdsv3_ib_device *rds_ibdev,
     ibt_fmr_pool_hdl_t pool_hdl, int free_all)
 {
 	/* LINTED E_FUNC_SET_NOT_USED */
-	int l_free_all = free_all;
+	int l_free_all __unused = free_all;
 
 	RDSV3_DPRINTF4("rdsv3_ib_flush_mr_pool", "Enter: pool: %p", pool_hdl);
 

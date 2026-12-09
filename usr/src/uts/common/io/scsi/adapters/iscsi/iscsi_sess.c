@@ -72,8 +72,6 @@ static const char *iscsi_sess_enum_warn_msgs[] = {
 };
 
 /* internal interfaces */
-/* LINTED E_STATIC_UNUSED */
-static iscsi_sess_t *iscsi_sess_alloc(iscsi_hba_t *ihp, iscsi_sess_type_t type);
 static char *iscsi_sess_event_str(iscsi_sess_event_t event);
 static iscsi_status_t iscsi_sess_threads_create(iscsi_sess_t *isp);
 static void iscsi_sess_flush(iscsi_sess_t *isp);

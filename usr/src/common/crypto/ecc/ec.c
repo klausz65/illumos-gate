@@ -337,8 +337,9 @@ int printf();
 
 cleanup:
     mp_clear(&k);
-    if (rv)
+    if (rv) {
 	PORT_FreeArena(arena, PR_TRUE);
+    }
 
 #if EC_DEBUG
     printf("ec_NewKey returning %s\n",

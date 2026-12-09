@@ -1195,7 +1195,7 @@ clreclaim4(void *all)
  * Minimum time-out values indexed by call type
  * These units are in "eights" of a second to avoid multiplies
  */
-static unsigned int minimum_timeo[] = {
+static unsigned int minimum_timeo[] __unused = {
 	6, 7, 10
 };
 

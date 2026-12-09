@@ -528,8 +528,8 @@ lm_status_t lm_cleanup_after_flr(struct _lm_device_t * pdev)
 
     if (IS_PFDEV(pdev))
     {
-        u32_t m_en;
-        u32_t tmp = 0;
+        u32_t m_en __unused;
+        u32_t tmp __unused = 0;
 
         tmp = REG_RD(pdev,CFC_REG_WEAK_ENABLE_PF);
         DbgMessage(pdev, FATAL, "CFC_REG_WEAK_ENABLE_PF is 0x%x\n",tmp);
@@ -1839,7 +1839,7 @@ void lm_chip_reset(struct _lm_device_t *pdev, lm_reason_t reason)
 {
     lm_loader_opcode       opcode = 0 ;
     lm_loader_response     resp   = 0 ;
-    u32_t                  val    = 0;
+    u32_t                  val __unused = 0;
     u32_t                  enabled_wols = mm_get_wol_flags(pdev);
 
     DbgMessage(pdev, INFORMi , "### lm_chip_reset\n");
@@ -3211,7 +3211,7 @@ static void init_semi_port(lm_device_t *pdev)
       NOTE: This code is needed only for E1 though we will leave it as it is since it makes no harm and doesn't effect performance
     */
     {
-        u32_t kuku = 0;
+        u32_t kuku __unused = 0;
         kuku= REG_RD(pdev,  XSEM_REG_PASSIVE_BUFFER);
         kuku = REG_RD(pdev,  XSEM_REG_PASSIVE_BUFFER + 4);
         kuku = REG_RD(pdev,  XSEM_REG_PASSIVE_BUFFER + 8);
@@ -3788,7 +3788,7 @@ static void init_nig_pkt(struct _lm_device_t *pdev)
 static void prs_brb_mem_setup (struct _lm_device_t *pdev)
 {
     u32_t val    = 0;
-    u32_t trash  = 0;
+    u32_t trash __unused = 0;
     u32_t cnt    = 0;
     u8_t  i      = 0;
 
@@ -4188,8 +4188,8 @@ static  void init_common_part(struct _lm_device_t *pdev)
 {
     u32_t       temp                      = 0;
     u32_t       val                       = 0;
-    u32_t       trash                     = 0;
-    u8_t        rc                        = 0;
+    u32_t       trash __unused            = 0;
+    u8_t        rc __unused               = 0;
     const u32_t wait_ms                   = 200*pdev->vars.clk_factor ;
     u32_t       shmem_base[MAX_PATH_NUM]  = {0};
     u32_t       shmem_base2[MAX_PATH_NUM] = {0};
@@ -4402,7 +4402,7 @@ void init_port_part(struct _lm_device_t *pdev)
 
 void init_function_part(struct _lm_device_t *pdev)
 {
-    const u8_t func       = FUNC_ID(pdev);
+    const u8_t func __unused = FUNC_ID(pdev);
     const u8_t func_mb_id = FUNC_MAILBOX_ID(pdev);
 
     DbgMessage(pdev, INFORMi, "init_function_part, func=%d\n", func);
