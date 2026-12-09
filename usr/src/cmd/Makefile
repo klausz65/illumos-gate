@@ -298,6 +298,7 @@ COMMON_SUBDIRS=		\
 	nohup		\
 	nsadmin		\
 	nscd		\
+	nvmeadm		\
 	oamuser		\
 	oawk		\
 	od		\
@@ -497,7 +498,6 @@ i386_SUBDIRS=		\
 	diskscan	\
 	efibootmgr	\
 	ficl		\
-	nvmeadm		\
 	pptadm		\
 	rdmsr		\
 	rsrvrctl	\
