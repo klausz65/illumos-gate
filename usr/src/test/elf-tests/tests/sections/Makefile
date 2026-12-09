@@ -15,6 +15,6 @@
 # Copyright 2026 Oxide Computer Company
 #
 
-SUBDIRS = shf-exclude gcc-except-table
+SUBDIRS = shf-exclude gcc-except-table nobits-segment
 
 include $(SRC)/test/Makefile.com

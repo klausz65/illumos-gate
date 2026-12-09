@@ -61,6 +61,9 @@ tests = ['exclude-kmod', 'exclude-exec', 'exclude-so', 'include-reloc', 'unknown
 arch = i86pc
 tests = ['simple']
 
+[/opt/elf-tests/tests/sections/nobits-segment]
+tests = ['nobits-segment']
+
 [/opt/elf-tests/tests/string-merge/]
 tests = ['simple']
 
