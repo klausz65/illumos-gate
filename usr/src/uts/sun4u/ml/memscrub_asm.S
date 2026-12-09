@@ -43,13 +43,13 @@
 	! void	memscrub_read(caddr_t src, u_int blks)
 	!
 
-	.seg ".text"
+	.section ".text"
 	.align	4
 
 	ENTRY(memscrub_read)
-	srl	%o1, 0, %o1			! clear upper word of blk count
-        rd	%fprs, %o2			! get the status of fp
-	wr	%g0, FPRS_FEF, %fprs		! enable fp
+	srl	%o1, 0, %o1			/* clear upper word of blk count */
+	rd	%fprs, %o2			/* get the status of fp */
+	wr	%g0, FPRS_FEF, %fprs		/* enable fp */
 
 1:
 	prefetch [%o0 + 8*64], 0
@@ -68,6 +68,6 @@
 	add	%o0, 64, %o0
 
 	retl
-	wr	%o2, 0, %fprs			! restore fprs (disabled)
+	wr	%o2, 0, %fprs			/* restore fprs (disabled) */
 	SET_SIZE(memscrub_read)
 

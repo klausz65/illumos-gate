@@ -29,6 +29,10 @@
 #include <sys/asi.h>
 #include "assym.h"
 
+	/* GNU assembler */
+	.register	%g2, #scratch
+	.register	%g3, #scratch
+
 	ENTRY_NP(dtrace_getipl)
 	retl
 	rdpr	%pil, %o0
@@ -120,7 +124,7 @@
 	mov	%g4, %o0
 1:
 	!
-	! The caller has been flushed to the stack.  This is unlikely
+	! The caller has been flushed to the stack. This is unlikely
 	! (interrupts are disabled in dtrace_probe()), but possible (the
 	! interrupt inducing the spill may have been taken before the
 	! call to dtrace_probe()).
@@ -240,7 +244,7 @@
 	be	2f				! If so, we're done
 	cmp	%g1, %o2			! Compare to limit
 	bl,a	0b				! If less, take another lap
-	lduba	[%o0 + %g1]ASI_USER, %g2	!   delay: load user byte
+	lduba	[%o0 + %g1]ASI_USER, %g2	! delay: load user byte
 2:
 	retl
 	nop
@@ -281,7 +285,7 @@
 
 	! check for an error if the count is 4k-aligned
 	andcc	%g1, 0xfff, %g0
-	bnz,pt  %icc, 1f
+	bnz,pt	%icc, 1f
 	inc	%g1
 	lduh	[%o3], %g3
 	andcc	%g3, CPU_DTRACE_BADADDR, %g0
@@ -407,7 +411,7 @@
 	rdpr	%cwp, %g4		! remember our window so we can return
 	rdpr	%canrestore, %g2	! compute the first user window
 	sub	%g4, %g2, %g2		! current = %cwp - %canrestore -
-	subcc	%g2, %o0, %g2		!     %otherwin
+	subcc	%g2, %o0, %g2		! %otherwin
 
 	bge,pt	%xcc, 1f		! normalize the window if necessary
 	sethi	%hi(nwin_minus_one), %g3

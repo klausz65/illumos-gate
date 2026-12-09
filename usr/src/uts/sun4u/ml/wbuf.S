@@ -35,6 +35,11 @@
 
 #include "assym.h"
 
+	/* GNU assembler */
+	.register	%g2, #scratch
+	.register	%g3, #scratch
+
+
 	/*
 	 * Spill fault handlers
 	 *   sn0 - spill normal tl 0
@@ -221,7 +226,7 @@
 	rdpr	%tstate, %g5
 	and	%g5, TSTATE_CWP, %g5
 	ba,pt	%xcc, user_trap
-	  wrpr	%g0, %g5, %cwp
+	wrpr	%g0, %g5, %cwp
 	SET_SIZE(fault_64bit_sn0)
 
 	!
@@ -409,21 +414,21 @@
 	rdpr	%wstate, %l1
 	sllx	%l1, WSTATE_SHIFT, %l1
 	wrpr	%l1, WSTATE_K64, %wstate
-	sethi   %hi(kcontextreg), %g5           ! mov   KCONTEXT, %g5
-        ldx     [%g5 + %lo(kcontextreg)], %g5
+	sethi	%hi(kcontextreg), %g5		! mov   KCONTEXT, %g5
+	ldx	[%g5 + %lo(kcontextreg)], %g5
 	mov	MMU_PCONTEXT, %g6
 	ldxa	[%g6]ASI_MMU_CTX, %g7
 	xor	%g5, %g7, %g7
 	srlx	%g7, CTXREG_NEXT_SHIFT, %g7
 	brz	%g7, 1f				! if N_pgsz0/1 changed, need demap
-	  nop
+	nop
 	mov	DEMAP_ALL_TYPE, %g7
 	stxa	%g0, [%g7]ASI_DTLB_DEMAP
 	stxa	%g0, [%g7]ASI_ITLB_DEMAP
 1:
 	stxa	%g5, [%g6]ASI_MMU_CTX
-	sethi   %hi(FLUSH_ADDR), %g5
-	flush   %g5
+	sethi	%hi(FLUSH_ADDR), %g5
+	flush	%g5
 
 	ba,pt	%xcc, priv_trap
 	nop
@@ -432,13 +437,13 @@
 	ENTRY_NP(fault_64bit_fn0)
 	FAULT_WINTRACE(%g1, %g2, %g3, TT_F64_FN0)
 	b	.fault_fn0_common
-	  nop
+	nop
 	SET_SIZE(fault_64bit_fn0)
 
 	ENTRY_NP(fault_64bit_fn1)
 	FAULT_WINTRACE(%g1, %g2, %g3, TT_F64_FN1)
 	b	.fault_fn1_common
-	  nop
+	nop
 	SET_SIZE(fault_64bit_fn1)
 
 	/*

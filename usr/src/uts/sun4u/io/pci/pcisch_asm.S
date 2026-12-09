@@ -32,12 +32,12 @@
 
 #define	VIS_BLOCKSIZE	64
 
-	.seg    ".data"
-	.align  VIS_BLOCKSIZE
-	.type   sync_buf, #object
+	.section	".data"
+	.align	VIS_BLOCKSIZE
+	.type	sync_buf, #object
 sync_buf:
-	.skip   VIS_BLOCKSIZE
-	.size   sync_buf, VIS_BLOCKSIZE
+	.skip	VIS_BLOCKSIZE
+	.size	sync_buf, VIS_BLOCKSIZE
 
 	ENTRY(tomatillo_store_store_order)
 	set	sync_buf, %o1
@@ -45,10 +45,10 @@ sync_buf:
 	rd	%fprs, %o2			! %o2 = saved fprs
 	or	%o2, FPRS_FEF, %o3
 	wr	%g0, %o3, %fprs			! make sure fp is enabled
-	stda    %d0, [%o1]ASI_BLK_COMMIT_P
+	stda	%d0, [%o1]ASI_BLK_COMMIT_P
 	wr	%o2, 0, %fprs			! restore fprs
 
 	retl
-	membar  #Sync
+	membar	#Sync
 	SET_SIZE(tomatillo_store_store_order)
 

@@ -33,26 +33,30 @@
 
 #include "assym.h"
 
+	/* GNU assembler */
+	.register	%g2, #scratch
+	.register	%g3, #scratch
+
 /*
  * Prefetch considerations
  *
- * We prefetch one cacheline ahead.  This may not be enough on Serengeti
+ * We prefetch one cacheline ahead. This may not be enough on Serengeti
  * systems - see default_copyout() etc which prefetch 5 lines ahead.
  * On the other hand, we expect most of the source buffers to be
  * recently used enough to be cached.
  *
- * On US-I the prefetches are inoperative.  On US-II they preload the E$;
+ * On US-I the prefetches are inoperative. On US-II they preload the E$;
  * the mainloop unrolling and load-buffer should cover loads from E$.
  * The stores appear to be the slow point on US-II.
  *
  * On US-IIICu the prefetch preloads the L2$ too, but there is no load
- * buffer so the loads will stall for D$ miss, L2$ hit.  The hardware
- * auto-prefetch is not activated by integer loads.  No solution
+ * buffer so the loads will stall for D$ miss, L2$ hit. The hardware
+ * auto-prefetch is not activated by integer loads. No solution
  * in sight for this, barring odd games with FP read, write, integer read.
  *
  * US-IV (Panther) appears similar to US-IIICu, except that a strong
- * variant of prefetch is available which can take TLB traps.  We don't
- * use this.  The h/w prefetch stride can be set to 64, 128 or 192,
+ * variant of prefetch is available which can take TLB traps. We don't
+ * use this. The h/w prefetch stride can be set to 64, 128 or 192,
  * and they only reach to the L2$ (we don't use these either).
  * L2$ load-to-use latency is 15 cycles (best).
  */
@@ -63,7 +67,7 @@
  * Do a 16 bit one's complement sum of a given number of (16-bit)
  * halfwords. The halfword pointer must not be odd.
  *	%o0 address; %o1 count; %o2 sum accumulator; %o4 temp
- * 	%g2 and %g3 used in main loop
+ *	%g2 and %g3 used in main loop
  *
  * (from @(#)ocsum.s 1.3 89/02/24 SMI)
  *
@@ -73,7 +77,7 @@
 
 /*
  * On ttcp transmits, called once per ocsum_copyin but with a small
- * block ( >99.9% ).  Could be the tx hdrs?  How many acks/seg are we rxing?
+ * block ( >99.9% ). Could be the tx hdrs? How many acks/seg are we rxing?
  * On ttcp receives, called more than once per ocsum_copyout. Rx hdrs
  * and tx acks?
  *

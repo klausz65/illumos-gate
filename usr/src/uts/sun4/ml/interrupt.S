@@ -36,10 +36,13 @@
 #include <sys/traptrace.h>
 #endif /* TRAPTRACE */
 
+	/* GNU assembler */
+	.register	%g2, #scratch
+	.register	%g3, #scratch
 
 /*
  * (TT 0x40..0x4F, TL>0) Interrupt Level N Handler (N == 1..15)
- * 	Register passed from LEVEL_INTERRUPT(level)
+ * Register passed from LEVEL_INTERRUPT(level)
  *	%g4 - interrupt request level
  */
 	ENTRY_NP(pil_interrupt)
@@ -78,7 +81,7 @@
 	ldn	[%g7], %g3		! %g3 = next intr_vec_t
 	brnz,pn	%g3, 2f			! branch if next intr_vec_t non NULL
 	stn	%g3, [%g6]		! update cpu->m_cpu.intr_head[pil]
-	add	%g1, INTR_TAIL, %g6	! %g6 =  &cpu->m_cpu.intr_tail
+	add	%g1, INTR_TAIL, %g6	! %g6 = &cpu->m_cpu.intr_tail
 	stn	%g0, [%g5 + %g6]	! clear cpu->m_cpu.intr_tail[pil]
 	mov	1, %g5			! %g5 = 1
 	sll	%g5, %g4, %g5		! %g5 = 1 << pil
@@ -207,7 +210,7 @@ _spurious:
 	inc	os3;							\
 	stx	os3, [cpu + os2];					\
 	sll	ls1, CPTRSHIFT, os2;					\
-	add	cpu,  INTR_HEAD, os1;					\
+	add	cpu, INTR_HEAD, os1;					\
 	add	os1, os2, os1;						\
 	ldn	[os1], os3;
 
@@ -239,9 +242,9 @@ _spurious:
 	mov	1, os1;							\
 	sll	os1, ls1, os1;						\
 	wr	os1, CLEAR_SOFTINT;					\
-5:	lduh	[os3 + IV_FLAGS], ls1;                                  \
+5:	lduh	[os3 + IV_FLAGS], ls1;					\
 	andn	ls1, IV_SOFTINT_PEND, ls1;				\
-	sth	ls1, [os3 + IV_FLAGS];				        \
+	sth	ls1, [os3 + IV_FLAGS];					\
 	stn	%g0, [os2];						\
 	wrpr	%g0, ls2, %pstate;					\
 	mov	os3, ls1;						\
@@ -256,7 +259,7 @@ _spurious:
 	rdpr	%pstate, os3;						\
 	andn	os3, PSTATE_IE | PSTATE_AM, os2;			\
 	wrpr	%g0, os2, %pstate;					\
-	TRACE_PTR(os1, os2); 						\
+	TRACE_PTR(os1, os2);						\
 	ldn	[os4 + PC_OFF], os2;					\
 	stna	os2, [os1 + TRAP_ENT_TPC]%asi;				\
 	ldx	[os4 + TSTATE_OFF], os2;				\
@@ -289,7 +292,7 @@ _spurious:
 	rdpr	%pstate, os3;						\
 	andn	os3, PSTATE_IE | PSTATE_AM, os2;			\
 	wrpr	%g0, os2, %pstate;					\
-	TRACE_PTR(os1, os2); 						\
+	TRACE_PTR(os1, os2);						\
 	stna	%g0, [os1 + TRAP_ENT_TPC]%asi;				\
 	stxa	%g0, [os1 + TRAP_ENT_TSTATE]%asi;			\
 	mov	os3, os4;						\
@@ -504,7 +507,7 @@ _spurious:
 	ld	[%o2 + CPU_FTRACE_STATE], %o4	! %o2 = curthread->t_cpu
 	btst	FTRACE_ENABLED, %o4
 	be,pt	%icc, 1f			! skip if ftrace disabled
-	  mov	%l1, %o5
+	mov	%l1, %o5
 	!
 	! Tracing is enabled - write the trace entry.
 	!
@@ -594,7 +597,7 @@ _spurious:
 1:
 	ldx	[%o1], %o5			! old counter in o5
 	add	%o5, %l2, %o0			! new counter in o0
- 	stx	%o0, [%o1 + 8]			! store into intrstat[pil][1]
+	stx	%o0, [%o1 + 8]			! store into intrstat[pil][1]
 	casx	[%o1], %o5, %o0			! and into intrstat[pil][0]
 	cmp	%o5, %o0
 	bne,pn	%xcc, 1b
@@ -635,8 +638,8 @@ _spurious:
 	andcc	%o5, CPU_QUIESCED, %g0
 	bnz,pn	%xcc, 1f
 
-	ldn     [THREAD_REG + T_INTR], %o5      ! pinning anything?
-	brz,pn  %o5, 3f				! if not, don't inc intrcnt
+	ldn	[THREAD_REG + T_INTR], %o5	! pinning anything?
+	brz,pn	%o5, 3f				! if not, don't inc intrcnt
 
 	ldub	[%o2 + CPU_INTRCNT], %o5	! delay - %o5 = cpu_intrcnt
 	inc	%o5
@@ -712,7 +715,7 @@ _spurious:
 	!
 	! If there is still an interrupted thread underneath this one,
 	! then the interrupt was never blocked and the return is fairly
-	! simple.  Otherwise jump to intr_thread_exit.
+	! simple. Otherwise jump to intr_thread_exit.
 	!
 	ldn	[THREAD_REG + T_INTR], %o4	! pinned thread
 	brz,pn	%o4, intr_thread_exit		! branch if none
@@ -770,7 +773,7 @@ _spurious:
 	!
 	! An interrupt returned on what was once (and still might be)
 	! an interrupt thread stack, but the interrupted process is no longer
-	! there.  This means the interrupt must have blocked.
+	! there. This means the interrupt must have blocked.
 	!
 	! There is no longer a thread under this one, so put this thread back
 	! on the CPU's free list and resume the idle thread which will dispatch
@@ -803,9 +806,9 @@ _spurious:
 	wrpr	%g0, %l2, %pstate
 #endif /* TRAPTRACE */
 	! cpu_stats.sys.intrblk++
-        ldx	[%o2 + CPU_STATS_SYS_INTRBLK], %o4
-        inc     %o4
-        stx	%o4, [%o2 + CPU_STATS_SYS_INTRBLK]
+	ldx	[%o2 + CPU_STATS_SYS_INTRBLK], %o4
+	inc	%o4
+	stx	%o4, [%o2 + CPU_STATS_SYS_INTRBLK]
 	!
 	! Put thread back on the interrupt thread list.
 	!
@@ -875,7 +878,7 @@ intr_thread_t_intr_start_zero:
  *		%o7       = return linkage to trap code
  *		%g7       = current thread
  *		%pstate   = normal globals, interrupts enabled,
- *		            privileged, fp disabled
+ *			    privileged, fp disabled
  *		%pil      = PIL_MAX
  *
  *	Register Usage
@@ -1111,12 +1114,12 @@ no_onfault:
 3:
 	! Store starting timestamp for this PIL in CPU structure at
 	! cpu.cpu_m.pil_high_start[PIL - (LOCK_LEVEL + 1)]
-        sub     %o2, LOCK_LEVEL + 1, %o4	! convert PIL to array index
-	sllx    %o4, 3, %o4			! index to byte offset
+	sub	%o2, LOCK_LEVEL + 1, %o4	! convert PIL to array index
+	sllx	%o4, 3, %o4			! index to byte offset
 	add	%o4, CPU_MCPU, %o4	! CPU_PIL_HIGH_START is too large
 	add	%o4, MCPU_PIL_HIGH_START, %o4
 	RD_CLOCK_TICK_NO_SUSPEND_CHECK(%o5, %l2)
-        stx     %o5, [%o3 + %o4]
+	stx	%o5, [%o3 + %o4]
 
 	wrpr	%g0, %o2, %pil			! enable interrupts
 
@@ -1144,7 +1147,7 @@ no_onfault:
 	brz	%o1, 3f
 	nop
 
-	rdpr 	%pstate, %g5
+	rdpr	%pstate, %g5
 	andn	%g5, PSTATE_IE, %g1
 	wrpr	%g0, %g1, %pstate		! Disable vec interrupts
 
@@ -1160,7 +1163,7 @@ no_onfault:
 
 3:
 	cmp	%o2, PIL_14
-	be	tick_rtt			!  cpu-specific tick processing
+	be	tick_rtt			! cpu-specific tick processing
 	nop
 	.global	current_thread_complete
 current_thread_complete:
@@ -1201,12 +1204,12 @@ current_thread_complete:
 	st	%l2, [%o3 + CPU_INTR_ACTV]
 
 	! Take timestamp, compute interval, update cumulative counter.
-        sub     %o2, LOCK_LEVEL + 1, %o4	! PIL to array index
-	sllx    %o4, 3, %o4			! index to byte offset
+	sub	%o2, LOCK_LEVEL + 1, %o4	! PIL to array index
+	sllx	%o4, 3, %o4			! index to byte offset
 	add	%o4, CPU_MCPU, %o4	! CPU_PIL_HIGH_START is too large
 	add	%o4, MCPU_PIL_HIGH_START, %o4
 	RD_CLOCK_TICK_NO_SUSPEND_CHECK(%o5, %o0)
-	ldx     [%o3 + %o4], %o0
+	ldx	[%o3 + %o4], %o0
 #ifdef DEBUG
 	! ASSERT(cpu.cpu_m.pil_high_start[pil - (LOCK_LEVEL + 1)] != 0)
 	brnz,pt	%o0, 9f
@@ -1402,7 +1405,7 @@ current_thread_nested_PIL_not_found:
 	SET_SIZE(enable_vec_intr)
 
 	ENTRY_NP(cbe_level14)
-	save    %sp, -SA(MINFRAME), %sp ! get a new window
+	save	%sp, -SA(MINFRAME), %sp ! get a new window
 	!
 	! Make sure that this is from TICK_COMPARE; if not just return
 	!
@@ -1432,7 +1435,7 @@ current_thread_nested_PIL_not_found:
 	! set %set_softint.
 	!
 	! Register usage
-	! 	%i0 - pointer to intr_vec_t (iv)
+	!	%i0 - pointer to intr_vec_t (iv)
 	!	%l2 - requested pil
 	!	%l4 - cpu
 	!	%l5 - pstate
@@ -1497,7 +1500,7 @@ current_thread_nested_PIL_not_found:
 	!
 	! Register usage
 	!	Arguments:
-	! 	%g1 - Pointer to intr_vec_t (iv)
+	!	%g1 - Pointer to intr_vec_t (iv)
 	!
 	!	Internal:
 	!	%g2 - pil
@@ -1581,10 +1584,10 @@ current_thread_nested_PIL_not_found:
 	!
 	! Register usage
 	!	Arguments:
-	! 	%g1 - inumber
+	!	%g1 - inumber
 	!
 	!	Internal:
-	! 	%g1 - softint pil mask
+	!	%g1 - softint pil mask
 	!	%g2 - pil of intr_vec_t
 	!	%g3 - pointer to current intr_vec_t (iv)
 	!	%g4 - cpu
@@ -1766,7 +1769,7 @@ current_thread_nested_PIL_not_found:
 
 /*
  * Set CPU's base SPL level, based on which interrupt levels are active.
- * 	Called at spl7 or above.
+ * Called at spl7 or above.
  */
 
 	ENTRY_NP(set_base_spl)
@@ -1780,7 +1783,7 @@ current_thread_nested_PIL_not_found:
  */
 _intr_set_spl:					! intr_thread_exit enters here
 	!
-	! Determine highest interrupt level active.  Several could be blocked
+	! Determine highest interrupt level active. Several could be blocked
 	! at higher levels than this one, so must convert flags to a PIL
 	! Normally nothing will be blocked, so test this first.
 	!

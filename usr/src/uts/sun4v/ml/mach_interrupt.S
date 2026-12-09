@@ -42,6 +42,9 @@
 #include <sys/traptrace.h>
 #endif /* TRAPTRACE */
 
+	/* GNU assembler */
+	.register	%g2, #scratch
+	.register	%g3, #scratch
 
 /*
  * (TT 0x7c, TL>0) CPU Mondo Queue Handler
@@ -121,7 +124,7 @@
 	set	KERNELBASE, %g4
 	cmp	%g5, %g4
 	bl,pn	%xcc, 2f		! branch if bad %pc
-	  nop
+	nop
 
 
 	/*
@@ -141,21 +144,21 @@ sfmmu_shctx_cpu_mondo_patch:
 	set	OFW_START_ADDR, %g4	! Check if this a call into OBP?
 	cmp	%g5, %g4
 	bl,pt %xcc, 1f
-	  nop
+	nop
 	set	OFW_END_ADDR, %g4
 	cmp	%g5, %g4
 	bg,pn %xcc, 1f
-	  nop
+	nop
 	mov	MMU_PCONTEXT, %g3
 	ldxa	[%g3]ASI_MMU_CTX, %g4
 	cmp	%g4, INVALID_CONTEXT	! Check if we are in kernel mode
 	ble,pn %xcc, 1f			! or the primary context is invalid
-	  nop
+	nop
 	set	INVALID_CONTEXT, %g4	! Invalidate contexts - compatability
-	stxa    %g4, [%g3]ASI_MMU_CTX	! mode ensures shared contexts are also
-	mov     MMU_SCONTEXT, %g3	! invalidated.
-	stxa    %g4, [%g3]ASI_MMU_CTX
-	membar  #Sync
+	stxa	%g4, [%g3]ASI_MMU_CTX	! mode ensures shared contexts are also
+	mov	MMU_SCONTEXT, %g3	! invalidated.
+	stxa	%g4, [%g3]ASI_MMU_CTX
+	membar	#Sync
 	mov	%o0, %g3		! save output regs
 	mov	%o1, %g4
 	mov	%o5, %g6
@@ -164,7 +167,7 @@ sfmmu_shctx_cpu_mondo_patch:
 	mov	MMU_TSB_CTXNON0, %o5
 	ta	FAST_TRAP		! set TSB info for user process
 	brnz,a,pn %o0, ptl1_panic
-	  mov	PTL1_BAD_HCALL, %g1
+	mov	PTL1_BAD_HCALL, %g1
 	mov	%g3, %o0		! restore output regs
 	mov	%g4, %o1
 	mov	%g6, %o5
@@ -322,13 +325,13 @@ sfmmu_shctx_cpu_mondo_patch:
 	/* Never Reached */
 	SET_SIZE(dev_mondo)
 
-	.seg	".data"
+	.section	".data"
 	.global	cpu_mondo_inval
 	.align	8
 cpu_mondo_inval:
 	.skip	8
 
-	.seg	".text"
+	.section	".text"
 
 
 /*
@@ -359,7 +362,7 @@ cpu_mondo_inval:
 	add	%g4, %g7, %g7			! %g7=PA of ER in kernel buf
 
 	ldxa	[%g7]ASI_MEM, %g5		! %g5=first 8 byte of ER buf
-	cmp	0, %g5
+	tst	%g5
 	bne,pn	%xcc, 1f			! first 8 byte is not 0
 	nop
 
@@ -416,7 +419,7 @@ cpu_mondo_inval:
 	rdpr	%pil, %g4
 	cmp	%g4, PIL_14
 	ba	sys_trap
-	  movl	%icc, PIL_14, %g4
+	movl	%icc, PIL_14, %g4
 
 	/*
 	 * We are here because the C routine is not able to process
@@ -440,7 +443,7 @@ cpu_mondo_inval:
 	rdpr	%pil, %g4
 	cmp	%g4, PIL_14
 	ba	sys_trap
-	  movl	%icc, PIL_14, %g4
+	movl	%icc, PIL_14, %g4
 
 0:	retry
 
@@ -482,7 +485,7 @@ cpu_mondo_inval:
 	add	%g4, %g7, %g7			! %g7 = PA of ER in kernel buf
 
 	ldxa	[%g7]ASI_MEM, %g5		! %g5 = first 8 byte of ER buf
-	cmp	0, %g5
+	tst	%g5
 	bne,pn	%xcc, 1f			! first 8 byte is not 0
 	nop
 
@@ -600,7 +603,7 @@ cpu_mondo_inval:
 	rdpr	%pil, %g4
 	cmp	%g4, PIL_14
 	ba	sys_trap
-	  movl	%icc, PIL_14, %g4
+	movl	%icc, PIL_14, %g4
 
 	/*
 	 * We are here because the C routine is not able to process
@@ -612,7 +615,7 @@ cpu_mondo_inval:
 	rdpr	%pil, %g4
 	cmp	%g4, PIL_14
 	ba	sys_trap
-	  movl	%icc, PIL_14, %g4
+	movl	%icc, PIL_14, %g4
 
 0:	retry
 

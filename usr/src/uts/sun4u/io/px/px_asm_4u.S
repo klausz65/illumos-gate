@@ -36,7 +36,7 @@
 
 ! px_phys_peek_4u: Do physical address read.
 !
-! %o0 is size in bytes - Must be 8, 4, 2 or 1.  Invalid sizes default to 1.
+! %o0 is size in bytes - Must be 8, 4, 2 or 1. Invalid sizes default to 1.
 ! %o1 is address to read
 ! %o2 is address to save value into
 ! %o3 is 0 for little endian, non-zero for big endian
@@ -50,6 +50,9 @@
 !
 ! Assumes alignment is correct and that on_trap handling has been installed
 
+	/* GNU assembler */ 
+	.register	%g2, #scratch
+
 	ENTRY(px_phys_peek_4u)
 
 	rdpr	%pstate, %o4		! Disable interrupts if not already
@@ -62,7 +65,7 @@
 	tst	%o3			! Set up %asi with modifier for
 	movz	%xcc, ASI_IOL, %g1	! Big/little endian physical space
 	movnz	%xcc, ASI_IO, %g1
-	mov	%g1, %asi
+	wr	%g0, %g1, %asi
 
 	cmp	%o0, 8			! 64-bit?
 	bne	.peek_int
@@ -96,7 +99,7 @@
 	rdpr	%pstate, %o4
 	wrpr	%o4, PSTATE_IE, %pstate
 .peek_ints_done:
-	mov     %g0, %o0
+	mov	%g0, %o0
 	retl
 	nop
 	SET_SIZE(px_phys_peek_4u)
@@ -104,7 +107,7 @@
 
 ! px_phys_poke_4u: Do physical address write.
 !
-! %o0 is size in bytes - Must be 8, 4, 2 or 1.  Invalid sizes default to 1.
+! %o0 is size in bytes - Must be 8, 4, 2 or 1. Invalid sizes default to 1.
 ! %o1 is address to write to
 ! %o2 is address to read from
 ! %o3 is 0 for little endian, non-zero for big endian
@@ -118,7 +121,7 @@
 	tst	%o3
 	movz	%xcc, ASI_IOL, %g1	! Big/little endian physical space
 	movnz	%xcc, ASI_IO, %g1
-	mov	%g1, %asi
+	wr	%g0, %g1, %asi
 
 	cmp	%o0, 8			! 64 bit?
 	bne	.poke_int

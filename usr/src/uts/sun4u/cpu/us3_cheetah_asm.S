@@ -50,6 +50,10 @@
 #include <sys/traptrace.h>
 #endif /* TRAPTRACE */
 
+	/* GNU assembler */
+	.register	%g2, #scratch
+	.register	%g3, #scratch
+
 /* BEGIN CSTYLED */
 
 /*
@@ -72,7 +76,7 @@
 
 /*
  * Fast ECC error at TL>0 handler
- * We get here via trap 70 at TL>0->Software trap 0 at TL>0.  We enter
+ * We get here via trap 70 at TL>0->Software trap 0 at TL>0. We enter
  * this routine with %g1 and %g2 already saved in %tpc, %tnpc and %tstate.
  * For a complete description of the Fast ECC at TL>0 handling see the
  * comment block "Cheetah/Cheetah+ Fast ECC at TL>0 trap strategy" in
@@ -87,17 +91,17 @@
 	 * This macro turns off the D$/I$ if they are on and saves their
 	 * original state in ch_err_tl1_tmp, saves all the %g registers in the
 	 * ch_err_tl1_data structure, updates the ch_err_tl1_flags and saves
-	 * the %tpc in ch_err_tl1_tpc.  At the end of this macro, %g1 will
+	 * the %tpc in ch_err_tl1_tpc. At the end of this macro, %g1 will
 	 * point to the ch_err_tl1_data structure and the original D$/I$ state
-	 * will be saved in ch_err_tl1_tmp.  All %g registers except for %g1
+	 * will be saved in ch_err_tl1_tmp. All %g registers except for %g1
 	 * will be available.
 	 */
 	CH_ERR_TL1_FECC_ENTER;
 
 	/*
-	 * Get the diagnostic logout data.  %g4 must be initialized to
+	 * Get the diagnostic logout data. %g4 must be initialized to
 	 * current CEEN state, %g5 must point to logout structure in
-	 * ch_err_tl1_data_t.  %g3 will contain the nesting count upon
+	 * ch_err_tl1_data_t. %g3 will contain the nesting count upon
 	 * return.
 	 */
 	ldxa	[%g0]ASI_ESTATE_ERR, %g4
@@ -111,7 +115,7 @@
 	 */
 	cmp	%g3, CLO_NESTING_MAX
 	bge	fecc_tl1_err
-	  nop
+	nop
 
 	/*
 	 * Save the current CEEN and NCEEN state in %g7 and turn them off
@@ -137,7 +141,7 @@
 	ASM_LDX(%g6, ecache_tl1_flushaddr)
 	cmp	%g6, -1		! check if address is valid
 	be	%xcc, fecc_tl1_err
-	  nop
+	nop
 	CH_ECACHE_FLUSHALL(%g4, %g5, %g6)
 
 	/*
@@ -152,7 +156,7 @@
 	ldxa	[%g1 + CH_ERR_TL1_TMP]%asi, %g3
 	andcc	%g3, CH_ERR_TSTATE_DC_ON, %g0
 	bz	%xcc, 3f
-	  nop
+	nop
 
 	/*
 	 * Flush the D$.
@@ -175,7 +179,7 @@
 	ldxa	[%g1 + CH_ERR_TL1_TMP]%asi, %g3
 	andcc	%g3, CH_ERR_TSTATE_IC_ON, %g0
 	bz	%xcc, 4f
-	  nop
+	nop
 
 	/*
 	 * Flush the I$.
@@ -204,7 +208,7 @@
 	ld	[%g6 + TRAPTR_LIMIT], %g5
 	tst	%g5
 	be	%icc, skip_traptrace
-	  nop
+	nop
 	ldx	[%g6 + TRAPTR_PBASE], %g5
 	ld	[%g6 + TRAPTR_OFFSET], %g4
 	add	%g5, %g4, %g5
@@ -260,7 +264,7 @@ skip_traptrace:
 	 */
 	ldxa	[%g1 + CH_ERR_TL1_NEST_CNT]%asi, %g2
 	brnz	%g2, 6f
-	  nop
+	nop
 
 	/*
 	 * If a UCU followed by a WDU has occurred go ahead and panic
@@ -272,20 +276,20 @@ skip_traptrace:
 	sllx	%g4, C_AFSR_UCU_SHIFT, %g4
 	btst	%g4, %g3		! UCU in original AFSR?
 	bz	%xcc, 6f
-	  nop
+	nop
 	ldxa	[%g0]ASI_AFSR, %g4	! current AFSR
 	or	%g3, %g4, %g3		! %g3 = original + current AFSR
 	set	1, %g4
 	sllx	%g4, C_AFSR_WDU_SHIFT, %g4
 	btst	%g4, %g3		! WDU in original or current AFSR?
 	bnz	%xcc, fecc_tl1_err
-	  nop
+	nop
 
 6:
 	/*
 	 * We fall into this macro if we've successfully logged the error in
 	 * the ch_err_tl1_data structure and want the PIL15 softint to pick
-	 * it up and log it.  %g1 must point to the ch_err_tl1_data structure.
+	 * it up and log it. %g1 must point to the ch_err_tl1_data structure.
 	 * Restores the %g registers and issues retry.
 	 */
 	CH_ERR_TL1_EXIT;
@@ -367,7 +371,7 @@ skip_traptrace:
 	subcc	%o2, 8, %o2
 	ldxa	[%g1 + %o2]ASI_MEM, %g2
 	bge	1b
-	  stxa	%g2, [%g1 + %o2]ASI_MEM
+	stxa	%g2, [%g1 + %o2]ASI_MEM
 
 	/* now overwrite the bad data */
 	setx	0xbadecc00badecc01, %g1, %g2
@@ -390,7 +394,7 @@ skip_traptrace:
 
 	/* return and re-enable IE and AM */
 	retl
-	  wrpr	%g0, %o4, %pstate
+	wrpr	%g0, %o4, %pstate
 	SET_SIZE(clearphys)
 
 
@@ -406,7 +410,7 @@ skip_traptrace:
 	ECACHE_FLUSH_LINE(%o0, %o1, %o2, %o3)
 
 	retl
-	  nop
+	nop
 	SET_SIZE(ecache_flush_line)
 
 /*

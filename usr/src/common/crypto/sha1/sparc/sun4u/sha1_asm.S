@@ -35,28 +35,6 @@
 
 #endif /* _KERNEL */
 
-#if defined(lint)
-
-#ifdef _KERNEL
-
-/* ARGSUSED */
-int
-sha1_savefp(kfpu_t *fpu, int svfp_ok)
-{ return(0); }
-
-/* ARGSUSED */
-void
-sha1_restorefp(kfpu_t *fpu)
-{}
-
-#endif /* _KERNEL */
-
-/* ARGSUSED */
-void
-SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
-{}
-
-#else /* defined(lint) */
 
 #ifdef _KERNEL
 
@@ -165,7 +143,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	xor		%l1, %l4, %l1
 	ld		[%i1 + 4], %f17
 
-	srl		%o1,  2, %l7
+	srl		%o1, 2, %l7
 	or		%l0, %l3, %l0
 	ld		[%i1 + 8], %f30
 
@@ -194,7 +172,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	ld		[%i1 + 28], %f27
 	fzero		%f52
 
-	srl		%o0,  2, %l7
+	srl		%o0, 2, %l7
 	or		%l0, %l3, %l0
 	ld		[%i1 + 32], %f24
 
@@ -222,7 +200,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	xor		%l1, %l4, %l1
 	ld		[%i1 + 52], %f21
 
-	srl		%o5,  2, %l7
+	srl		%o5, 2, %l7
 	or		%l0, %l3, %l0
 	fxor		%f16, %f30, %f38
 	ld		[%i1 + 56], %f18
@@ -252,7 +230,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	ldd		[%i3 + 8], %f54
 	fxor		%f38, %f24, %f38
 
-	srl		%o4,  2, %l7
+	srl		%o4, 2, %l7
 	or		%l0, %l3, %l0
 	ldd		[%i3 + 0], %f50
 	fxor		%f14, %f22, %f14
@@ -280,7 +258,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	xor		%l1, %l4, %l1
 	fxor		%f28, %f30, %f14
 
-	srl		%o3,  2, %l7
+	srl		%o3, 2, %l7
 	or		%l0, %l3, %l0
 	fand		%f50, %f36, %f2
 
@@ -307,7 +285,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	xor		%l1, %l4, %l1
 	fpadd32s	%f12, %f12, %f12
 
-	srl		%o2,  2, %l7
+	srl		%o2, 2, %l7
 	or		%l0, %l3, %l0
 	fxor		%f26, %f28, %f38
 	fmul8x16	%f2, %f54, %f6
@@ -339,7 +317,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	fors		%f5, %f3, %f0
 	st		%f0, [%i0 + (16*4) + (4)]
 
-	srl		%o1,  2, %l7
+	srl		%o1, 2, %l7
 	or		%l0, %l3, %l0
 	fors		%f12, %f11, %f1
 	st		%f1, [%i0 + (16*4) + (8)]
@@ -369,7 +347,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	xor		%l1, %l4, %l1
 	fxor		%f24, %f26, %f38
 
-	srl		%o0,  2, %l7
+	srl		%o0, 2, %l7
 	or		%l0, %l3, %l0
 	fand		%f50, %f36, %f2
 
@@ -396,7 +374,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	xor		%l1, %l4, %l1
 	fpadd32s	%f12, %f12, %f12
 
-	srl		%o5,  2, %l7
+	srl		%o5, 2, %l7
 	or		%l0, %l3, %l0
 	fxor		%f22, %f24, %f14
 	fmul8x16	%f2, %f54, %f6
@@ -429,7 +407,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	fors		%f5, %f3, %f8
 	st		%f8, [%i0 + (19*4) + (8)]
 
-	srl		%o4,  2, %l7
+	srl		%o4, 2, %l7
 	or		%l0, %l3, %l0
 	fors		%f12, %f11, %f0
 	st		%f0, [%i0 + (19*4) + (0)]
@@ -459,7 +437,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	xor		%l1, %l4, %l1
 	fxor		%f22, %f24, %f14
 
-	srl		%o3,  2, %l7
+	srl		%o3, 2, %l7
 	or		%l0, %l3, %l0
 	fand		%f50, %f36, %f2
 
@@ -487,7 +465,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	xor		%l1, %l4, %l1
 	fpadd32s	%f12, %f12, %f12
 
-	srl		%o2,  2, %l7
+	srl		%o2, 2, %l7
 	or		%l0, %l3, %l0
 	fxor		%f20, %f22, %f38
 	fmul8x16	%f2, %f54, %f6
@@ -519,7 +497,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	fors		%f5, %f3, %f0
 	st		%f0, [%i0 + (22*4) + (4)]
 
-	srl		%o1,  2, %l7
+	srl		%o1, 2, %l7
 	or		%l0, %l3, %l0
 	fors		%f12, %f11, %f1
 	st		%f1, [%i0 + (22*4) + (8)]
@@ -549,7 +527,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	xor		%l1, %l4, %l1
 	fxor		%f18, %f20, %f38
 
-	srl		%o0,  2, %l7
+	srl		%o0, 2, %l7
 	or		%l0, %l3, %l0
 	fand		%f50, %f36, %f2
 
@@ -576,7 +554,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	xor		%l1, %l4, %l1
 	fpadd32s	%f12, %f12, %f12
 
-	srl		%o5,  2, %l7
+	srl		%o5, 2, %l7
 	or		%l0, %l3, %l0
 	fxor		%f16, %f18, %f14
 	fmul8x16	%f2, %f54, %f6
@@ -609,7 +587,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	fors		%f5, %f3, %f8
 	st		%f8, [%i0 + (25*4) + (8)]
 
-	srl		%o4,  2, %l7
+	srl		%o4, 2, %l7
 	or		%l0, %l3, %l0
 	fors		%f12, %f11, %f0
 	st		%f0, [%i0 + (25*4) + (0)]
@@ -639,7 +617,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	xor		%l1, %l4, %l1
 	fxor		%f16, %f18, %f14
 
-	srl		%o3,  2, %l7
+	srl		%o3, 2, %l7
 	or		%l0, %l3, %l0
 	fand		%f50, %f36, %f2
 
@@ -667,7 +645,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	xor		%l1, %l4, %l1
 	fpadd32s	%f12, %f12, %f12
 
-	srl		%o2,  2, %l7
+	srl		%o2, 2, %l7
 	or		%l0, %l3, %l0
 	fxor		%f30, %f16, %f38
 	fmul8x16	%f2, %f54, %f6
@@ -699,7 +677,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	fors		%f5, %f3, %f0
 	st		%f0, [%i0 + (28*4) + (4)]
 
-	srl		%o1,  2, %l7
+	srl		%o1, 2, %l7
 	or		%l0, %l3, %l0
 	fors		%f12, %f11, %f1
 	st		%f1, [%i0 + (28*4) + (8)]
@@ -729,7 +707,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	xor		%l1, %l4, %l1
 	fxor		%f28, %f30, %f38
 
-	srl		%o0,  2, %l7
+	srl		%o0, 2, %l7
 	or		%l0, %l3, %l0
 	fand		%f50, %f36, %f2
 
@@ -743,7 +721,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 
 	add		%l0, %l2, %o4
 
-	ld 		[%i3 + 4 + 16], %g1
+	ld		[%i3 + 4 + 16], %g1
 
 ! Starting round 20
 	sll		%o4, 5, %l0
@@ -764,7 +742,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	fxor		%f26, %f28, %f14
 	fmul8x16	%f2, %f54, %f6
 
-	srl		%o5,  2, %l7
+	srl		%o5, 2, %l7
 	add		%l0, %l4, %l0
 	fxor		%f38, %f22, %f38
 	fmul8x16	%f3, %f54, %f2
@@ -795,7 +773,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	fors		%f12, %f11, %f0
 	st		%f0, [%i0 + (31*4) + (0)]
 
-	srl		%o4,  2, %l7
+	srl		%o4, 2, %l7
 	add		%l0, %l4, %l0
 	fors		%f4, %f7, %f16
 
@@ -823,7 +801,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	add		%l0, %l1, %l0
 	fand		%f50, %f36, %f2
 
-	srl		%o3,  2, %l7
+	srl		%o3, 2, %l7
 	add		%l0, %l4, %l0
 	fand		%f50, %f12, %f10
 
@@ -852,7 +830,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	fxor		%f24, %f26, %f38
 	fmul8x16	%f2, %f54, %f6
 
-	srl		%o2,  2, %l7
+	srl		%o2, 2, %l7
 	add		%l0, %l4, %l0
 	fxor		%f14, %f20, %f14
 	fmul8x16	%f3, %f54, %f2
@@ -882,7 +860,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	fors		%f12, %f11, %f1
 	st		%f1, [%i0 + (34*4) + (8)]
 
-	srl		%o1,  2, %l7
+	srl		%o1, 2, %l7
 	add		%l0, %l4, %l0
 	fors		%f4, %f7, %f30
 
@@ -910,7 +888,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	add		%l0, %l1, %l0
 	fand		%f50, %f36, %f2
 
-	srl		%o0,  2, %l7
+	srl		%o0, 2, %l7
 	add		%l0, %l4, %l0
 	fand		%f50, %f12, %f10
 
@@ -939,7 +917,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	fxor		%f20, %f22, %f14
 	fmul8x16	%f2, %f54, %f6
 
-	srl		%o5,  2, %l7
+	srl		%o5, 2, %l7
 	add		%l0, %l4, %l0
 	fxor		%f38, %f16, %f38
 	fmul8x16	%f3, %f54, %f2
@@ -970,7 +948,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	fors		%f12, %f11, %f0
 	st		%f0, [%i0 + (37*4) + (0)]
 
-	srl		%o4,  2, %l7
+	srl		%o4, 2, %l7
 	add		%l0, %l4, %l0
 	fors		%f4, %f7, %f26
 
@@ -998,7 +976,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	add		%l0, %l1, %l0
 	fand		%f50, %f36, %f2
 
-	srl		%o3,  2, %l7
+	srl		%o3, 2, %l7
 	add		%l0, %l4, %l0
 	fand		%f50, %f12, %f10
 
@@ -1027,7 +1005,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	fxor		%f18, %f20, %f38
 	fmul8x16	%f2, %f54, %f6
 
-	srl		%o2,  2, %l7
+	srl		%o2, 2, %l7
 	add		%l0, %l4, %l0
 	fxor		%f14, %f30, %f14
 	fmul8x16	%f3, %f54, %f2
@@ -1057,7 +1035,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	fors		%f12, %f11, %f1
 	st		%f1, [%i0 + (40*4) + (8)]
 
-	srl		%o1,  2, %l7
+	srl		%o1, 2, %l7
 	add		%l0, %l4, %l0
 	fors		%f4, %f7, %f24
 
@@ -1085,7 +1063,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	add		%l0, %l1, %l0
 	fand		%f50, %f36, %f2
 
-	srl		%o0,  2, %l7
+	srl		%o0, 2, %l7
 	add		%l0, %l4, %l0
 	fand		%f50, %f12, %f10
 
@@ -1112,7 +1090,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	fxor		%f30, %f16, %f14
 	fmul8x16	%f2, %f54, %f6
 
-	srl		%o5,  2, %l7
+	srl		%o5, 2, %l7
 	add		%l0, %l4, %l0
 	fxor		%f38, %f26, %f38
 	fmul8x16	%f3, %f54, %f2
@@ -1143,7 +1121,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	fors		%f12, %f11, %f0
 	st		%f0, [%i0 + (43*4) + (0)]
 
-	srl		%o4,  2, %l7
+	srl		%o4, 2, %l7
 	add		%l0, %l4, %l0
 	fors		%f4, %f7, %f20
 
@@ -1171,7 +1149,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	add		%l0, %l1, %l0
 	fand		%f50, %f36, %f2
 
-	srl		%o3,  2, %l7
+	srl		%o3, 2, %l7
 	add		%l0, %l4, %l0
 	fand		%f50, %f12, %f10
 
@@ -1198,7 +1176,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	fxor		%f28, %f30, %f38
 	fmul8x16	%f2, %f54, %f6
 
-	srl		%o2,  2, %l7
+	srl		%o2, 2, %l7
 	add		%l0, %l4, %l0
 	fxor		%f14, %f24, %f14
 	fmul8x16	%f3, %f54, %f2
@@ -1228,7 +1206,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	fors		%f12, %f11, %f1
 	st		%f1, [%i0 + (46*4) + (8)]
 
-	srl		%o1,  2, %l7
+	srl		%o1, 2, %l7
 	add		%l0, %l4, %l0
 	fors		%f4, %f7, %f18
 
@@ -1256,7 +1234,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	add		%l0, %l1, %l0
 	fand		%f50, %f36, %f2
 
-	srl		%o0,  2, %l7
+	srl		%o0, 2, %l7
 	add		%l0, %l4, %l0
 	fand		%f50, %f12, %f10
 
@@ -1283,7 +1261,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	fxor		%f24, %f26, %f14
 	fmul8x16	%f2, %f54, %f6
 
-	srl		%o5,  2, %l7
+	srl		%o5, 2, %l7
 	add		%l0, %l4, %l0
 	fxor		%f38, %f20, %f38
 	fmul8x16	%f3, %f54, %f2
@@ -1314,7 +1292,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	fors		%f12, %f11, %f0
 	st		%f0, [%i0 + (49*4) + (0)]
 
-	srl		%o4,  2, %l7
+	srl		%o4, 2, %l7
 	add		%l0, %l4, %l0
 	fors		%f4, %f7, %f30
 
@@ -1323,7 +1301,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	fors		%f5, %f3, %f31
 
 	fors		%f12, %f11, %f17
-	ld 		[%i3 + 8 + 16], %g1
+	ld		[%i3 + 8 + 16], %g1
 
 ! Starting round 40
 	sll		%o2, 5, %l0
@@ -1347,7 +1325,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	add		%l6, %l1, %l1
 	fand		%f50, %f12, %f10
 
-	srl		%o3,  2, %l7
+	srl		%o3, 2, %l7
 	add		%l0, %l1, %l0
 	fpadd32		%f36, %f36, %f4
 
@@ -1378,7 +1356,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	fxor		%f14, %f18, %f14
 	fmul8x16	%f3, %f54, %f2
 
-	srl		%o2,  2, %l7
+	srl		%o2, 2, %l7
 	add		%l0, %l1, %l0
 	fmul8x16	%f10, %f54, %f10
 
@@ -1410,7 +1388,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	add		%l6, %l1, %l1
 	fors		%f4, %f7, %f28
 
-	srl		%o1,  2, %l7
+	srl		%o1, 2, %l7
 	add		%l0, %l1, %l0
 	fors		%f5, %f3, %f29
 
@@ -1440,7 +1418,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	add		%l6, %l1, %l1
 	fand		%f50, %f12, %f10
 
-	srl		%o0,  2, %l7
+	srl		%o0, 2, %l7
 	add		%l0, %l1, %l0
 	fpadd32		%f36, %f36, %f4
 
@@ -1471,7 +1449,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	fxor		%f38, %f30, %f38
 	fmul8x16	%f3, %f54, %f2
 
-	srl		%o5,  2, %l7
+	srl		%o5, 2, %l7
 	add		%l0, %l1, %l0
 	fmovs		%f9, %f26
 	fmul8x16	%f10, %f54, %f10
@@ -1504,7 +1482,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	add		%l6, %l1, %l1
 	fors		%f4, %f7, %f24
 
-	srl		%o4,  2, %l7
+	srl		%o4, 2, %l7
 	add		%l0, %l1, %l0
 	fors		%f5, %f3, %f25
 
@@ -1534,7 +1512,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	add		%l6, %l1, %l1
 	fand		%f50, %f12, %f10
 
-	srl		%o3,  2, %l7
+	srl		%o3, 2, %l7
 	add		%l0, %l1, %l0
 	fpadd32		%f36, %f36, %f4
 
@@ -1565,7 +1543,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	fxor		%f14, %f28, %f14
 	fmul8x16	%f3, %f54, %f2
 
-	srl		%o2,  2, %l7
+	srl		%o2, 2, %l7
 	add		%l0, %l1, %l0
 	fmul8x16	%f10, %f54, %f10
 
@@ -1597,7 +1575,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	add		%l6, %l1, %l1
 	fors		%f4, %f7, %f22
 
-	srl		%o1,  2, %l7
+	srl		%o1, 2, %l7
 	add		%l0, %l1, %l0
 	fors		%f5, %f3, %f23
 
@@ -1627,7 +1605,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	add		%l6, %l1, %l1
 	fand		%f50, %f12, %f10
 
-	srl		%o0,  2, %l7
+	srl		%o0, 2, %l7
 	add		%l0, %l1, %l0
 	fpadd32		%f36, %f36, %f4
 
@@ -1658,7 +1636,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	fxor		%f38, %f24, %f38
 	fmul8x16	%f3, %f54, %f2
 
-	srl		%o5,  2, %l7
+	srl		%o5, 2, %l7
 	add		%l0, %l1, %l0
 	fmovs		%f9, %f20
 	fmul8x16	%f10, %f54, %f10
@@ -1691,7 +1669,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	add		%l6, %l1, %l1
 	fors		%f4, %f7, %f18
 
-	srl		%o4,  2, %l7
+	srl		%o4, 2, %l7
 	add		%l0, %l1, %l0
 	fors		%f5, %f3, %f19
 
@@ -1721,7 +1699,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	add		%l6, %l1, %l1
 	fand		%f50, %f12, %f10
 
-	srl		%o3,  2, %l7
+	srl		%o3, 2, %l7
 	add		%l0, %l1, %l0
 	fpadd32		%f36, %f36, %f4
 
@@ -1752,7 +1730,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	fxor		%f14, %f22, %f14
 	fmul8x16	%f3, %f54, %f2
 
-	srl		%o2,  2, %l7
+	srl		%o2, 2, %l7
 	add		%l0, %l1, %l0
 	fmul8x16	%f10, %f54, %f10
 
@@ -1784,7 +1762,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	add		%l6, %l1, %l1
 	fors		%f4, %f7, %f16
 
-	srl		%o1,  2, %l7
+	srl		%o1, 2, %l7
 	add		%l0, %l1, %l0
 	fors		%f5, %f3, %f17
 
@@ -1814,7 +1792,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	add		%l6, %l1, %l1
 	fand		%f50, %f12, %f10
 
-	srl		%o0,  2, %l7
+	srl		%o0, 2, %l7
 	add		%l0, %l1, %l0
 	fpadd32		%f36, %f36, %f4
 
@@ -1845,7 +1823,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	fxor		%f38, %f18, %f38
 	fmul8x16	%f3, %f54, %f2
 
-	srl		%o5,  2, %l7
+	srl		%o5, 2, %l7
 	add		%l0, %l1, %l0
 	fmovs		%f9, %f30
 	fmul8x16	%f10, %f54, %f10
@@ -1878,7 +1856,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	add		%l6, %l1, %l1
 	fors		%f4, %f7, %f28
 
-	srl		%o4,  2, %l7
+	srl		%o4, 2, %l7
 	add		%l0, %l1, %l0
 	fors		%f5, %f3, %f29
 
@@ -1908,7 +1886,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	add		%l6, %l1, %l1
 	fand		%f50, %f12, %f10
 
-	srl		%o3,  2, %l7
+	srl		%o3, 2, %l7
 	add		%l0, %l1, %l0
 	fpadd32		%f36, %f36, %f4
 
@@ -1939,13 +1917,13 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	fxor		%f14, %f16, %f14
 	fmul8x16	%f3, %f54, %f2
 
-	srl		%o2,  2, %l7
+	srl		%o2, 2, %l7
 	add		%l0, %l1, %l0
 	fmul8x16	%f10, %f54, %f10
 
 	or		%l5, %l7, %o2
 	add		%l0, %l2, %o0
-	ld 		[%i3 + 12 + 16], %g1
+	ld		[%i3 + 12 + 16], %g1
 
 ! Starting round 60
 	sll		%o0, 5, %l0
@@ -1968,7 +1946,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	fors		%f12, %f11, %f1
 	st		%f1, [%i0 + (70*4) + (8)]
 
-	srl		%o1,  2, %l7
+	srl		%o1, 2, %l7
 	add		%l0, %l4, %l0
 	fors		%f4, %f7, %f26
 
@@ -1996,7 +1974,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	add		%l0, %l1, %l0
 	fand		%f50, %f36, %f2
 
-	srl		%o0,  2, %l7
+	srl		%o0, 2, %l7
 	add		%l0, %l4, %l0
 	fand		%f50, %f12, %f10
 
@@ -2023,7 +2001,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	fxor		%f16, %f18, %f14
 	fmul8x16	%f2, %f54, %f6
 
-	srl		%o5,  2, %l7
+	srl		%o5, 2, %l7
 	add		%l0, %l4, %l0
 	fxor		%f38, %f28, %f38
 	fmul8x16	%f3, %f54, %f2
@@ -2054,7 +2032,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	fors		%f12, %f11, %f0
 	st		%f0, [%i0 + (73*4) + (0)]
 
-	srl		%o4,  2, %l7
+	srl		%o4, 2, %l7
 	add		%l0, %l4, %l0
 	fors		%f4, %f7, %f22
 
@@ -2082,7 +2060,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	add		%l0, %l1, %l0
 	fand		%f50, %f36, %f2
 
-	srl		%o3,  2, %l7
+	srl		%o3, 2, %l7
 	add		%l0, %l4, %l0
 	fand		%f50, %f12, %f10
 
@@ -2109,7 +2087,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	fxor		%f30, %f16, %f38
 	fmul8x16	%f2, %f54, %f6
 
-	srl		%o2,  2, %l7
+	srl		%o2, 2, %l7
 	add		%l0, %l4, %l0
 	fxor		%f14, %f26, %f14
 	fmul8x16	%f3, %f54, %f2
@@ -2139,7 +2117,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	fors		%f12, %f11, %f1
 	st		%f1, [%i0 + (76*4) + (8)]
 
-	srl		%o1,  2, %l7
+	srl		%o1, 2, %l7
 	add		%l0, %l4, %l0
 	fors		%f4, %f7, %f20
 
@@ -2167,7 +2145,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	add		%l0, %l1, %l0
 	fand		%f50, %f36, %f2
 
-	srl		%o0,  2, %l7
+	srl		%o0, 2, %l7
 	add		%l0, %l4, %l0
 	fand		%f50, %f12, %f10
 
@@ -2194,7 +2172,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	fxor		%f26, %f28, %f14
 	fmul8x16	%f2, %f54, %f6
 
-	srl		%o5,  2, %l7
+	srl		%o5, 2, %l7
 	add		%l0, %l4, %l0
 	fxor		%f38, %f22, %f38
 	fmul8x16	%f3, %f54, %f2
@@ -2221,7 +2199,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	fors		%f12, %f11, %f0
 	st		%f0, [%i0 + (79*4) + (0)]
 
-	srl		%o4,  2, %l7
+	srl		%o4, 2, %l7
 	add		%l0, %l4, %l0
 
 	or		%l5, %l7, %o4
@@ -2238,7 +2216,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	sll		%o3, 30, %l5
 	or		%l0, %l3, %l0
 
-	srl		%o3,  2, %l7
+	srl		%o3, 2, %l7
 	add		%l0, %l1, %l0
 
 	add		%o0, %g1, %l1
@@ -2258,7 +2236,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	sll		%o2, 30, %l5
 	or		%l0, %l3, %l0
 
-	srl		%o2,  2, %l7
+	srl		%o2, 2, %l7
 	add		%l0, %l1, %l0
 
 	add		%o5, %g1, %l1
@@ -2278,7 +2256,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	sll		%o1, 30, %l5
 	or		%l0, %l3, %l0
 
-	srl		%o1,  2, %l7
+	srl		%o1, 2, %l7
 	add		%l0, %l1, %l0
 
 	add		%o4, %g1, %l1
@@ -2298,7 +2276,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	sll		%o0, 30, %l5
 	or		%l0, %l3, %l0
 
-	srl		%o0,  2, %l7
+	srl		%o0, 2, %l7
 	add		%l0, %l1, %l0
 
 	add		%o3, %g1, %l1
@@ -2318,7 +2296,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	sll		%o5, 30, %l5
 	or		%l0, %l3, %l0
 
-	srl		%o5,  2, %l7
+	srl		%o5, 2, %l7
 	add		%l0, %l1, %l0
 
 	add		%o2, %g1, %l1
@@ -2338,7 +2316,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	sll		%o4, 30, %l5
 	or		%l0, %l3, %l0
 
-	srl		%o4,  2, %l7
+	srl		%o4, 2, %l7
 	add		%l0, %l1, %l0
 
 	add		%o1, %g1, %l1
@@ -2358,7 +2336,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	sll		%o3, 30, %l5
 	or		%l0, %l3, %l0
 
-	srl		%o3,  2, %l7
+	srl		%o3, 2, %l7
 	add		%l0, %l1, %l0
 
 	add		%o0, %g1, %l1
@@ -2378,7 +2356,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	sll		%o2, 30, %l5
 	or		%l0, %l3, %l0
 
-	srl		%o2,  2, %l7
+	srl		%o2, 2, %l7
 	add		%l0, %l1, %l0
 
 	add		%o5, %g1, %l1
@@ -2398,7 +2376,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	sll		%o1, 30, %l5
 	or		%l0, %l3, %l0
 
-	srl		%o1,  2, %l7
+	srl		%o1, 2, %l7
 	add		%l0, %l1, %l0
 
 	add		%o4, %g1, %l1
@@ -2420,7 +2398,7 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	or		%l0, %l3, %l0
 	ld		[%i2 + 4], %i1
 
-	srl		%o0,  2, %l7
+	srl		%o0, 2, %l7
 	add		%l0, %l1, %l0
 	ld		[%i2 + 8], %i3
 
@@ -2433,23 +2411,21 @@ SHA1TransformVIS(uint64_t *X0, uint64_t *blk, uint32_t *cstate, uint64_t *VIS)
 	ld		[%i2 + 16], %i5
 
 ! Compute final hash values for this block and store back to SHA1_CTX
-	add 		%i0, %o4, %o4
-	st 		%o4, [%i2 + 0]
+	add		%i0, %o4, %o4
+	st		%o4, [%i2 + 0]
 
-	add 		%i1, %o5, %o5
-	st 		%o5, [%i2 + 4]
+	add		%i1, %o5, %o5
+	st		%o5, [%i2 + 4]
 
-	add 		%i3, %o0, %o0
-	st 		%o0, [%i2 + 8]
+	add		%i3, %o0, %o0
+	st		%o0, [%i2 + 8]
 
-	add 		%i4, %o1, %o1
-	st 		%o1, [%i2 + 12]
+	add		%i4, %o1, %o1
+	st		%o1, [%i2 + 12]
 
-	add 		%i5, %o2, %o2
-	st 		%o2, [%i2 + 16]
+	add		%i5, %o2, %o2
+	st		%o2, [%i2 + 16]
 
 	ret
 	restore
 	SET_SIZE(SHA1TransformVIS)
-
-#endif	/* defined(lint) */

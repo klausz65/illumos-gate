@@ -35,6 +35,10 @@
 
 #include "assym.h"
 
+	/* GNU assembler */
+	.register	%g2, #scratch
+	.register	%g3, #scratch
+
 /*
  * Error barrier:
  * We use membar sync to establish an error barrier for
@@ -59,7 +63,7 @@
 	ENTRY(copystr)
 	orcc	%o2, %g0, %o4		! save original count
 	bg,a	%ncc, 1f
-	  sub	%o0, %o1, %o0		! o0 gets the difference of src and dst
+	sub	%o0, %o1, %o0		! o0 gets the difference of src and dst
 
 	!
 	! maxlength <= 0
@@ -142,7 +146,7 @@
 
 	mov	0, %g3			! max number of bytes moved
 	ba,pt	%ncc, .copyinstr_out
-	  mov	ENAMETOOLONG, %o0	! ret code = ENAMETOOLONG
+	mov	ENAMETOOLONG, %o0	! ret code = ENAMETOOLONG
 
 /*
  * Fault while trying to move from or to user space.
@@ -201,7 +205,7 @@
 
 	mov	0, %o2			! max number of bytes moved
 	b	.copyinstr_noerr_out
-	  mov	ENAMETOOLONG, %o0	! ret code = ENAMETOOLONG
+	mov	ENAMETOOLONG, %o0	! ret code = ENAMETOOLONG
 .copyinstr_noerr_out:
 	tst	%o3			! want length?
 	bz	%ncc, 2f
@@ -254,7 +258,7 @@
 
 	mov	0, %g3			! max number of bytes moved
 	ba,pt	%ncc, .copyoutstr_out
-	  mov	ENAMETOOLONG, %o0	! ret code = ENAMETOOLONG
+	mov	ENAMETOOLONG, %o0	! ret code = ENAMETOOLONG
 
 /*
  * Fault while trying to move from or to user space.
@@ -312,7 +316,7 @@
 
 	mov	0, %o2			! max number of bytes moved
 	b	.copyoutstr_noerr_out
-	  mov	ENAMETOOLONG, %o0	! ret code = ENAMETOOLONG
+	mov	ENAMETOOLONG, %o0	! ret code = ENAMETOOLONG
 .copyoutstr_noerr_out:
 	tst	%o3			! want length?
 	bz	%ncc, 2f
@@ -325,7 +329,7 @@
 
 
 /*
- * Copy a block of storage.  If the source and target regions overlap,
+ * Copy a block of storage. If the source and target regions overlap,
  * one or both of the regions will be silently corrupted.
  * No fault handler installed (to be called under on_fault())
  */
@@ -341,7 +345,7 @@
 4:	stba	%i4, [%i1 + %i3]ASI_USER
 	inccc	%i3
 	bcc,a,pt %ncc, 4b
-	lduba  [%i0 + %i3]ASI_USER, %i4
+	lduba	[%i0 + %i3]ASI_USER, %i4
 5:
 	ret
 	restore %g0, 0, %o0		! return (0)
@@ -349,7 +353,7 @@
 	SET_SIZE(ucopy)
 
 /*
- * Copy a user-land string.  If the source and target regions overlap,
+ * Copy a user-land string. If the source and target regions overlap,
  * one or both of the regions will be silently corrupted.
  * No fault handler installed (to be called under on_fault())
  */

@@ -38,9 +38,9 @@
 /*
  * Structure return
  */
-#define UNIMP		0
-#define MASK		0x00000fff
-#define STRUCT_VAL_OFF	(16*4)
+#define	UNIMP		0
+#define	MASK		0x00000fff
+#define	STRUCT_VAL_OFF	(16*4)
 
 	RTENTRY(.stret4)
 	RTENTRY(.stret8)
@@ -54,15 +54,15 @@
 	or	%o4, %o5, %o5
 	cmp	%o5, %o3
 	be,a	0f
-	ld	[%fp + STRUCT_VAL_OFF], %i0	! set expected return value
+	ld	[%fp + STRUCT_VAL_OFF], %i0	/* set expected return value */
 	ret
 	restore
-0:						! copy the struct
+0:						/* copy the struct */
 	subcc	%o1, 4, %o1
 	ld	[%o0 + %o1], %o4
 	bg	0b
-	st	%o4, [%i0 + %o1]		! delay slot
-	add	%i7, 0x4, %i7			! bump return address
+	st	%o4, [%i0 + %o1]		/* delay slot */
+	add	%i7, 0x4, %i7			/* bump return address */
 	ret
 	restore
 	SET_SIZE(.stret4)
@@ -79,15 +79,15 @@
 	or	%o4, %o5, %o5
 	cmp	%o5, %o3
 	be,a	0f
-	ld	[%fp + STRUCT_VAL_OFF], %i0	! set expected return value
+	ld	[%fp + STRUCT_VAL_OFF], %i0	/* set expected return value */
 	ret
 	restore
-0:						! copy the struct
+0:						/* copy the struct */
 	subcc	%o1, 2, %o1
 	lduh	[%o0 + %o1], %o4
 	bg	0b
-	sth	%o4, [%i0 + %o1]		! delay slot
-	add	%i7, 0x4, %i7			! bump return address
+	sth	%o4, [%i0 + %o1]		/* delay slot */
+	add	%i7, 0x4, %i7			/* bump return address */
 	ret
 	restore
 	SET_SIZE(.stret2)

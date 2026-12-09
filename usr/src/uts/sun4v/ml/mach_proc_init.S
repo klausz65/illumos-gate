@@ -41,6 +41,9 @@
 #include <sys/mmu.h>
 #include <sys/lpad.h>
 
+	/* GNU assembler */
+	.register	%g2, #scratch
+
 	/*
 	 * %o0 - hcall specified arg (cpuid)
 	 * %i0 - real memory base
@@ -80,7 +83,7 @@
 	ldx	[%l1 + LPAD_MAGIC], %g2
 	cmp	%g1, %g2
 	bne	startup_error
-	  nop
+	nop
 
 	/*
 	 * Loop through the array of TTE's, installing the
@@ -97,12 +100,12 @@
 	add	%l1, LPAD_DATA_SIZE, %g2	! %g2 = end of data section
 	sub	%g2, %g1, %g2
 	brlz	%g2, startup_error
-	  nop
+	nop
 
 0:
 	cmp	%l2, %g0
 	be	3f
-	  nop
+	nop
 
 	ldx	[%l3 + LPAD_MAP_FLAGS], %l4	! %l4 = flags
 
@@ -118,12 +121,12 @@
 	and	%l4, FLAG_LOCK_MASK, %l4
 	cmp	%l4, %g0
 	bne	1f
-	  nop
+	nop
 
 	! install an unlocked entry
 	ta	MMU_MAP_ADDR
 	ba	2f
-	  nop
+	nop
 1:
 	! install a locked entry
 	mov	MAP_PERM_ADDR, %o5
@@ -133,13 +136,13 @@
 	! check for errors from the hcall
 	cmp	%o0, %g0
 	bne	startup_error
-	  nop
+	nop
 
 	sub	%l2, 1, %l2			! decrement counter
 	add	%l3, LPAD_MAP_SIZE, %l3		! increment pointer
 
 	ba	0b
-	  nop
+	nop
 
 3:
 	/*
@@ -153,7 +156,7 @@
 	! check for errors from the hcall
 	cmp	%o0, %g0
 	bne	startup_error
-	  nop
+	nop
 
 	/*
 	 * Load remaining arguments before enabling the
@@ -180,7 +183,7 @@
 	 */
 startup_error:
 	ba	startup_error
-	  nop
+	nop
 
 	/*
 	 * Jump to the generic CPU initialization code.
@@ -188,7 +191,7 @@ startup_error:
 startup_complete:
 	mov	%l4, %o0
 	jmpl	%l3, %g0
-	  stx	%g0, [%l5]			! clear the inuse mailbox
+	stx	%g0, [%l5]			! clear the inuse mailbox
 
 	SET_SIZE(mach_cpu_startup)
 

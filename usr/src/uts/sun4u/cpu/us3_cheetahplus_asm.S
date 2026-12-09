@@ -50,6 +50,9 @@
 #include <sys/traptrace.h>
 #endif /* TRAPTRACE */
 
+	/* GNU assembler */
+	.register	%g2, #scratch
+	.register	%g3, #scratch
 
 /* BEGIN CSTYLED */
 
@@ -68,7 +71,7 @@
 	ldxa	[index + ec_set_size]ASI_EC_DIAG, %g0;
 
 /*
- * Cheetah+ version of ecache_flush_line.  Uses Cheetah+ Ecache Displacement
+ * Cheetah+ version of ecache_flush_line. Uses Cheetah+ Ecache Displacement
  * Flush feature.
  */
 #define	ECACHE_FLUSH_LINE(physaddr, ec_set_size, scr1, scr2)		\
@@ -100,19 +103,19 @@
 	ldxa	[l2_index + scr2]ASI_L2_TAG, %g0;			\
 	cmp	scr2, %g0;						\
 	bg,a	1b;							\
-	  sub	scr2, scr3, scr2;					\
+	sub	scr2, scr3, scr2;					\
 	mov	6, scr2;						\
 7:									\
 	cmp	scr2, %g0;						\
 	bg,a	7b;							\
-	  sub	scr2, 1, scr2;						\
+	sub	scr2, 1, scr2;						\
 	set	PN_L3_MAX_SET, scr2;					\
 	set	PN_L3_SET_SIZE, scr3;					\
 2:									\
 	ldxa	[l3_index + scr2]ASI_EC_DIAG, %g0;			\
 	cmp	scr2, %g0;						\
 	bg,a	2b;							\
-	  sub	scr2, scr3, scr2;
+	sub	scr2, scr3, scr2;
 
 /*
  * Panther version of ecache_flush_line. Flushes the line corresponding
@@ -143,7 +146,7 @@
 
 /*
  * Fast ECC error at TL>0 handler
- * We get here via trap 70 at TL>0->Software trap 0 at TL>0.  We enter
+ * We get here via trap 70 at TL>0->Software trap 0 at TL>0. We enter
  * this routine with %g1 and %g2 already saved in %tpc, %tnpc and %tstate.
  * For a complete description of the Fast ECC at TL>0 handling see the
  * comment block "Cheetah/Cheetah+ Fast ECC at TL>0 trap strategy" in
@@ -158,17 +161,17 @@
 	 * This macro turns off the D$/I$ if they are on and saves their
 	 * original state in ch_err_tl1_tmp, saves all the %g registers in the
 	 * ch_err_tl1_data structure, updates the ch_err_tl1_flags and saves
-	 * the %tpc in ch_err_tl1_tpc.  At the end of this macro, %g1 will
+	 * the %tpc in ch_err_tl1_tpc. At the end of this macro, %g1 will
 	 * point to the ch_err_tl1_data structure and the original D$/I$ state
-	 * will be saved in ch_err_tl1_tmp.  All %g registers except for %g1
+	 * will be saved in ch_err_tl1_tmp. All %g registers except for %g1
 	 * will be available.
 	 */
 	CH_ERR_TL1_FECC_ENTER;
 
 	/*
-	 * Get the diagnostic logout data.  %g4 must be initialized to
+	 * Get the diagnostic logout data. %g4 must be initialized to
 	 * current CEEN state, %g5 must point to logout structure in
-	 * ch_err_tl1_data_t.  %g3 will contain the nesting count upon
+	 * ch_err_tl1_data_t. %g3 will contain the nesting count upon
 	 * return.
 	 */
 	ldxa	[%g0]ASI_ESTATE_ERR, %g4
@@ -182,7 +185,7 @@
 	 */
 	cmp	%g3, CLO_NESTING_MAX
 	bge	fecc_tl1_err
-	  nop
+	nop
 
 	/*
 	 * Save the current CEEN and NCEEN state in %g7 and turn them off
@@ -206,7 +209,7 @@
 	GET_CPU_IMPL(%g6)
 	cmp	%g6, PANTHER_IMPL
 	bne	%xcc, 2f
-	  nop
+	nop
 	set	PN_L3_SIZE, %g4
 2:
 	mov	%g6, %g3
@@ -224,7 +227,7 @@
 	ldxa	[%g1 + CH_ERR_TL1_TMP]%asi, %g3
 	andcc	%g3, CH_ERR_TSTATE_DC_ON, %g0
 	bz	%xcc, 3f
-	  nop
+	nop
 
 	/*
 	 * Flush the D$.
@@ -247,10 +250,10 @@
 	ldxa	[%g1 + CH_ERR_TL1_TMP]%asi, %g3
 	andcc	%g3, CH_ERR_TSTATE_IC_ON, %g0
 	bz	%xcc, 4f
-	  nop
+	nop
 
 	/*
-	 * Flush the I$.  Panther has different I$ parameters, and we
+	 * Flush the I$. Panther has different I$ parameters, and we
 	 * can't access the logout I$ params without possibly generating
 	 * a MMU miss.
 	 */
@@ -264,7 +267,7 @@
 	CH_ICACHE_FLUSHALL(%g4, %g5, %g6, %g3)
 
 	/*
-	 * Turn the I$ back on.  Changing DCU_IC requires flush.
+	 * Turn the I$ back on. Changing DCU_IC requires flush.
 	 */
 	ldxa	[%g0]ASI_DCU, %g3
 	or	%g3, DCU_IC, %g3
@@ -283,7 +286,7 @@
 	ld	[%g6 + TRAPTR_LIMIT], %g5
 	tst	%g5
 	be	%icc, skip_traptrace
-	  nop
+	nop
 	ldx	[%g6 + TRAPTR_PBASE], %g5
 	ld	[%g6 + TRAPTR_OFFSET], %g4
 	add	%g5, %g4, %g5
@@ -339,13 +342,13 @@ skip_traptrace:
 	 */
 	ldxa	[%g1 + CH_ERR_TL1_NEST_CNT]%asi, %g2
 	brnz	%g2, 6f
-	  nop
+	nop
 
 	/*
 	 * If a UCU or L3_UCU followed by a WDU has occurred go ahead
 	 * and panic since a UE will occur (on the retry) before the
-	 * UCU and WDU messages are enqueued.  On a Panther processor,
-	 * we need to also see an L3_WDU before panicking.  Note that
+	 * UCU and WDU messages are enqueued. On a Panther processor,
+	 * we need to also see an L3_WDU before panicking. Note that
 	 * we avoid accessing the _EXT ASIs if not on a Panther.
 	 */
 	ldxa	[%g1 + CH_ERR_TL1_SDW_AFSR]%asi, %g3
@@ -353,15 +356,15 @@ skip_traptrace:
 	sllx	%g4, C_AFSR_UCU_SHIFT, %g4
 	btst	%g4, %g3		! UCU in original shadow AFSR?
 	bnz	%xcc, 5f
-	  nop
+	nop
 	GET_CPU_IMPL(%g6)
 	cmp	%g6, PANTHER_IMPL
 	bne	%xcc, 6f		! not Panther, no UCU, skip the rest
-	  nop
+	nop
 	ldxa	[%g1 + CH_ERR_TL1_SDW_AFSR_EXT]%asi, %g3
 	btst	C_AFSR_L3_UCU, %g3	! L3_UCU in original shadow AFSR_EXT?
 	bz	%xcc, 6f		! neither UCU nor L3_UCU was seen
-	  nop
+	nop
 5:
 	ldxa	[%g1 + CH_ERR_TL1_AFSR]%asi, %g4	! original AFSR
 	ldxa	[%g0]ASI_AFSR, %g3	! current AFSR
@@ -369,24 +372,24 @@ skip_traptrace:
 	set	1, %g4
 	sllx	%g4, C_AFSR_WDU_SHIFT, %g4
 	btst	%g4, %g3		! WDU in original or current AFSR?
-	bz	%xcc, 6f                ! no WDU, skip remaining tests
-	  nop
+	bz	%xcc, 6f		! no WDU, skip remaining tests
+	nop
 	GET_CPU_IMPL(%g6)
 	cmp	%g6, PANTHER_IMPL
 	bne	%xcc, fecc_tl1_err	! if not Panther, panic (saw UCU, WDU)
-	  nop
+	nop
 	ldxa	[%g1 + CH_ERR_TL1_SDW_AFSR_EXT]%asi, %g4 ! original AFSR_EXT
 	set	ASI_AFSR_EXT_VA, %g6	! ASI of current AFSR_EXT
 	ldxa	[%g6]ASI_AFSR, %g3	! value of current AFSR_EXT
 	or	%g3, %g4, %g3		! %g3 = original + current AFSR_EXT
 	btst	C_AFSR_L3_WDU, %g3	! L3_WDU in original or current AFSR?
 	bnz	%xcc, fecc_tl1_err	! panic (saw L3_WDU and UCU or L3_UCU)
-	  nop
+	nop
 6:
 	/*
 	 * We fall into this macro if we've successfully logged the error in
 	 * the ch_err_tl1_data structure and want the PIL15 softint to pick
-	 * it up and log it.  %g1 must point to the ch_err_tl1_data structure.
+	 * it up and log it. %g1 must point to the ch_err_tl1_data structure.
 	 * Restores the %g registers and issues retry.
 	 */
 	CH_ERR_TL1_EXIT;
@@ -419,7 +422,7 @@ skip_traptrace:
  * as modified, but then we found out that for spitfire, if it misses in the
  * E$ it will probably install as an M, but if it hits in the E$, then it
  * will stay E, if the store doesn't happen. So the first displacement flush
- * should ensure that the CAS will miss in the E$.  Arrgh.
+ * should ensure that the CAS will miss in the E$. Arrgh.
  */
 	ENTRY(scrubphys)
 	rdpr	%pstate, %o4
@@ -429,12 +432,12 @@ skip_traptrace:
 	GET_CPU_IMPL(%o5)		! Panther Ecache is flushed differently
 	cmp	%o5, PANTHER_IMPL
 	bne	scrubphys_1
-	  nop
+	nop
 	PN_ECACHE_FLUSH_LINE(%o0, %o1, %o2, %o3, %o5)
 	casxa	[%o0]ASI_MEM, %g0, %g0
 	PN_ECACHE_REFLUSH_LINE(%o1, %o2, %o3, %o0)
 	b	scrubphys_2
-	  nop
+	nop
 scrubphys_1:
 	ECACHE_FLUSH_LINE(%o0, %o1, %o2, %o3)
 	casxa	[%o0]ASI_MEM, %g0, %g0
@@ -478,7 +481,7 @@ clearphys_1:
 	subcc	%o2, 8, %o2
 	ldxa	[%g1 + %o2]ASI_MEM, %g2
 	bge	clearphys_1
-	  stxa	%g2, [%g1 + %o2]ASI_MEM
+	stxa	%g2, [%g1 + %o2]ASI_MEM
 
 	/* now overwrite the bad data */
 	setx	0xbadecc00badecc01, %g1, %g2
@@ -489,12 +492,12 @@ clearphys_1:
 	GET_CPU_IMPL(%o3)		! Panther Ecache is flushed differently
 	cmp	%o3, PANTHER_IMPL
 	bne	clearphys_2
-	  nop
+	nop
 	PN_ECACHE_FLUSH_LINE(%o0, %o1, %o2, %o3, %g1)
 	casxa	[%o0]ASI_MEM, %g0, %g0
 	PN_ECACHE_REFLUSH_LINE(%o1, %o2, %o3, %o0)
 	b	clearphys_3
-	  nop
+	nop
 clearphys_2:
 	ECACHE_FLUSH_LINE(%o0, %o1, %o2, %o3)
 	casxa	[%o0]ASI_MEM, %g0, %g0
@@ -511,7 +514,7 @@ clearphys_3:
 
 	/* return and re-enable IE and AM */
 	retl
-	  wrpr	%g0, %o4, %pstate
+	wrpr	%g0, %o4, %pstate
 	SET_SIZE(clearphys)
 
 
@@ -530,16 +533,16 @@ clearphys_3:
 	GET_CPU_IMPL(%o3)		! Panther Ecache is flushed differently
 	cmp	%o3, PANTHER_IMPL
 	bne	ecache_flush_line_1
-	  nop
+	nop
 
 	PN_ECACHE_FLUSH_LINE(%o0, %o1, %o2, %o3, %o4)
 	b	ecache_flush_line_2
-	  nop
+	nop
 ecache_flush_line_1:
 	ECACHE_FLUSH_LINE(%o0, %o1, %o2, %o3)
 ecache_flush_line_2:
 	retl
-	  nop
+	nop
 	SET_SIZE(ecache_flush_line)
 
 	ENTRY(set_afsr_ext)
@@ -625,7 +628,7 @@ ecache_flush_line_2:
 	ldx	[%g1 + PN_TLO_ADDR], %g6	! don't collect any diagnostic
 	cmp	%g6, %g5			! information before clearing
 	bne	itlb_parity_trap_1		! and logging the error.
-	  nop
+	nop
 
 	/*
 	 * Record the logout information. %g4 contains our index + TLB ID
@@ -676,7 +679,7 @@ itlb_parity_trap_1:
 	membar	#Sync
 
 	sethi	%hi(FLUSH_ADDR), %g6		! PRM says we need to issue a
-	flush   %g6				! flush after writing MMU regs
+	flush	%g6				! flush after writing MMU regs
 
 	/*
 	 * at this point:
@@ -690,7 +693,7 @@ itlb_parity_trap_1:
 	cmp	%g4, PIL_14
 	movl	%icc, PIL_14, %g4
 	ba	sys_trap
-	  nop
+	nop
 	SET_SIZE(itlb_parity_trap)
 
 /*
@@ -773,7 +776,7 @@ itlb_parity_trap_1:
 	rdpr	%tl, %g6			! read current trap level
 	cmp	%g6, 1				! skip over the tl>1 code
 	ble	dtlb_parity_trap_1		! if TL <= 1.
-	  nop
+	nop
 
 	/*
 	 * If we are here, then the trap happened at TL>1. Simply
@@ -784,7 +787,7 @@ itlb_parity_trap_1:
 	sllx	%g6, PN_TLO_INFO_TL1_SHIFT, %g6
 	or	%g6, %g3, %g3
 	ba	dtlb_parity_trap_2
-	  nop
+	nop
 
 dtlb_parity_trap_1:
 	/*
@@ -807,7 +810,7 @@ dtlb_parity_trap_1:
 	ldx	[%g1 + PN_TLO_ADDR], %g6	! don't collect any diagnostic
 	cmp	%g6, %g5			! information before clearing
 	bne	dtlb_parity_trap_2		! and logging the error.
-	  nop
+	nop
 
 	/*
 	 * Record the logout information. %g4 contains our DTLB_0
@@ -878,7 +881,7 @@ dtlb_parity_trap_2:
 	membar	#Sync
 
 	sethi	%hi(FLUSH_ADDR), %g6		! PRM says we need to issue a
-	flush   %g6				! flush after writing MMU regs
+	flush	%g6				! flush after writing MMU regs
 
 	/*
 	 * at this point:
@@ -894,7 +897,7 @@ dtlb_parity_trap_2:
 	cmp	%g4, PIL_14
 	movl	%icc, PIL_14, %g4
 	ba	sys_trap
-	  nop
+	nop
 	SET_SIZE(dtlb_parity_trap)
 
 
@@ -911,7 +914,7 @@ dtlb_parity_trap_2:
 	PN_GET_TLB_INDEX(%o0, %o1)
 
 	retl
-	  nop
+	nop
 	SET_SIZE(pn_get_tlb_index)
 
 
@@ -927,12 +930,10 @@ flush_ipb_1:
 	membar	#Sync
 	cmp	%o0, PN_IPB_TAG_ADDR_MAX
 	blt	flush_ipb_1
-	  add	%o0, PN_IPB_TAG_ADDR_LINESIZE, 	%o0
+	add	%o0, PN_IPB_TAG_ADDR_LINESIZE, 	%o0
 
 	sethi	%hi(FLUSH_ADDR), %o0
-	flush   %o0
+	flush	%o0
 	retl
 	nop
 	SET_SIZE(flush_ipb)
-
-

@@ -47,7 +47,7 @@ extern "C" {
 	nop
 
 /*
- * Macro for getting to offset from 'cpu_private' ptr.  The 'cpu_private'
+ * Macro for getting to offset from 'cpu_private' ptr. The 'cpu_private'
  * ptr is in the machcpu structure.
  *  off_reg:  Register offset from 'cpu_private' ptr.
  *  scr1:    Scratch, ptr is returned in this register.
@@ -59,11 +59,11 @@ extern "C" {
 	ldn	[scr1 + CPU_PRIVATE], scr1;				\
 	cmp	scr1, 0;						\
 	be	label;							\
-	  nop;								\
+	nop;								\
 	add	scr1, off_reg, scr1
 
 /*
- * Macro version of get_dcache_dtag.  We use this macro in the
+ * Macro version of get_dcache_dtag. We use this macro in the
  * CPU logout code. Since the Dcache is virtually indexed, only
  * bits [12:5] of the AFAR can be used so we need to search through
  * 8 indexes (4 ways + bit 13) in order to find the tag we want.
@@ -78,13 +78,13 @@ extern "C" {
 	and	afar, scr3, scr3;					\
 	srlx	afar, CH_DCTAG_PA_SHIFT, scr2;				\
 	b	1f;							\
-	  or	scr2, CH_DCTAG_VALID_BIT, scr2; /* tag we want */	\
+	or	scr2, CH_DCTAG_VALID_BIT, scr2; /* tag we want */	\
 	.align	128;							\
 1:									\
 	ldxa	[scr3]ASI_DC_TAG, scr1;		/* read tag */		\
 	cmp	scr1, scr2;						\
 	bne	4f;				/* not found? */	\
-	  nop;								\
+	nop;								\
 	stxa	scr3, [datap + CH_DC_IDX]%asi;	/* store index */	\
 	stxa	scr1, [datap + CH_DC_TAG]%asi;	/* store tag */		\
 	membar	#Sync;			/* Cheetah PRM 10.6.3 */	\
@@ -103,12 +103,12 @@ extern "C" {
 	add	datap, 8, datap;					\
 	cmp	scr2, CH_DC_DATA_REG_SIZE - 8;				\
 	blt	2b;							\
-	  add	scr2, 8, scr2;						\
+	add	scr2, 8, scr2;						\
 									\
 	GET_CPU_IMPL(scr2);	/* Parity bits are elsewhere for */	\
 	cmp	scr2, PANTHER_IMPL;	/* panther processors. */	\
 	bne,a	5f;			/* Done if not panther. */	\
-	  add	datap, 8, datap; /* Skip to the end of the struct. */	\
+	add	datap, 8, datap; /* Skip to the end of the struct. */	\
 	clr	scr2;							\
 	add	datap, 7, datap; /* offset of the last parity byte */	\
 	mov	1, scr1;						\
@@ -122,21 +122,21 @@ extern "C" {
 	dec	datap;							\
 	cmp	scr2, CH_DC_DATA_REG_SIZE - 8;				\
 	blt	3b;							\
-	  add	scr2, 8, scr2;						\
+	add	scr2, 8, scr2;						\
 	b	5f;							\
-	  add	datap, 5, datap; /* set pointer to end of our struct */	\
+	add	datap, 5, datap; /* set pointer to end of our struct */	\
 4:									\
 	set	CH_DCACHE_IDX_INCR, scr1;	/* incr. idx (scr3) */	\
 	add	scr3, scr1, scr3;					\
 	set	CH_DCACHE_IDX_LIMIT, scr1;	/* done? */		\
 	cmp	scr3, scr1;						\
 	blt	1b;							\
-	  nop;								\
+	nop;								\
 	add	datap, CH_DC_DATA_SIZE, datap;				\
 5:
 
 /*
- * Macro version of get_icache_dtag.  We use this macro in the CPU
+ * Macro version of get_icache_dtag. We use this macro in the CPU
  * logout code. If the Icache is on, we don't want to capture the data.
  *   afar:  input AFAR, not modified.
  *   datap: input ptr to ch_ic_data_t, at end pts to end of ch_ic_data_t.
@@ -157,14 +157,14 @@ extern "C" {
 	ldxa	[%g0]ASI_DCU, scr1;					\
 	btst	DCU_IC, scr1;		/* is Icache enabled? */	\
 	bne,a	6f;			/* yes, don't capture */	\
-	  add	datap, CH_IC_DATA_SIZE, datap;	/* anul if no branch */	\
+	add	datap, CH_IC_DATA_SIZE, datap;	/* anul if no branch */	\
 	GET_CPU_IMPL(scr2);	/* Panther only uses VA[13:6] */	\
 	cmp	scr2, PANTHER_IMPL;	/* and we also want to mask */	\
 	be	1f;			/* out bit 13 since the */	\
-	  nop;				/* Panther I$ is VIPT. */	\
+	nop;				/* Panther I$ is VIPT. */	\
 	set	CH_ICACHE_IDX_MASK, scr3;				\
 	b	2f;							\
-	  nop;								\
+	nop;								\
 1:									\
 	set	PN_ICACHE_VA_IDX_MASK, scr3;				\
 2:									\
@@ -173,14 +173,14 @@ extern "C" {
 	srlx	afar, CH_ICPATAG_SHIFT, scr2;	/* pa tag we want */	\
 	andn	scr2, CH_ICPATAG_LBITS, scr2;	/* mask off lower */	\
 	b	3f;							\
-	  nop;								\
+	nop;								\
 	.align	128;							\
 3:									\
 	ldxa	[scr3]ASI_IC_TAG, scr1;		/* read pa tag */	\
 	andn	scr1, CH_ICPATAG_LBITS, scr1;	/* mask off lower */	\
 	cmp	scr1, scr2;						\
 	bne	5f;				/* not found? */	\
-	  nop;								\
+	nop;								\
 	stxa	scr3, [datap + CH_IC_IDX]%asi;	/* store index */	\
 	stxa	scr1, [datap + CH_IC_PATAG]%asi; /* store pa tag */	\
 	add	scr3, CH_ICTAG_UTAG, scr3;	/* read utag */		\
@@ -203,27 +203,27 @@ extern "C" {
 	add	datap, 8, datap;					\
 	cmp	scr2, PN_IC_DATA_REG_SIZE - 8;				\
 	blt	4b;							\
-	  add	scr2, 8, scr2;						\
+	add	scr2, 8, scr2;						\
 	b	6f;							\
-	  nop;								\
+	nop;								\
 5:									\
 	set	CH_ICACHE_IDX_INCR, scr1;	/* incr. idx (scr3) */	\
 	add	scr3, scr1, scr3;					\
 	set	PN_ICACHE_IDX_LIMIT, scr1;	/* done? */		\
 	cmp	scr3, scr1;						\
 	blt	3b;							\
-	  nop;								\
+	nop;								\
 	add	datap, CH_IC_DATA_SIZE, datap;				\
 6:
 
 #if defined(JALAPENO) || defined(SERRANO)
 /*
- * Macro version of get_ecache_dtag.  We use this macro in the
+ * Macro version of get_ecache_dtag. We use this macro in the
  * CPU logout code.
  *   afar:	input AFAR, not modified
  *   datap:	Ptr to ch_ec_data_t, at end pts just past ch_ec_data_t.
  *   ec_way:	Constant value (way number)
- *   scr1:      Scratch
+ *   scr1:	Scratch
  *   scr2:	Scratch.
  *   scr3:	Scratch.
  */
@@ -236,11 +236,11 @@ extern "C" {
 	andn	scr3, (JP_ECACHE_MAX_LSIZE - 1), scr3; /* VA<5:0>=0 */	\
 	or	scr3, scr1, scr3;		/* or WAY bits */	\
 	b	1f;							\
-	  stxa	scr3, [datap + CH_EC_IDX]%asi;	/* store E$ index */	\
+	stxa	scr3, [datap + CH_EC_IDX]%asi;	/* store E$ index */	\
 	.align	64;							\
 1:									\
 	JP_EC_DIAG_ACCESS_MEMBAR;					\
-	ldxa    [scr3]ASI_EC_DIAG, scr1;	/* get E$ tag */	\
+	ldxa	[scr3]ASI_EC_DIAG, scr1;	/* get E$ tag */	\
 	JP_EC_DIAG_ACCESS_MEMBAR;					\
 	stxa	scr1, [datap + CH_EC_TAG]%asi;				\
 	add	datap, CH_EC_DATA, datap;				\
@@ -253,10 +253,10 @@ extern "C" {
 	add	datap, 8, datap;					\
 	cmp	scr1, CH_ECACHE_STGREG_TOTALSIZE - 8;			\
 	bne	3b;							\
-	   add	scr1, 8, scr1;						\
+	add	scr1, 8, scr1;						\
 	btst	CH_ECACHE_STGREG_SIZE, scr3;	/* done? */		\
 	beq	2b;							\
-	   add	scr3, CH_ECACHE_STGREG_SIZE, scr3
+	add	scr3, CH_ECACHE_STGREG_SIZE, scr3
 
 #define	GET_ECACHE_DTAGS(afar, datap, scr1, scr2, scr3)			\
 	GET_ECACHE_DTAG(afar, datap, 0, scr1, scr2, scr3);		\
@@ -274,7 +274,7 @@ extern "C" {
 
 #if defined(JALAPENO)
 /*
- * Jalapeno gets primary AFSR and AFAR.  All bits in the AFSR except
+ * Jalapeno gets primary AFSR and AFAR. All bits in the AFSR except
  * the fatal error bits are cleared.
  *	datap:		pointer to cpu logout structure.
  *	afar:		returned primary AFAR value.
@@ -299,15 +299,15 @@ extern "C" {
 
 #elif defined(SERRANO)
 /*
- * Serrano gets primary AFSR and AFAR.  All bits in the AFSR except
- * the fatal error bits are cleared.  For Serrano, we also save the
+ * Serrano gets primary AFSR and AFAR. All bits in the AFSR except
+ * the fatal error bits are cleared. For Serrano, we also save the
  * AFAR2 register.
  *	datap:	pointer to cpu logout structure.
  *	afar:	returned primary AFAR value.
  *	scr1:	scratch
  *	scr2:	scratch
  */
-#define GET_AFSR_AFAR(datap, afar, scr1, scr2)				\
+#define	GET_AFSR_AFAR(datap, afar, scr1, scr2)				\
 	set	ASI_MCU_AFAR2_VA, scr1;					\
 	ldxa	[scr1]ASI_MCU_CTRL, afar;				\
 	stxa	afar, [datap + (CH_CLO_DATA + CH_CHD_AFAR2)]%asi;	\
@@ -323,11 +323,11 @@ extern "C" {
 
 /*
  * Serrano needs to capture E$, D$ and I$ lines associated with afar2.
- *      afar:   scratch, holds afar2.
- *      datap:  pointer to cpu logout structure
- *      scr1:   scratch
- *      scr2:   scratch
- *      scr3:   scratch
+ *	afar:   scratch, holds afar2.
+ *	datap:  pointer to cpu logout structure
+ *	scr1:   scratch
+ *	scr2:   scratch
+ *	scr3:   scratch
  */
 #define	GET_SHADOW_DATA(afar, datap, scr1, scr2, scr3)		\
 	ldxa	[datap + (CH_CLO_DATA + CH_CHD_AFAR2)]%asi, afar;	\
@@ -340,7 +340,7 @@ extern "C" {
 
 #elif defined(CHEETAH_PLUS)
 /*
- * Macro version of get_ecache_dtag.  We use this macro in the
+ * Macro version of get_ecache_dtag. We use this macro in the
  * CPU logout code.
  *   afar:	input AFAR, not modified.
  *   datap:	Ptr to ch_ec_data_t, at end pts just past ch_ec_data_t.
@@ -355,18 +355,18 @@ extern "C" {
 	andn	scr3, (CH_ECACHE_SUBBLK_SIZE - 1), scr3; /* VA<5:0>=0 */\
 	set	(CH_ECACHE_8M_SIZE - 1), scr2;				\
 	and	scr3, scr2, scr3;		/* VA<63:23>=0 */	\
-	mov	pn_way, scr1;	/* panther L3$ is 4-way so we ...    */	\
-	sllx	scr1, PN_L3_WAY_SHIFT, scr1;	/* need to mask...   */	\
-	or	scr3, scr1, scr3;	/* in the way bits <24:23>.  */	\
+	mov	pn_way, scr1;	/* panther L3$ is 4-way so we */	\
+	sllx	scr1, PN_L3_WAY_SHIFT, scr1;	/* need to mask... */	\
+	or	scr3, scr1, scr3;	/* in the way bits <24:23>.*/	\
 	b	1f;							\
-	   stxa	scr3, [datap + CH_EC_IDX]%asi;	/* store E$ index */	\
+	stxa	scr3, [datap + CH_EC_IDX]%asi;	/* store E$ index */	\
 	.align	64;							\
 1:									\
-	ldxa    [scr3]ASI_EC_DIAG, scr1;	/* get E$ tag */	\
-	stxa     scr1, [datap + CH_EC_TAG]%asi;				\
+	ldxa	[scr3]ASI_EC_DIAG, scr1;	/* get E$ tag */	\
+	stxa	scr1, [datap + CH_EC_TAG]%asi;				\
 	set	CHP_ECACHE_IDX_TAG_ECC, scr1;				\
 	or	scr3, scr1, scr1;					\
-	ldxa    [scr1]ASI_EC_DIAG, scr1;	/* get E$ tag ECC */	\
+	ldxa	[scr1]ASI_EC_DIAG, scr1;	/* get E$ tag ECC */	\
 	stxa	scr1, [datap + CH_EC_TAG_ECC]%asi;			\
 	add	datap, CH_EC_DATA, datap;				\
 2:									\
@@ -378,10 +378,10 @@ extern "C" {
 	add	datap, 8, datap;					\
 	cmp	scr1, CH_ECACHE_STGREG_TOTALSIZE - 8;			\
 	bne	3b;							\
-	   add	scr1, 8, scr1;						\
+	add	scr1, 8, scr1;						\
 	btst	CH_ECACHE_STGREG_SIZE, scr3;	/* done? */		\
 	beq	2b;							\
-	   add	scr3, CH_ECACHE_STGREG_SIZE, scr3
+	add	scr3, CH_ECACHE_STGREG_SIZE, scr3
 
 /*
  * If this is a panther, we need to make sure the sibling core is
@@ -400,12 +400,12 @@ extern "C" {
 	GET_CPU_IMPL(scr1);						\
 	cmp	scr1, PANTHER_IMPL;	/* only park for panthers */	\
 	bne,a	%xcc, 2f;						\
-	  andn	dcucr_reg, PN_PARKED_OTHER_CORE, dcucr_reg;		\
+	andn	dcucr_reg, PN_PARKED_OTHER_CORE, dcucr_reg;		\
 	set	ASI_CORE_RUNNING_STATUS, scr1;	/* check other core */	\
-	ldxa	[scr1]ASI_CMP_SHARED, scr2;	/* is it running?   */	\
+	ldxa	[scr1]ASI_CMP_SHARED, scr2;	/* is it running? */	\
 	cmp	scr2, PN_BOTH_CORES_RUNNING;				\
 	bne,a	%xcc, 2f;	/* if not running, we are done */	\
-	  andn	dcucr_reg, PN_PARKED_OTHER_CORE, dcucr_reg;		\
+	andn	dcucr_reg, PN_PARKED_OTHER_CORE, dcucr_reg;		\
 	or	dcucr_reg, PN_PARKED_OTHER_CORE, dcucr_reg;		\
 	set	ASI_CORE_ID, scr1;					\
 	ldxa	[scr1]ASI_CMP_PER_CORE, scr2;				\
@@ -414,18 +414,18 @@ extern "C" {
 	sll	scr1, scr2, scr2;	/* ... we need to park... */	\
 1:									\
 	set	ASI_CORE_RUNNING_RW, scr1;				\
-	ldxa    [scr1]ASI_CMP_SHARED, scr1;	/* ...but are we? */	\
-	btst    scr1, scr2;        /* check our own parked status */	\
-	bz      %xcc, 1b;        /* if we are then go round again */	\
+	ldxa	[scr1]ASI_CMP_SHARED, scr1;	/* ...but are we? */	\
+	btst	scr1, scr2;	/* check our own parked status */	\
+	bz	%xcc, 1b;	/* if we are then go round again */	\
 	nop;								\
 	set	ASI_CORE_RUNNING_RW, scr1;	/* else proceed... */	\
 	stxa	scr2, [scr1]ASI_CMP_SHARED;	/* ... and park it. */	\
 	membar	#Sync;							\
 	set	ASI_CORE_RUNNING_STATUS, scr1;	/* spin until... */	\
-	ldxa	[scr1]ASI_CMP_SHARED, scr1;	/* ... the other...  */	\
+	ldxa	[scr1]ASI_CMP_SHARED, scr1;	/* ... the other...*/	\
 	cmp	scr1, scr2;	/* ...core is parked according to... */	\
-	bne,a	%xcc, 1b;	/* ...the core running status reg.  */	\
-	  nop;								\
+	bne,a	%xcc, 1b;	/* ...the core running status reg. */	\
+	nop;								\
 2:
 
 /*
@@ -444,16 +444,16 @@ extern "C" {
 #define	UNPARK_SIBLING_CORE(dcucr_reg, scr1, scr2)			\
 	btst	PN_PARKED_OTHER_CORE, dcucr_reg;			\
 	bz,pt	%xcc, 1f;	/* if nothing to unpark, we are done */	\
-	  andn	dcucr_reg, PN_PARKED_OTHER_CORE, dcucr_reg;		\
+	andn	dcucr_reg, PN_PARKED_OTHER_CORE, dcucr_reg;		\
 	set	ASI_CORE_RUNNING_RW, scr1;				\
-	set	PN_BOTH_CORES_RUNNING, scr2;	/* we want both...   */	\
+	set	PN_BOTH_CORES_RUNNING, scr2;	/* we want both... */	\
 	stxa	scr2, [scr1]ASI_CMP_SHARED;	/* ...cores running. */	\
 	membar	#Sync;							\
 1:
 
 /*
- * Cheetah+ and Jaguar get both primary and secondary AFSR/AFAR.  All bits
- * in the primary AFSR are cleared except the fatal error bits.  For Panther,
+ * Cheetah+ and Jaguar get both primary and secondary AFSR/AFAR. All bits
+ * in the primary AFSR are cleared except the fatal error bits. For Panther,
  * we also have to read and clear the AFSR_EXT, again leaving the fatal
  * error bits alone.
  *	datap:		pointer to cpu logout structure.
@@ -479,7 +479,7 @@ extern "C" {
 	GET_CPU_IMPL(scr1);						\
 	cmp	scr1, PANTHER_IMPL;					\
 	bne	%xcc, 1f;						\
-	   nop;								\
+	nop;								\
 	set	ASI_SHADOW_AFSR_EXT_VA, scr1;	/* shadow AFSR_EXT */	\
 	ldxa	[scr1]ASI_AFSR, scr2;					\
 	stxa	scr2, [datap + (CH_CLO_SDW_DATA + CH_CHD_AFSR_EXT)]%asi; \
@@ -506,43 +506,43 @@ extern "C" {
 	mov	afar, scr3;						\
 	set	PN_L2_INDEX_MASK, scr1;					\
 	and	scr3, scr1, scr3;					\
-	b	1f;	/* code to read tags and data should be ...  */	\
-	   nop;		/* ...on the same cache line if possible.    */	\
+	b	1f;	/* code to read tags and data should be ...*/	\
+	nop;		/* ...on the same cache line if possible. */	\
 	.align	128;	/* update this line if you add lines below. */	\
 1:									\
-	stxa	scr3, [datap + CH_EC_IDX]%asi;	/* store L2$ index  */	\
+	stxa	scr3, [datap + CH_EC_IDX]%asi;	/* store L2$ index */	\
 	ldxa	[scr3]ASI_L2_TAG, scr1;		/* read the L2$ tag */	\
 	stxa	scr1, [datap + CH_EC_TAG]%asi;				\
 	add	datap, CH_EC_DATA, datap;				\
 	clr	scr1;							\
 2:									\
-	ldxa	[scr3 + scr1]ASI_L2_DATA, scr2;	/* loop through     */	\
-	stxa	scr2, [datap]%asi;		/* <511:256> of L2  */	\
-	add	datap, 8, datap;		/* data and record  */	\
-	cmp	scr1, (PN_L2_LINESIZE / 2) - 8;	/* it in the cpu    */	\
-	bne	2b;				/* logout struct.   */	\
-	  add	scr1, 8, scr1;						\
-	set	PN_L2_DATA_ECC_SEL, scr2;	/* ECC_sel bit.     */	\
-	ldxa	[scr3 + scr2]ASI_L2_DATA, scr2;	/* Read and record  */	\
+	ldxa	[scr3 + scr1]ASI_L2_DATA, scr2;	/* loop through */	\
+	stxa	scr2, [datap]%asi;		/* <511:256> of L2 */	\
+	add	datap, 8, datap;		/* data and record */	\
+	cmp	scr1, (PN_L2_LINESIZE / 2) - 8;	/* it in the cpu */	\
+	bne	2b;				/* logout struct. */	\
+	add	scr1, 8, scr1;						\
+	set	PN_L2_DATA_ECC_SEL, scr2;	/* ECC_sel bit. */	\
+	ldxa	[scr3 + scr2]ASI_L2_DATA, scr2;	/* Read and record */	\
 	stxa	scr2, [datap]%asi;		/* ecc of <511:256> */	\
 	add	datap, 8, datap;					\
 3:									\
-	ldxa	[scr3 + scr1]ASI_L2_DATA, scr2;	/* loop through     */	\
-	stxa	scr2, [datap]%asi;		/* <255:0> of L2    */	\
-	add	datap, 8, datap;		/* data and record  */	\
-	cmp	scr1, PN_L2_LINESIZE - 8;	/* it in the cpu    */	\
-	bne	3b;				/* logout struct.   */	\
-	  add	scr1, 8, scr1;						\
-	set	PN_L2_DATA_ECC_SEL, scr2;	/* ECC_sel bit.     */	\
+	ldxa	[scr3 + scr1]ASI_L2_DATA, scr2;	/* loop through */	\
+	stxa	scr2, [datap]%asi;		/* <255:0> of L2 */	\
+	add	datap, 8, datap;		/* data and record */	\
+	cmp	scr1, PN_L2_LINESIZE - 8;	/* it in the cpu */	\
+	bne	3b;				/* logout struct. */	\
+	add	scr1, 8, scr1;						\
+	set	PN_L2_DATA_ECC_SEL, scr2;	/* ECC_sel bit. */	\
 	add	scr2, PN_L2_ECC_LO_REG, scr2;				\
-	ldxa	[scr3 + scr2]ASI_L2_DATA, scr2;	/* Read and record  */	\
-	stxa	scr2, [datap]%asi;		/* ecc of <255:0>.  */	\
-	add	datap, 8, datap;		/* Advance pointer  */	\
+	ldxa	[scr3 + scr2]ASI_L2_DATA, scr2;	/* Read and record */	\
+	stxa	scr2, [datap]%asi;		/* ecc of <255:0>. */	\
+	add	datap, 8, datap;		/* Advance pointer */	\
 	set	PN_L2_SET_SIZE, scr2;					\
 	set	PN_L2_MAX_SET, scr1;					\
 	cmp	scr1, scr3;	/* more ways to try for this line? */	\
 	bg,a	%xcc, 1b;	/* if so, start over with next way */	\
-	  add	scr3, scr2, scr3
+	add	scr3, scr2, scr3
 
 /*
  * Cheetah+ assumes E$ is 2-way and grabs both E$ lines associated with afar.
@@ -556,7 +556,7 @@ extern "C" {
 	GET_CPU_IMPL(scr1);						\
 	cmp	scr1, PANTHER_IMPL;					\
 	bne	%xcc, 4f;						\
-	  nop;								\
+	nop;								\
 	GET_ECACHE_DTAG(afar, datap, 0, scr1, scr2, scr3);		\
 	GET_ECACHE_DTAG(afar, datap, 1, scr1, scr2, scr3);		\
 	GET_ECACHE_DTAG(afar, datap, 2, scr1, scr2, scr3);		\
@@ -564,7 +564,7 @@ extern "C" {
 	add	datap, (CHD_EC_DATA_SETS-4)*CH_EC_DATA_SIZE, datap;	\
 	GET_PN_L2_CACHE_DTAGS(afar, datap, scr1, scr2, scr3);		\
 	b	5f;							\
-	  nop;								\
+	nop;								\
 4:									\
 	GET_ECACHE_DTAG(afar, datap, 0, scr1, scr2, scr3);		\
 	GET_ECACHE_WAY_BIT(scr1, scr2);					\
@@ -606,11 +606,11 @@ extern "C" {
 
 #else /* CHEETAH_PLUS */
 /*
- * Macro version of get_ecache_dtag.  We use this macro in the
+ * Macro version of get_ecache_dtag. We use this macro in the
  * CPU logout code.
  *   afar:	input AFAR, not modified.
  *   datap:	Ptr to ch_ec_data_t, at end pts just past ch_ec_data_t.
- *   scr1:      Scratch.
+ *   scr1:	Scratch.
  *   scr2:	Scratch.
  *   scr3:	Scratch.
  */
@@ -620,10 +620,10 @@ extern "C" {
 	set	(CH_ECACHE_8M_SIZE - 1), scr2;				\
 	and	scr3, scr2, scr3;		/* VA<63:23>=0 */	\
 	b	1f;							\
-	   stxa	scr3, [datap + CH_EC_IDX]%asi;	/* store E$ index */	\
+	stxa	scr3, [datap + CH_EC_IDX]%asi;	/* store E$ index */	\
 	.align	64;							\
 1:									\
-	ldxa    [scr3]ASI_EC_DIAG, scr1;	/* get E$ tag */	\
+	ldxa	[scr3]ASI_EC_DIAG, scr1;	/* get E$ tag */	\
 	stxa	scr1, [datap + CH_EC_TAG]%asi;				\
 	add	datap, CH_EC_DATA, datap;				\
 2:									\
@@ -635,10 +635,10 @@ extern "C" {
 	add	datap, 8, datap;					\
 	cmp	scr1, CH_ECACHE_STGREG_TOTALSIZE - 8;			\
 	bne	3b;							\
-	   add	scr1, 8, scr1;						\
+	add	scr1, 8, scr1;						\
 	btst	CH_ECACHE_STGREG_SIZE, scr3;	/* done? */		\
 	beq	2b;							\
-	   add	scr3, CH_ECACHE_STGREG_SIZE, scr3
+	add	scr3, CH_ECACHE_STGREG_SIZE, scr3
 
 /*
  * Cheetah does not have cores so these macros are null.
@@ -689,10 +689,10 @@ extern "C" {
  * Cheetah/(Cheetah+ Jaguar Panther)/Jalapeno Macro for capturing CPU
  * logout data at TL>0. r_val is a register that returns the "failure count"
  * to the caller, and may be used as a scratch register until the end of
- * the macro.  afar is used to return the primary AFAR value to the caller
+ * the macro. afar is used to return the primary AFAR value to the caller
  * and it too can be used as a scratch register until the end. r_or_s is
  * a reg or symbol that has the offset within the "cpu_private" data area
- * to deposit the logout data.  t_flags is a register that has the
+ * to deposit the logout data. t_flags is a register that has the
  * trap-type/trap-level/CEEN info. This t_flags register may be used after
  * the GET_AFSR_AFAR macro.
  *
@@ -703,7 +703,7 @@ extern "C" {
  * structure when it was busy.)
  *
  *   Register usage:
- *	%asi:   Must be set to either ASI_MEM if the address in datap
+ *	%asi:	Must be set to either ASI_MEM if the address in datap
  *		is a physical address or to ASI_N if the address in
  *		datap is a virtual address.
  *	r_val:	This register is the return value which tells the
@@ -717,14 +717,14 @@ extern "C" {
  *	datap:	Points to log out data area.
  *	scr1:	Scratch
  *	scr2:	Scratch (may be r_val)
- *	scr3:   Scratch (may be t_flags)
+ *	scr3:	Scratch (may be t_flags)
  */
 #define	DO_TL1_CPU_LOGOUT(r_val, afar, t_flags, datap, scr1, scr2, scr3) \
 	setx	LOGOUT_INVALID, scr2, scr1;				\
 	ldxa	[datap + (CH_CLO_DATA + CH_CHD_AFAR)]%asi, scr2;	\
 	cmp	scr2, scr1;						\
 	bne	8f;							\
-	  nop;								\
+	nop;								\
 	stxa	t_flags, [datap + CH_CLO_FLAGS]%asi;			\
 	GET_AFSR_AFAR(datap, afar, scr1, scr2);				\
 	add	datap, CH_CLO_DATA + CH_CHD_EC_DATA, datap;		\
@@ -736,7 +736,7 @@ extern "C" {
 	ldxa	[datap + (CH_CLO_DATA + CH_CHD_AFAR)]%asi, afar;	\
 	set	0, r_val;	/* return value for success */		\
 	ba	9f;							\
-	  nop;								\
+	nop;								\
 8:									\
 	ldxa	[%g0]ASI_AFAR, afar;					\
 	ldxa	[datap + CH_CLO_NEST_CNT]%asi, r_val;			\
@@ -747,7 +747,7 @@ extern "C" {
 
 /*
  * Cheetah/(Cheetah+ Jaguar Panther)/Jalapeno Macro for capturing CPU
- * logout data.  Uses DO_TL1_CPU_LOGOUT macro defined above, and sets
+ * logout data. Uses DO_TL1_CPU_LOGOUT macro defined above, and sets
  * up the expected data pointer in the scr1 register and sets the %asi
  * register to ASI_N for kernel virtual addresses instead of ASI_MEM as
  * is used at TL>0.
@@ -758,7 +758,7 @@ extern "C" {
  * returns the busy count (# of times we tried using this CPU logout
  * structure when it was busy.)
  *
- *   Register usage:
+ * Register usage:
  *	r_val:	This register is the return value which tells the
  *		caller whether or not the LOGOUT operation was successful.
  *		For failures, r_val returns the fail count (i.e. number of
@@ -766,8 +766,8 @@ extern "C" {
  *		already being used.
  *	afar:	returns AFAR, used internally as afar value.
  *		output: if the cpu_private struct has not been initialized,
- *		        then we return the t_flags value listed below.
- *	r_or_s:	input offset, either register or constant (symbol).  It's
+ *			then we return the t_flags value listed below.
+ *	r_or_s:	input offset, either register or constant (symbol). It's
  *		OK for r_or_s to be a register as long as it's not scr1 or
  *		scr3.
  *	t_flags: input trap type info, may be used as scratch after stored
@@ -775,17 +775,17 @@ extern "C" {
  *	scr1:	Scratch, points to log out data area.
  *	scr2:	Scratch (may be r_or_s)
  *	scr3:	Scratch (may be r_val)
- *	scr4:   Scratch (may be t_flags)
+ *	scr4:	Scratch (may be t_flags)
  */
 #define	DO_CPU_LOGOUT(r_val, afar, r_or_s, t_flags, scr1, scr2, scr3, scr4) \
 	GET_CPU_PRIVATE_PTR(r_or_s, scr1, scr3, 7f); /* can't use scr2/4 */ \
 	wr	%g0, ASI_N, %asi;					\
 	DO_TL1_CPU_LOGOUT(r_val, afar, t_flags, scr1, scr2, scr3, scr4)	\
 	ba	6f;							\
-	  nop;								\
+	nop;								\
 7:									\
-	mov	t_flags, afar;		/* depends on afar = %g2  */	\
-	set	0, r_val;		/* success in this case.  */	\
+	mov	t_flags, afar;		/* depends on afar = %g2 */	\
+	set	0, r_val;		/* success in this case. */	\
 6:
 
 /*
@@ -817,15 +817,15 @@ extern "C" {
 	membar	#Sync;							\
 	cmp	%g0, tmp1;						\
 	bne,pt	%icc, 1b;						\
-	  sub	tmp1, arg2, tmp1;
+	sub	tmp1, arg2, tmp1;
 
 /*
  * Macro that flushes the entire Icache.
  *
  * Note that we cannot access ASI 0x67 (ASI_IC_TAG) with the Icache on,
- * because accesses to ASI 0x67 interfere with Icache coherency.  We
+ * because accesses to ASI 0x67 interfere with Icache coherency. We
  * must make sure the Icache is off, then turn it back on after the entire
- * cache has been invalidated.  If the Icache is originally off, we'll just
+ * cache has been invalidated. If the Icache is originally off, we'll just
  * clear the tags but not turn the Icache on.
  *
  * arg1 = icache size
@@ -845,7 +845,7 @@ extern "C" {
 	membar	#Sync;				/* Cheetah PRM 8.9.3 */	\
 	cmp	arg1, CH_ICTAG_LOWER;					\
 	bne,pt	%icc, 1b;						\
-	  sub	arg1, arg2, arg1;					\
+	sub	arg1, arg2, arg1;					\
 	stxa	tmp2, [%g0]ASI_DCU;					\
 	flush	%g0;	/* flush required after changing the IC bit */
 
@@ -857,10 +857,10 @@ extern "C" {
  * with combinations of L2 snoops, victims and stores.
  *
  * A possible workaround is to surround each L2 ASI access with membars
- * and make sure that the code is hitting in the Icache.  This requires
+ * and make sure that the code is hitting in the Icache. This requires
  * aligning code sequence at E$ boundary and forcing I$ fetch by
  * jumping to selected offsets so that we don't take any I$ misses
- * during ASI access to the L2 tag or L2 flush.  This also requires
+ * during ASI access to the L2 tag or L2 flush. This also requires
  * making sure that we don't take any interrupts or traps (such as
  * fast ECC trap, I$/D$ tag parity error) which can result in eviction
  * of this code sequence from I$, thus causing a miss.
@@ -892,7 +892,7 @@ extern "C" {
 	ldxa	[tmp1 + tmp2]ASI_EC_DIAG, %g0;				\
 	JP_EC_DIAG_ACCESS_MEMBAR;					\
 	bg,pt	%xcc, 1b;						\
-	  nop;								\
+	nop;								\
 	mov	1, tmp2;						\
 	sllx	tmp2, JP_ECFLUSH_EC_WAY_SHIFT, tmp2;			\
 	add	tmp1, tmp2, tmp1;					\
@@ -900,14 +900,14 @@ extern "C" {
 	sllx	tmp2, JP_ECFLUSH_EC_WAY_SHIFT, tmp2;			\
 	andcc	tmp1, tmp2, tmp2;					\
 	bnz,pt	%xcc, 1b;						\
-	  srlx	arg1, JP_EC_TO_SET_SIZE_SHIFT, tmp2
+	srlx	arg1, JP_EC_TO_SET_SIZE_SHIFT, tmp2
 
 #else	/* JALAPENO || SERRANO */
 
 /*
  * Cheetah version of macro that flushes the entire Ecache.
  *
- *  Need to displacement flush 2x ecache size from Ecache flush area.
+ * Need to displacement flush 2x ecache size from Ecache flush area.
  *
  * arg1 = ecache size
  * arg2 = ecache linesize
@@ -918,7 +918,7 @@ extern "C" {
 1:									\
 	subcc	arg1, arg2, arg1;					\
 	bg,pt	%xcc, 1b;						\
-	  ldxa	[arg1 + arg3]ASI_MEM, %g0;
+	ldxa	[arg1 + arg3]ASI_MEM, %g0;
 
 /*
  * Cheetah+ version of macro that flushes the entire Ecache.
@@ -928,23 +928,23 @@ extern "C" {
  * arg1 = ecache size
  * arg2 = ecache linesize
  * impl = CPU implementation as returned from GET_CPU_IMPL()
- *        The value in this register is destroyed during execution
- *        of the macro.
+ *	  The value in this register is destroyed during execution
+ *	  of the macro.
  */
 #if defined(CHEETAH_PLUS)
 #define	CHP_ECACHE_FLUSHALL(arg1, arg2, impl)				\
 	cmp	impl, PANTHER_IMPL;					\
 	bne	%xcc, 1f;						\
-	  nop;								\
+	nop;								\
 	set	PN_L3_IDX_DISP_FLUSH, impl;				\
 	b	2f;							\
-	  nop;								\
+	nop;								\
 1:									\
 	set	CHP_ECACHE_IDX_DISP_FLUSH, impl;			\
 2:									\
 	subcc	arg1, arg2, arg1;					\
 	bg,pt	%xcc, 2b;						\
-	  ldxa	[arg1 + impl]ASI_EC_DIAG, %g0;
+	ldxa	[arg1 + impl]ASI_EC_DIAG, %g0;
 #else	/* CHEETAH_PLUS */
 #define	CHP_ECACHE_FLUSHALL(arg1, arg2, impl)
 #endif	/* CHEETAH_PLUS */
@@ -960,10 +960,10 @@ extern "C" {
 	GET_CPU_IMPL(tmp1);						\
 	cmp	tmp1, CHEETAH_IMPL;					\
 	bne	%xcc, 2f;						\
-	  nop;								\
+	nop;								\
 	CH_ECACHE_FLUSHALL(arg1, arg2, arg3);				\
 	ba	3f;							\
-	  nop;								\
+	nop;								\
 2:									\
 	CHP_ECACHE_FLUSHALL(arg1, arg2, tmp1);				\
 3:
@@ -978,14 +978,14 @@ extern "C" {
 	GET_CPU_IMPL(scr3);						\
 	cmp	scr3, PANTHER_IMPL;					\
 	bne	%xcc, 2f;						\
-	  nop;								\
+	nop;								\
 	set	PN_L2_SIZE, scr1;					\
 	set	PN_L2_LINESIZE, scr2;					\
 	set	PN_L2_IDX_DISP_FLUSH, scr3;				\
 1:									\
 	subcc	scr1, scr2, scr1;					\
 	bg,pt	%xcc, 1b;						\
-	  ldxa	[scr1 + scr3]ASI_L2_TAG, %g0;				\
+	ldxa	[scr1 + scr3]ASI_L2_TAG, %g0;				\
 2:
 #else	/* CHEETAH_PLUS */
 #define	PN_L2_FLUSHALL(scr1, scr2, scr3)
@@ -1036,7 +1036,7 @@ extern "C" {
 /*
  * The following macros are for error traps at TL>0.
  * The issue with error traps at TL>0 is that there are no safely
- * available global registers.  So we use the trick of generating a
+ * available global registers. So we use the trick of generating a
  * software trap, then using the %tpc, %tnpc and %tstate registers to
  * temporarily save the values of %g1 and %g2.
  */
@@ -1062,7 +1062,7 @@ extern "C" {
  * Note that %tstate has a reserved hole from bits 3-7, so we put the
  * low-order two bits of %g1 in bits 0-1 and the low-order two bits of
  * %g2 in bits 10-11 (insuring bits 8-9 are zero for use by the D$/I$
- * state bits).  Note that we must do a jmp instruction, since this
+ * state bits). Note that we must do a jmp instruction, since this
  * is moved into the trap table entry.
  * NB: Must be 8 instructions or less to fit in trap table and code must
  *     be relocatable.
@@ -1075,14 +1075,14 @@ extern "C" {
 	or	%g1, %g2, %g2;			\
 	sethi	%hi(label), %g1;		\
 	jmp	%g1+%lo(label);			\
-	  wrpr	%g2, %tstate
+	wrpr	%g2, %tstate
 
 /*
  * Macro to get ptr to ch_err_tl1_data.
  * reg1 will either point to a physaddr with ASI_MEM in %asi OR it
  * will point to a kernel nucleus virtual address with ASI_N in %asi.
  * This allows us to:
- *   1. Avoid getting MMU misses.  We may have gotten the original
+ *   1. Avoid getting MMU misses. We may have gotten the original
  *	Fast ECC error in an MMU handler and if we get an MMU trap
  *	in the TL>0 handlers, we'll scribble on the MMU regs.
  *   2. Allows us to use the same code in the TL>0 handlers whether
@@ -1132,7 +1132,7 @@ extern "C" {
  *   2. Save %g3-%g7 in save area.
  *   3. Save %tpc->%g3, %tnpc->%g4, %tstate->%g5, which contain
  *	original %g1+%g2 values (because we're going to change %tl).
- *   4. set %tl <- %tl - 1.  We do this ASAP to make window of
+ *   4. set %tl <- %tl - 1. We do this ASAP to make window of
  *	running at %tl+1 as small as possible.
  *   5. Reconstitute %g1+%g2 from %tpc (%g3), %tnpc (%g4),
  *	%tstate (%g5) and save in save area, carefully preserving %g5
@@ -1180,9 +1180,9 @@ extern "C" {
 
 /*
  * Turns off D$/I$ and saves the state of DCU_DC+DCU_IC in %tstate Bits 8+9
- * (CH_ERR_TSTATE_DC_ON/CH_ERR_TSTATE_IC_ON).  This is invoked on Fast ECC
+ * (CH_ERR_TSTATE_DC_ON/CH_ERR_TSTATE_IC_ON). This is invoked on Fast ECC
  * at TL>0 handlers because the D$ may have corrupted data and we need to
- * turn off the I$ to allow for diagnostic accesses.  We then invoke
+ * turn off the I$ to allow for diagnostic accesses. We then invoke
  * the normal entry macro and after it is done we save the values of
  * the original D$/I$ state, which is in %g5 bits CH_ERR_TSTATE_DC_ON/
  * CH_ERR_TSTATE_IC_ON in ch_err_tl1_tmp.
@@ -1217,7 +1217,7 @@ extern "C" {
 #define	CH_ERR_TL1_EXIT				\
 	CPU_INDEX(%g2, %g3);			\
 	set	ch_err_tl1_pending, %g3;	\
-	set	-1, %g4;			\
+	mov	-1, %g4;			\
 	stb	%g4, [%g2 + %g3];		\
 	mov	1, %g2;				\
 	sll	%g2, PIL_15, %g2;		\
@@ -1244,7 +1244,7 @@ label:	ldxa	[%g1 + CH_ERR_TL1_FLAGS]%asi, %g2;	\
 	stxa	%g2, [%g1 + CH_ERR_TL1_FLAGS]%asi;	\
 	set	cpu_tl1_err_panic, %g1;		\
 	ba	sys_trap;			\
-	  mov	PIL_15, %g4
+	mov	PIL_15, %g4
 
 
 
