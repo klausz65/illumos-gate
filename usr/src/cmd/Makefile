@@ -506,6 +506,7 @@ i386_SUBDIRS=		\
 	xhci
 
 sparc_SUBDIRS=		\
+	cvcd		\
 	dcs		\
 	device_remap	\
 	drd		\
